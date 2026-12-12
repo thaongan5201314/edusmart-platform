@@ -10,7 +10,7 @@ export default function QuizzesPage() {
   const [selectedSubjectId, setSelectedSubjectId] = useState('all');
 
   const visibleQuizzes = useMemo(
-    () => quizzes.filter((q) => profile.role === 'teacher' || q.isPublished),
+    () => quizzes.filter((q) => profile.role === 'teacher' || profile.role === 'admin' || q.isPublished),
     [quizzes, profile.role]
   );
 
@@ -32,7 +32,7 @@ export default function QuizzesPage() {
           </p>
         </div>
 
-        {profile.role === 'teacher' && (
+        {(profile.role === 'teacher' || profile.role === 'admin') && (
           <Link
             href="/teacher/quizzes"
             className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#6538e9] hover:bg-[#5329d1] text-white text-xs font-bold shadow-sm"

@@ -10,6 +10,7 @@ const COLOR_PRESETS = ['#6538e9', '#1db97b', '#2563eb', '#f59e0b', '#e11d48', '#
 
 export default function TeacherSubjectsPage() {
   const {
+    profile,
     subjects,
     lessons,
     createSubject,
@@ -19,6 +20,9 @@ export default function TeacherSubjectsPage() {
     updateLesson,
     deleteLesson,
   } = useEdu();
+
+  const canManageSubject = (s: Subject) =>
+    profile.role === 'admin' || !s.teacherId || s.teacherId === profile.id;
 
   const [selectedSubjectId, setSelectedSubjectId] = useState<string>(subjects[0]?.id ?? '');
 
@@ -309,28 +313,36 @@ export default function TeacherSubjectsPage() {
                     <div className="text-[11px] text-[#6e6a99] mt-0.5">{s.grade}</div>
                   </div>
                   <div className="flex items-center gap-1.5 shrink-0">
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        startEditSubject(s);
-                      }}
-                      className="p-1.5 rounded-lg hover:bg-white text-[#6538e9] cursor-pointer"
-                      title="Sửa môn học"
-                    >
-                      <Edit3 size={14} />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        void deleteSubject(s.id);
-                      }}
-                      className="p-1.5 rounded-lg hover:bg-rose-50 text-rose-600 cursor-pointer"
-                      title="Xóa môn học"
-                    >
-                      <Trash2 size={14} />
-                    </button>
+                    {canManageSubject(s) ? (
+                      <>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            startEditSubject(s);
+                          }}
+                          className="p-1.5 rounded-lg hover:bg-white text-[#6538e9] cursor-pointer"
+                          title="Sửa môn học"
+                        >
+                          <Edit3 size={14} />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            void deleteSubject(s.id);
+                          }}
+                          className="p-1.5 rounded-lg hover:bg-rose-50 text-rose-600 cursor-pointer"
+                          title="Xóa môn học"
+                        >
+                          <Trash2 size={14} />
+                        </button>
+                      </>
+                    ) : (
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-500">
+                        GV khác
+                      </span>
+                    )}
                   </div>
                 </div>
               );

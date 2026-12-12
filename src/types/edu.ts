@@ -1,4 +1,4 @@
-export type UserRole = 'student' | 'teacher';
+export type UserRole = 'student' | 'teacher' | 'admin';
 
 export type LessonStage = 'before' | 'class' | 'practice';
 
@@ -11,6 +11,8 @@ export interface UserProfile {
   role: UserRole;
   className: string;
   school: string;
+  isActive?: boolean;
+  createdAt?: string;
 }
 
 export interface Subject {
@@ -20,6 +22,7 @@ export interface Subject {
   grade: string;
   description: string;
   color: string;
+  teacherId?: string | null;
   isPublished: boolean;
   createdAt: string;
 }
@@ -65,6 +68,7 @@ export interface Quiz {
   description: string;
   timeLimitMinutes: number;
   passScore: number;
+  teacherId?: string | null;
   isPublished: boolean;
   questions: QuizQuestion[];
 }
@@ -101,6 +105,15 @@ export interface BadgeItem {
   description: string;
   unlocked: boolean;
   accent: string;
+}
+
+export interface Announcement {
+  id: string;
+  title: string;
+  message: string;
+  level: 'info' | 'success' | 'warning';
+  isActive: boolean;
+  createdAt: string;
 }
 
 export interface ChatMessage {

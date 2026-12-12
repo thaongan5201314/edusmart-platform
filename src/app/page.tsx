@@ -81,16 +81,20 @@ export default function HomePage() {
 
   return (
     <div className="space-y-6">
-      {profile.role === 'teacher' && (
+      {(profile.role === 'teacher' || profile.role === 'admin') && (
         <div className="rounded-2xl bg-violet-50 border border-violet-200 px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
           <div className="text-sm font-medium text-[#211b55]">
-            Bạn đang bật vai trò <strong className="text-[#6538e9]">Giáo viên</strong> và xem giao diện trang chủ học sinh.
+            Bạn đang bật vai trò{' '}
+            <strong className="text-[#6538e9]">
+              {profile.role === 'admin' ? 'Quản trị viên (Admin)' : 'Giáo viên'}
+            </strong>{' '}
+            và xem giao diện trang chủ học sinh.
           </div>
           <Link
-            href="/teacher"
+            href={profile.role === 'admin' ? '/admin' : '/teacher'}
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#6538e9] text-white text-xs font-bold hover:bg-[#5329d1]"
           >
-            <span>Về Tổng quan Giáo viên</span>
+            <span>{profile.role === 'admin' ? 'Về Trang Quản trị' : 'Về Tổng quan Giáo viên'}</span>
             <ArrowRight size={14} />
           </Link>
         </div>

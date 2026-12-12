@@ -15,6 +15,7 @@ create table if not exists public.profiles (
   class_name text not null default '8A',
   school text not null default 'THCS Thực Hành',
   avatar_url text not null default '',
+  is_active boolean not null default true,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -120,6 +121,22 @@ create index if not exists idx_quiz_attempts_quiz_id on public.quiz_attempts(qui
 -- ============================================================
 -- HÀM HỖ TRỢ & TRIGGER TẠO PROFILE KHI ĐĂNG KÝ
 -- ============================================================
+create or replace function public.is_admin()
+returns boolean
+language sql
+stable
+security invoker
+set search_path = ''
+as $$
+  select exists (
+    select 1
+    from public.profiles p
+    where p.id = (select auth.uid())
+      and p.role = 'admin'
+      and p.is_active = true
+  );
+$$;
+
 create or replace function public.is_teacher_or_admin()
 returns boolean
 language sql
@@ -132,6 +149,7 @@ as $$
     from public.profiles p
     where p.id = (select auth.uid())
       and p.role in ('teacher', 'admin')
+      and p.is_active = true
   );
 $$;
 
@@ -180,9 +198,11 @@ security invoker
 set search_path = ''
 as $$
 begin
-  if new.role is distinct from old.role then
+  if (new.role is distinct from old.role) or (new.is_active is distinct from old.is_active) then
     if current_user not in ('postgres', 'supabase_admin', 'service_role') then
-      raise exception 'Không được phép tự thay đổi vai trò tài khoản.';
+      if not (public.is_admin() and old.id is distinct from (select auth.uid())) then
+        raise exception 'Chỉ quản trị viên mới được phép thay đổi vai trò hoặc khóa tài khoản khác.';
+      end if;
     end if;
   end if;
   new.updated_at = now();
@@ -206,6 +226,21 @@ alter table public.quizzes enable row level security;
 alter table public.quiz_questions enable row level security;
 alter table public.quiz_attempts enable row level security;
 
+-- BẢNG ANNOUNCEMENTS (Thông báo toàn hệ thống)
+create table if not exists public.announcements (
+  id uuid primary key default gen_random_uuid(),
+  title text not null,
+  message text not null,
+  level text not null default 'info' check (level in ('info', 'success', 'warning')),
+  is_active boolean not null default true,
+  created_by uuid references public.profiles(id) on delete set null,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists idx_announcements_active_created on public.announcements(is_active, created_at desc);
+create index if not exists idx_announcements_created_by on public.announcements(created_by);
+alter table public.announcements enable row level security;
+
 -- PROFILES POLICIES
 drop policy if exists "profiles_select_own_or_teacher" on public.profiles;
 create policy "profiles_select_own_or_teacher"
@@ -222,6 +257,13 @@ create policy "profiles_update_own"
   to authenticated
   using ((select auth.uid()) = id)
   with check ((select auth.uid()) = id);
+
+drop policy if exists "profiles_update_admin" on public.profiles;
+create policy "profiles_update_admin"
+  on public.profiles for update
+  to authenticated
+  using (public.is_admin())
+  with check (public.is_admin());
 
 -- SUBJECTS POLICIES
 drop policy if exists "subjects_select_published_or_teacher" on public.subjects;
@@ -240,14 +282,14 @@ drop policy if exists "subjects_update_teacher" on public.subjects;
 create policy "subjects_update_teacher"
   on public.subjects for update
   to authenticated
-  using (public.is_teacher_or_admin())
-  with check (public.is_teacher_or_admin());
+  using (public.is_admin() or (public.is_teacher_or_admin() and teacher_id = (select auth.uid())))
+  with check (public.is_admin() or (public.is_teacher_or_admin() and teacher_id = (select auth.uid())));
 
 drop policy if exists "subjects_delete_teacher" on public.subjects;
 create policy "subjects_delete_teacher"
   on public.subjects for delete
   to authenticated
-  using (public.is_teacher_or_admin());
+  using (public.is_admin() or (public.is_teacher_or_admin() and teacher_id = (select auth.uid())));
 
 -- LESSONS POLICIES
 drop policy if exists "lessons_select_published_or_teacher" on public.lessons;

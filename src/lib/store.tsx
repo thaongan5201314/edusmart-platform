@@ -3,15 +3,19 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { createBrowserSupabaseClient, isSupabaseConfigured } from '@/lib/supabase/client';
 import {
+  DEMO_ADMIN_PROFILE,
   DEMO_STUDENT_PROFILE,
   DEMO_TEACHER_PROFILE,
+  SEED_ANNOUNCEMENTS,
   SEED_ATTEMPTS,
   SEED_LESSONS,
   SEED_PROGRESS,
   SEED_QUIZZES,
   SEED_SUBJECTS,
+  SEED_USERS,
 } from '@/lib/seedData';
 import type {
+  Announcement,
   BadgeItem,
   Lesson,
   LessonProgress,
@@ -30,8 +34,11 @@ const STORAGE_KEYS = {
   PROGRESS: 'edusmart_hub_progress',
   QUIZZES: 'edusmart_hub_quizzes',
   ATTEMPTS: 'edusmart_hub_attempts',
+  USERS: 'edusmart_hub_users',
+  ANNOUNCEMENTS: 'edusmart_hub_announcements',
   STUDENT_PROFILE: 'edusmart_hub_student_profile',
   TEACHER_PROFILE: 'edusmart_hub_teacher_profile',
+  ADMIN_PROFILE: 'edusmart_hub_admin_profile',
 };
 
 function readStorage<T>(key: string, fallback: T): T {
@@ -85,12 +92,21 @@ export interface CreateQuizInput {
   isPublished: boolean;
 }
 
+export interface CreateAnnouncementInput {
+  title: string;
+  message: string;
+  level: Announcement['level'];
+  isActive: boolean;
+}
+
 interface EduContextValue {
   backendMode: 'supabase' | 'demo';
   supabaseReady: boolean;
   isLoading: boolean;
   isAuthenticated: boolean;
   profile: UserProfile;
+  allUsers: UserProfile[];
+  announcements: Announcement[];
   subjects: Subject[];
   lessons: Lesson[];
   progressMap: Record<string, LessonProgress>;
@@ -104,6 +120,11 @@ interface EduContextValue {
   signOut: () => Promise<void>;
   refreshData: () => Promise<void>;
   updateProfile: (patch: Partial<Pick<UserProfile, 'fullName' | 'className' | 'school'>>) => Promise<void>;
+  updateUserRole: (userId: string, role: UserRole) => Promise<void>;
+  toggleUserActive: (userId: string, isActive: boolean) => Promise<void>;
+  createAnnouncement: (input: CreateAnnouncementInput) => Promise<Announcement>;
+  toggleAnnouncement: (id: string, isActive: boolean) => Promise<void>;
+  deleteAnnouncement: (id: string) => Promise<void>;
   createSubject: (input: CreateSubjectInput) => Promise<Subject>;
   updateSubject: (id: string, input: Partial<CreateSubjectInput>) => Promise<void>;
   deleteSubject: (id: string) => Promise<void>;
@@ -128,6 +149,8 @@ export function EduProvider({ children }: { children: React.ReactNode }) {
 
   const [demoRole, setDemoRole] = useState<UserRole>('student');
   const [profile, setProfile] = useState<UserProfile>(DEMO_STUDENT_PROFILE);
+  const [allUsers, setAllUsers] = useState<UserProfile[]>(SEED_USERS);
+  const [announcements, setAnnouncements] = useState<Announcement[]>(SEED_ANNOUNCEMENTS);
   const [subjects, setSubjects] = useState<Subject[]>(SEED_SUBJECTS);
   const [lessons, setLessons] = useState<Lesson[]>(SEED_LESSONS);
   const [progressMap, setProgressMap] = useState<Record<string, LessonProgress>>(SEED_PROGRESS);
@@ -139,9 +162,14 @@ export function EduProvider({ children }: { children: React.ReactNode }) {
     const savedRole = readStorage<UserRole>(STORAGE_KEYS.ROLE, 'student');
     const studentProf = readStorage<UserProfile>(STORAGE_KEYS.STUDENT_PROFILE, DEMO_STUDENT_PROFILE);
     const teacherProf = readStorage<UserProfile>(STORAGE_KEYS.TEACHER_PROFILE, DEMO_TEACHER_PROFILE);
+    const adminProf = readStorage<UserProfile>(STORAGE_KEYS.ADMIN_PROFILE, DEMO_ADMIN_PROFILE);
 
     setDemoRole(savedRole);
-    setProfile(savedRole === 'teacher' ? teacherProf : studentProf);
+    setProfile(
+      savedRole === 'admin' ? adminProf : savedRole === 'teacher' ? teacherProf : studentProf
+    );
+    setAllUsers(readStorage<UserProfile[]>(STORAGE_KEYS.USERS, SEED_USERS));
+    setAnnouncements(readStorage<Announcement[]>(STORAGE_KEYS.ANNOUNCEMENTS, SEED_ANNOUNCEMENTS));
     setSubjects(readStorage<Subject[]>(STORAGE_KEYS.SUBJECTS, SEED_SUBJECTS));
     setLessons(readStorage<Lesson[]>(STORAGE_KEYS.LESSONS, SEED_LESSONS));
     setProgressMap(readStorage<Record<string, LessonProgress>>(STORAGE_KEYS.PROGRESS, SEED_PROGRESS));
@@ -178,7 +206,11 @@ export function EduProvider({ children }: { children: React.ReactNode }) {
         .single();
 
       const resolvedRole: UserRole =
-        profileRow?.role === 'teacher' || profileRow?.role === 'admin' ? 'teacher' : 'student';
+        profileRow?.role === 'admin'
+          ? 'admin'
+          : profileRow?.role === 'teacher'
+          ? 'teacher'
+          : 'student';
 
       setProfile({
         id: user.id,
@@ -187,19 +219,25 @@ export function EduProvider({ children }: { children: React.ReactNode }) {
         role: resolvedRole,
         className: profileRow?.class_name ?? '8A',
         school: profileRow?.school ?? 'THCS Thực Hành',
+        isActive: profileRow?.is_active ?? true,
       });
 
-      const [subjRes, lessonRes, progRes, quizRes, qRes, attemptRes] = await Promise.all([
-        supabase.from('subjects').select('*').order('created_at', { ascending: true }),
-        supabase.from('lessons').select('*').order('order_index', { ascending: true }),
-        supabase.from('lesson_progress').select('*').eq('user_id', user.id),
-        supabase.from('quizzes').select('*').order('created_at', { ascending: true }),
-        supabase.from('quiz_questions').select('*').order('order_index', { ascending: true }),
-        supabase
-          .from('quiz_attempts')
-          .select('*, profiles(full_name, class_name), quizzes(title, subject_id, subjects(title))')
-          .order('submitted_at', { ascending: false }),
-      ]);
+      const [subjRes, lessonRes, progRes, quizRes, qRes, attemptRes, annRes, usersRes] =
+        await Promise.all([
+          supabase.from('subjects').select('*').order('created_at', { ascending: true }),
+          supabase.from('lessons').select('*').order('order_index', { ascending: true }),
+          supabase.from('lesson_progress').select('*').eq('user_id', user.id),
+          supabase.from('quizzes').select('*').order('created_at', { ascending: true }),
+          supabase.from('quiz_questions').select('*').order('order_index', { ascending: true }),
+          supabase
+            .from('quiz_attempts')
+            .select('*, profiles(full_name, class_name), quizzes(title, subject_id, subjects(title))')
+            .order('submitted_at', { ascending: false }),
+          supabase.from('announcements').select('*').order('created_at', { ascending: false }),
+          resolvedRole === 'admin' || resolvedRole === 'teacher'
+            ? supabase.from('profiles').select('*').order('created_at', { ascending: false })
+            : Promise.resolve({ data: [] as Record<string, unknown>[] }),
+        ]);
 
       const mappedSubjects: Subject[] = (subjRes.data ?? []).map((row) => ({
         id: row.id,
@@ -208,6 +246,7 @@ export function EduProvider({ children }: { children: React.ReactNode }) {
         grade: row.grade ?? 'Khối 8',
         description: row.description ?? '',
         color: row.color ?? '#6538e9',
+        teacherId: row.teacher_id ?? null,
         isPublished: Boolean(row.is_published),
         createdAt: row.created_at,
       }));
@@ -261,12 +300,17 @@ export function EduProvider({ children }: { children: React.ReactNode }) {
         description: row.description ?? '',
         timeLimitMinutes: row.time_limit_minutes ?? 15,
         passScore: row.pass_score ?? 70,
+        teacherId: row.teacher_id ?? null,
         isPublished: Boolean(row.is_published),
         questions: questionsByQuiz.get(row.id) ?? [],
       }));
 
       const mappedAttempts: QuizAttempt[] = (attemptRes.data ?? []).map((row) => {
-        const quizMeta = row.quizzes as { title?: string; subject_id?: string; subjects?: { title?: string } | null } | null;
+        const quizMeta = row.quizzes as {
+          title?: string;
+          subject_id?: string;
+          subjects?: { title?: string } | null;
+        } | null;
         const profMeta = row.profiles as { full_name?: string; class_name?: string } | null;
         return {
           id: row.id,
@@ -284,11 +328,33 @@ export function EduProvider({ children }: { children: React.ReactNode }) {
         };
       });
 
+      const mappedAnnouncements: Announcement[] = (annRes.data ?? []).map((row) => ({
+        id: row.id,
+        title: row.title,
+        message: row.message,
+        level: (row.level as Announcement['level']) ?? 'info',
+        isActive: Boolean(row.is_active),
+        createdAt: row.created_at,
+      }));
+
+      const mappedUsers: UserProfile[] = (usersRes.data ?? []).map((u) => ({
+        id: String(u.id),
+        email: String(u.email ?? ''),
+        fullName: String(u.full_name ?? 'Người dùng'),
+        role: (u.role === 'admin' ? 'admin' : u.role === 'teacher' ? 'teacher' : 'student') as UserRole,
+        className: String(u.class_name ?? '8A'),
+        school: String(u.school ?? 'THCS Thực Hành'),
+        isActive: u.is_active === undefined ? true : Boolean(u.is_active),
+        createdAt: u.created_at ? String(u.created_at) : undefined,
+      }));
+
       setSubjects(mappedSubjects);
       setLessons(mappedLessons);
       setProgressMap(nextProgress);
       setQuizzes(mappedQuizzes);
       setAttempts(mappedAttempts);
+      setAnnouncements(mappedAnnouncements);
+      setAllUsers(mappedUsers);
       setBackendMode('supabase');
       setIsAuthenticated(true);
     } catch {
@@ -308,7 +374,9 @@ export function EduProvider({ children }: { children: React.ReactNode }) {
       setDemoRole(role);
       writeStorage(STORAGE_KEYS.ROLE, role);
       const target =
-        role === 'teacher'
+        role === 'admin'
+          ? readStorage<UserProfile>(STORAGE_KEYS.ADMIN_PROFILE, DEMO_ADMIN_PROFILE)
+          : role === 'teacher'
           ? readStorage<UserProfile>(STORAGE_KEYS.TEACHER_PROFILE, DEMO_TEACHER_PROFILE)
           : readStorage<UserProfile>(STORAGE_KEYS.STUDENT_PROFILE, DEMO_STUDENT_PROFILE);
       setProfile(target);
@@ -349,13 +417,138 @@ export function EduProvider({ children }: { children: React.ReactNode }) {
             .eq('id', next.id);
         }
       } else {
-        writeStorage(
-          demoRole === 'teacher' ? STORAGE_KEYS.TEACHER_PROFILE : STORAGE_KEYS.STUDENT_PROFILE,
-          next
-        );
+        const key =
+          demoRole === 'admin'
+            ? STORAGE_KEYS.ADMIN_PROFILE
+            : demoRole === 'teacher'
+            ? STORAGE_KEYS.TEACHER_PROFILE
+            : STORAGE_KEYS.STUDENT_PROFILE;
+        writeStorage(key, next);
       }
     },
     [backendMode, demoRole, profile]
+  );
+
+  const updateUserRole = useCallback(
+    async (userId: string, role: UserRole) => {
+      if (userId === profile.id) return;
+      if (backendMode === 'supabase') {
+        const supabase = createBrowserSupabaseClient();
+        if (supabase) {
+          const { error } = await supabase.from('profiles').update({ role }).eq('id', userId);
+          if (error) throw error;
+        }
+      }
+
+      setAllUsers((prev) => {
+        const next = prev.map((u) => (u.id === userId ? { ...u, role } : u));
+        if (backendMode === 'demo') writeStorage(STORAGE_KEYS.USERS, next);
+        return next;
+      });
+    },
+    [backendMode, profile.id]
+  );
+
+  const toggleUserActive = useCallback(
+    async (userId: string, isActive: boolean) => {
+      if (userId === profile.id) return;
+      if (backendMode === 'supabase') {
+        const supabase = createBrowserSupabaseClient();
+        if (supabase) {
+          const { error } = await supabase
+            .from('profiles')
+            .update({ is_active: isActive })
+            .eq('id', userId);
+          if (error) throw error;
+        }
+      }
+
+      setAllUsers((prev) => {
+        const next = prev.map((u) => (u.id === userId ? { ...u, isActive } : u));
+        if (backendMode === 'demo') writeStorage(STORAGE_KEYS.USERS, next);
+        return next;
+      });
+    },
+    [backendMode, profile.id]
+  );
+
+  const createAnnouncement = useCallback(
+    async (input: CreateAnnouncementInput): Promise<Announcement> => {
+      if (backendMode === 'supabase') {
+        const supabase = createBrowserSupabaseClient();
+        if (supabase) {
+          const { data, error } = await supabase
+            .from('announcements')
+            .insert({
+              title: input.title,
+              message: input.message,
+              level: input.level,
+              is_active: input.isActive,
+              created_by: profile.id,
+            })
+            .select('*')
+            .single();
+          if (error) throw error;
+          const created: Announcement = {
+            id: data.id,
+            title: data.title,
+            message: data.message,
+            level: data.level,
+            isActive: Boolean(data.is_active),
+            createdAt: data.created_at,
+          };
+          setAnnouncements((prev) => [created, ...prev]);
+          return created;
+        }
+      }
+
+      const created: Announcement = {
+        ...input,
+        id: `ann-${Date.now()}`,
+        createdAt: new Date().toISOString(),
+      };
+      setAnnouncements((prev) => {
+        const next = [created, ...prev];
+        writeStorage(STORAGE_KEYS.ANNOUNCEMENTS, next);
+        return next;
+      });
+      return created;
+    },
+    [backendMode, profile.id]
+  );
+
+  const toggleAnnouncement = useCallback(
+    async (id: string, isActive: boolean) => {
+      if (backendMode === 'supabase') {
+        const supabase = createBrowserSupabaseClient();
+        if (supabase) {
+          await supabase.from('announcements').update({ is_active: isActive }).eq('id', id);
+        }
+      }
+      setAnnouncements((prev) => {
+        const next = prev.map((a) => (a.id === id ? { ...a, isActive } : a));
+        if (backendMode === 'demo') writeStorage(STORAGE_KEYS.ANNOUNCEMENTS, next);
+        return next;
+      });
+    },
+    [backendMode]
+  );
+
+  const deleteAnnouncement = useCallback(
+    async (id: string) => {
+      if (backendMode === 'supabase') {
+        const supabase = createBrowserSupabaseClient();
+        if (supabase) {
+          await supabase.from('announcements').delete().eq('id', id);
+        }
+      }
+      setAnnouncements((prev) => {
+        const next = prev.filter((a) => a.id !== id);
+        if (backendMode === 'demo') writeStorage(STORAGE_KEYS.ANNOUNCEMENTS, next);
+        return next;
+      });
+    },
+    [backendMode]
   );
 
   const createSubject = useCallback(
@@ -384,6 +577,7 @@ export function EduProvider({ children }: { children: React.ReactNode }) {
             grade: data.grade ?? 'Khối 8',
             description: data.description ?? '',
             color: data.color ?? '#6538e9',
+            teacherId: data.teacher_id ?? profile.id,
             isPublished: Boolean(data.is_published),
             createdAt: data.created_at,
           };
@@ -395,6 +589,7 @@ export function EduProvider({ children }: { children: React.ReactNode }) {
       const created: Subject = {
         ...input,
         id: `subj-${Date.now()}`,
+        teacherId: profile.id,
         createdAt: new Date().toISOString(),
       };
       setSubjects((prev) => {
@@ -704,6 +899,7 @@ export function EduProvider({ children }: { children: React.ReactNode }) {
             description: qData.description ?? '',
             timeLimitMinutes: qData.time_limit_minutes,
             passScore: qData.pass_score,
+            teacherId: qData.teacher_id ?? profile.id,
             isPublished: Boolean(qData.is_published),
             questions: savedQuestions,
           };
@@ -716,6 +912,7 @@ export function EduProvider({ children }: { children: React.ReactNode }) {
       const created: Quiz = {
         ...input,
         id: quizId,
+        teacherId: profile.id,
         questions: questionsInput.map((q, idx) => ({
           ...q,
           id: `qq-${Date.now()}-${idx}`,
@@ -943,6 +1140,8 @@ export function EduProvider({ children }: { children: React.ReactNode }) {
     isLoading,
     isAuthenticated,
     profile,
+    allUsers,
+    announcements,
     subjects,
     lessons,
     progressMap,
@@ -956,6 +1155,11 @@ export function EduProvider({ children }: { children: React.ReactNode }) {
     signOut,
     refreshData,
     updateProfile,
+    updateUserRole,
+    toggleUserActive,
+    createAnnouncement,
+    toggleAnnouncement,
+    deleteAnnouncement,
     createSubject,
     updateSubject,
     deleteSubject,

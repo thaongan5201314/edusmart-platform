@@ -20,7 +20,9 @@ const emptyQuestion = (orderIndex: number): DraftQuestion => ({
 });
 
 export default function TeacherQuizzesPage() {
-  const { subjects, lessons, quizzes, createQuiz, updateQuiz, deleteQuiz } = useEdu();
+  const { profile, subjects, lessons, quizzes, createQuiz, updateQuiz, deleteQuiz } = useEdu();
+  const canManageQuiz = (q: Quiz) =>
+    profile.role === 'admin' || !q.teacherId || q.teacherId === profile.id;
 
   const [editingQuizId, setEditingQuizId] = useState<string | null>(null);
   const [subjectId, setSubjectId] = useState(subjects[0]?.id ?? '');
@@ -404,22 +406,30 @@ export default function TeacherQuizzesPage() {
                       >
                         <Eye size={14} />
                       </Link>
-                      <button
-                        type="button"
-                        onClick={() => startEditQuiz(q)}
-                        className="p-1.5 rounded-lg hover:bg-[#f4f6ff] text-[#6538e9] cursor-pointer"
-                        title="Sửa đề"
-                      >
-                        <Edit3 size={14} />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => void deleteQuiz(q.id)}
-                        className="p-1.5 rounded-lg hover:bg-rose-50 text-rose-600 cursor-pointer"
-                        title="Xóa đề"
-                      >
-                        <Trash2 size={14} />
-                      </button>
+                      {canManageQuiz(q) ? (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => startEditQuiz(q)}
+                            className="p-1.5 rounded-lg hover:bg-[#f4f6ff] text-[#6538e9] cursor-pointer"
+                            title="Sửa đề"
+                          >
+                            <Edit3 size={14} />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => void deleteQuiz(q.id)}
+                            className="p-1.5 rounded-lg hover:bg-rose-50 text-rose-600 cursor-pointer"
+                            title="Xóa đề"
+                          >
+                            <Trash2 size={14} />
+                          </button>
+                        </>
+                      ) : (
+                        <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-500">
+                          GV khác
+                        </span>
+                      )}
                     </div>
                   </div>
                 </div>

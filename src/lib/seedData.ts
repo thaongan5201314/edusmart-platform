@@ -23,7 +23,65 @@ export const DEMO_TEACHER_PROFILE: UserProfile = {
   role: 'teacher',
   className: 'Phụ trách đa môn',
   school: 'THCS Thực Hành',
+  isActive: true,
 };
+
+export const DEMO_ADMIN_PROFILE: UserProfile = {
+  id: 'demo-admin-1',
+  email: 'admin@edusmart.edu.vn',
+  fullName: 'Quản trị viên Hệ thống',
+  role: 'admin',
+  className: 'Ban quản trị',
+  school: 'THCS Thực Hành',
+  isActive: true,
+};
+
+export const SEED_USERS: UserProfile[] = [
+  DEMO_ADMIN_PROFILE,
+  DEMO_TEACHER_PROFILE,
+  {
+    id: 'demo-teacher-2',
+    email: 'thaynam.toan@edusmart.edu.vn',
+    fullName: 'Thầy Nguyễn Hoàng Nam',
+    role: 'teacher',
+    className: 'Tổ Toán - Tin',
+    school: 'THCS Thực Hành',
+    isActive: true,
+    createdAt: '2026-09-01T08:00:00.000Z',
+  },
+  { ...DEMO_STUDENT_PROFILE, isActive: true, createdAt: '2026-09-02T08:00:00.000Z' },
+  {
+    id: 'demo-student-2',
+    email: 'ngoc.le@edusmart.edu.vn',
+    fullName: 'Lê Bảo Ngọc',
+    role: 'student',
+    className: '8A',
+    school: 'THCS Thực Hành',
+    isActive: true,
+    createdAt: '2026-09-03T08:00:00.000Z',
+  },
+  {
+    id: 'demo-student-3',
+    email: 'minh.tran@edusmart.edu.vn',
+    fullName: 'Trần Gia Minh',
+    role: 'student',
+    className: '8B',
+    school: 'THCS Thực Hành',
+    isActive: true,
+    createdAt: '2026-09-04T08:00:00.000Z',
+  },
+];
+
+export const SEED_ANNOUNCEMENTS = [
+  {
+    id: 'ann-demo-1',
+    title: 'Tuần lễ ôn tập kiểm tra giữa kỳ',
+    message: 'Các em hoàn thành đầy đủ bài tập chặng 3 của Tin học 8 và Toán học 8 trước Chủ nhật nhé!',
+    level: 'info' as const,
+    isActive: true,
+    createdAt: '2026-12-10T07:00:00.000Z',
+  },
+];
 
 export const SEED_SUBJECTS: Subject[] = [
   {
@@ -34,6 +92,7 @@ export const SEED_SUBJECTS: Subject[] = [
     description:
       'Sắp xếp, lọc dữ liệu bảng tính, trực quan hóa biểu đồ và thực hành an toàn thông tin số.',
     color: '#6538e9',
+    teacherId: 'demo-teacher-1',
     isPublished: true,
     createdAt: '2026-09-01T08:00:00.000Z',
   },
@@ -45,6 +104,7 @@ export const SEED_SUBJECTS: Subject[] = [
     description:
       'Hiểu đúng bản chất Trí tuệ nhân tạo, kỹ năng đặt câu hỏi (prompt) và đạo đức sử dụng AI trong học tập.',
     color: '#1db97b',
+    teacherId: 'demo-teacher-1',
     isPublished: true,
     createdAt: '2026-09-02T08:00:00.000Z',
   },
@@ -56,6 +116,7 @@ export const SEED_SUBJECTS: Subject[] = [
     description:
       'Hằng đẳng thức đáng nhớ, phân thức đại số, hàm số bậc nhất và định lý Thalès trong hình học.',
     color: '#2563eb',
+    teacherId: 'demo-teacher-2',
     isPublished: true,
     createdAt: '2026-09-03T08:00:00.000Z',
   },
@@ -67,6 +128,7 @@ export const SEED_SUBJECTS: Subject[] = [
     description:
       'Ngữ pháp trọng tâm, từ vựng học thuật theo chủ điểm và kỹ năng đọc hiểu – viết câu chuẩn xác.',
     color: '#f59e0b',
+    teacherId: 'demo-teacher-1',
     isPublished: true,
     createdAt: '2026-09-04T08:00:00.000Z',
   },

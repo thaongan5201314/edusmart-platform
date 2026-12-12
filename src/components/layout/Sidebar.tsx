@@ -11,6 +11,7 @@ import {
   GraduationCap,
   Home,
   Layers,
+  ShieldCheck,
   Sparkles,
   X,
 } from 'lucide-react';
@@ -24,9 +25,45 @@ interface SidebarProps {
 export function Sidebar({ isOpenMobile, onCloseMobile }: SidebarProps) {
   const pathname = usePathname();
   const { profile } = useEdu();
+  const isAdmin = profile.role === 'admin';
   const isTeacher = profile.role === 'teacher';
 
-  const navItems = isTeacher
+  const navItems = isAdmin
+    ? [
+        { href: '/admin', label: 'Quản trị hệ thống', icon: ShieldCheck, match: (p: string) => p.startsWith('/admin') },
+        { href: '/teacher', label: 'Tổng quan GV', icon: Home, match: (p: string) => p === '/teacher' },
+        {
+          href: '/teacher/subjects',
+          label: 'Quản lý Môn & Bài',
+          icon: Layers,
+          match: (p: string) => p.startsWith('/teacher/subjects'),
+        },
+        {
+          href: '/teacher/quizzes',
+          label: 'Quản lý Đề thi',
+          icon: ClipboardCheck,
+          match: (p: string) => p.startsWith('/teacher/quizzes'),
+        },
+        {
+          href: '/subjects',
+          label: 'Xem như Học sinh',
+          icon: BookOpen,
+          match: (p: string) => p.startsWith('/subjects') || p.startsWith('/lessons'),
+        },
+        {
+          href: '/analytics',
+          label: 'Thống kê',
+          icon: BarChart3,
+          match: (p: string) => p.startsWith('/analytics'),
+        },
+        {
+          href: '/ai-tutor',
+          label: 'Trợ lý AI',
+          icon: Bot,
+          match: (p: string) => p.startsWith('/ai-tutor'),
+        },
+      ]
+    : isTeacher
     ? [
         { href: '/teacher', label: 'Tổng quan GV', icon: Home, match: (p: string) => p === '/teacher' },
         {
@@ -114,7 +151,7 @@ export function Sidebar({ isOpenMobile, onCloseMobile }: SidebarProps) {
         </button>
 
         <Link
-          href={isTeacher ? '/teacher' : '/'}
+          href={isAdmin ? '/admin' : isTeacher ? '/teacher' : '/'}
           onClick={onCloseMobile}
           className="pt-6 pb-5 px-4 flex flex-col items-center text-center group"
         >

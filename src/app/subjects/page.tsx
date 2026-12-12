@@ -10,7 +10,7 @@ export default function SubjectsPage() {
   const [selectedGrade, setSelectedGrade] = useState('Tất cả');
 
   const visibleSubjects = useMemo(() => {
-    return subjects.filter((s) => profile.role === 'teacher' || s.isPublished);
+    return subjects.filter((s) => profile.role === 'teacher' || profile.role === 'admin' || s.isPublished);
   }, [subjects, profile.role]);
 
   const grades = useMemo(() => {
@@ -44,7 +44,7 @@ export default function SubjectsPage() {
           </p>
         </div>
 
-        {profile.role === 'teacher' && (
+        {(profile.role === 'teacher' || profile.role === 'admin') && (
           <Link
             href="/teacher/subjects"
             className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#6538e9] hover:bg-[#5329d1] text-white text-xs font-bold shadow-sm"
@@ -93,10 +93,10 @@ export default function SubjectsPage() {
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
           {filteredSubjects.map((subj) => {
             const subjLessons = lessons.filter(
-              (l) => l.subjectId === subj.id && (profile.role === 'teacher' || l.isPublished)
+              (l) => l.subjectId === subj.id && (profile.role === 'teacher' || profile.role === 'admin' || l.isPublished)
             );
             const subjQuizzes = quizzes.filter(
-              (q) => q.subjectId === subj.id && (profile.role === 'teacher' || q.isPublished)
+              (q) => q.subjectId === subj.id && (profile.role === 'teacher' || profile.role === 'admin' || q.isPublished)
             );
             const doneCount = subjLessons.filter((l) => progressMap[l.id]?.completed).length;
             const pct =

@@ -4,7 +4,6 @@ import React from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
-  ArrowLeftRight,
   Cloud,
   Database,
   LogIn,
@@ -14,6 +13,7 @@ import {
   UserCheck,
 } from 'lucide-react';
 import { useEdu } from '@/lib/store';
+import type { UserRole } from '@/types/edu';
 
 interface HeaderProps {
   onOpenMobileMenu: () => void;
@@ -37,10 +37,9 @@ export function Header({ onOpenMobileMenu }: HeaderProps) {
     router.push('/subjects');
   };
 
-  const handleToggleRole = () => {
-    const nextRole = profile.role === 'teacher' ? 'student' : 'teacher';
+  const handleSelectRole = (nextRole: UserRole) => {
     switchDemoRole(nextRole);
-    router.push(nextRole === 'teacher' ? '/teacher' : '/');
+    router.push(nextRole === 'admin' ? '/admin' : nextRole === 'teacher' ? '/teacher' : '/');
   };
 
   return (
@@ -90,14 +89,16 @@ export function Header({ onOpenMobileMenu }: HeaderProps) {
         </span>
 
         {backendMode === 'demo' && (
-          <button
-            type="button"
-            onClick={handleToggleRole}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#f4f6ff] hover:bg-[#ebefff] border border-[#dce1fb] text-xs font-bold text-[#211b55] transition-colors cursor-pointer"
+          <select
+            aria-label="Chuyển vai trò Demo"
+            value={profile.role}
+            onChange={(e) => handleSelectRole(e.target.value as UserRole)}
+            className="h-8 px-2.5 rounded-xl bg-[#f4f6ff] hover:bg-[#ebefff] border border-[#dce1fb] text-xs font-bold text-[#211b55] cursor-pointer focus:outline-none focus:border-[#6538e9]"
           >
-            <ArrowLeftRight size={14} className="text-[#6538e9]" />
-            <span>{profile.role === 'teacher' ? 'Đang xem: Giáo viên' : 'Đang xem: Học sinh'}</span>
-          </button>
+            <option value="student">Demo: Học sinh</option>
+            <option value="teacher">Demo: Giáo viên</option>
+            <option value="admin">Demo: Admin</option>
+          </select>
         )}
 
         <div className="hidden sm:flex items-center gap-2.5 pl-2 border-l border-[#e5e8fb]">
@@ -111,7 +112,11 @@ export function Header({ onOpenMobileMenu }: HeaderProps) {
             <div className="text-[11px] text-[#6e6a99] flex items-center gap-1">
               <UserCheck size={11} />
               <span>
-                {profile.role === 'teacher' ? 'Giáo viên' : `Học sinh • ${profile.className}`}
+                {profile.role === 'admin'
+                  ? 'Quản trị viên'
+                  : profile.role === 'teacher'
+                  ? 'Giáo viên'
+                  : `Học sinh • ${profile.className}`}
               </span>
             </div>
           </div>

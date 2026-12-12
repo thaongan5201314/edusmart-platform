@@ -50,9 +50,9 @@ export default function LoginPage() {
     router.push('/');
   };
 
-  const enterDemoAs = (role: 'student' | 'teacher') => {
+  const enterDemoAs = (role: 'student' | 'teacher' | 'admin') => {
     switchDemoRole(role);
-    router.push(role === 'teacher' ? '/teacher' : '/');
+    router.push(role === 'admin' ? '/admin' : role === 'teacher' ? '/teacher' : '/');
   };
 
   return (
@@ -157,13 +157,13 @@ export default function LoginPage() {
             <p className="text-xs font-bold text-[#6e6a99] text-center">
               Hoặc trải nghiệm ngay không cần tài khoản (Demo Mode)
             </p>
-            <div className="grid grid-cols-2 gap-2.5">
+            <div className="grid grid-cols-3 gap-2">
               <button
                 type="button"
                 onClick={() => enterDemoAs('student')}
                 className="h-10 rounded-xl bg-[#f4f6ff] hover:bg-[#ebefff] text-[#211b55] text-xs font-bold inline-flex items-center justify-center gap-1 cursor-pointer"
               >
-                <span>Vào Học sinh</span>
+                <span>Học sinh</span>
                 <ArrowRight size={13} />
               </button>
               <button
@@ -171,7 +171,15 @@ export default function LoginPage() {
                 onClick={() => enterDemoAs('teacher')}
                 className="h-10 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-bold inline-flex items-center justify-center gap-1 cursor-pointer"
               >
-                <span>Vào Giáo viên</span>
+                <span>Giáo viên</span>
+                <ArrowRight size={13} />
+              </button>
+              <button
+                type="button"
+                onClick={() => enterDemoAs('admin')}
+                className="h-10 rounded-xl bg-violet-100 hover:bg-violet-200 text-[#1a0b51] text-xs font-bold inline-flex items-center justify-center gap-1 cursor-pointer"
+              >
+                <span>Admin</span>
                 <ArrowRight size={13} />
               </button>
             </div>
