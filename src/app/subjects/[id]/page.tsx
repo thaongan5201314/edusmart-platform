@@ -13,6 +13,7 @@ import {
   PlayCircle,
 } from 'lucide-react';
 import { useEdu } from '@/lib/store';
+import { canStudentAccessSubject } from '@/lib/gradeUtils';
 import type { LessonStage } from '@/types/edu';
 import { StaggerSection } from '@/components/common/MotionPrimitives';
 
@@ -36,7 +37,7 @@ const STAGE_META: { key: LessonStage; title: string; badgeClass: string }[] = [
 
 export default function SubjectDetailPage() {
   const params = useParams<{ id: string }>();
-  const { subjects, lessons, quizzes, progressMap, profile } = useEdu();
+  const { subjects, lessons, quizzes, progressMap, profile, studentGrade } = useEdu();
 
   const subject = subjects.find((s) => s.id === params.id);
 
@@ -68,6 +69,29 @@ export default function SubjectDetailPage() {
         <p className="text-base font-bold text-[#111827]">Không tìm thấy môn học này.</p>
         <Link href="/subjects" className="text-sm font-bold text-[#2B788B] hover:underline">
           ← Quay lại danh sách môn học
+        </Link>
+      </div>
+    );
+  }
+
+  if (
+    profile.role === 'student' &&
+    !canStudentAccessSubject(profile.role, studentGrade, subject.grade)
+  ) {
+    return (
+      <div className="card-soft p-8 max-w-xl mx-auto text-center space-y-3">
+        <p className="text-base font-extrabold text-[#111827]">
+          Khóa học này thuộc {subject.grade}
+        </p>
+        <p className="text-sm text-[#58656E]">
+          Tài khoản của em hiện thuộc {studentGrade ?? 'chưa xác định khối'} (
+          {profile.className ? `Lớp ${profile.className}` : 'Chưa chọn lớp'}), nên chỉ mở được khóa học thuộc đúng khối lớp của mình.
+        </p>
+        <Link
+          href="/subjects"
+          className="inline-flex items-center px-4 py-2 rounded-xl bg-[#2B788B] text-white text-xs font-bold hover:bg-[#205E6E]"
+        >
+          ← Về môn học của khối em
         </Link>
       </div>
     );

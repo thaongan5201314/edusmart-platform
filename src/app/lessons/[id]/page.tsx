@@ -15,6 +15,7 @@ import {
   Save,
 } from 'lucide-react';
 import { useEdu } from '@/lib/store';
+import { canStudentAccessSubject } from '@/lib/gradeUtils';
 import { MarkdownContent } from '@/components/common/MarkdownContent';
 import { VideoEmbed } from '@/components/common/VideoEmbed';
 
@@ -27,6 +28,7 @@ export default function LessonDetailPage() {
     quizzes,
     progressMap,
     profile,
+    studentGrade,
     toggleLessonComplete,
     saveLessonNote,
   } = useEdu();
@@ -66,6 +68,30 @@ export default function LessonDetailPage() {
         <p className="text-base font-bold text-[#111827]">Không tìm thấy bài học.</p>
         <Link href="/subjects" className="text-sm font-bold text-[#2B788B] hover:underline">
           ← Quay lại Danh mục Môn học
+        </Link>
+      </div>
+    );
+  }
+
+  if (
+    profile.role === 'student' &&
+    subject &&
+    !canStudentAccessSubject(profile.role, studentGrade, subject.grade)
+  ) {
+    return (
+      <div className="card-soft p-8 max-w-xl mx-auto text-center space-y-3">
+        <p className="text-base font-extrabold text-[#111827]">
+          Bài giảng này thuộc {subject.grade}
+        </p>
+        <p className="text-sm text-[#58656E]">
+          Em hiện thuộc {studentGrade ?? 'chưa xác định khối'} (
+          {profile.className ? `Lớp ${profile.className}` : 'Chưa chọn lớp'}), không thể truy cập bài giảng của khối khác.
+        </p>
+        <Link
+          href="/subjects"
+          className="inline-flex items-center px-4 py-2 rounded-xl bg-[#2B788B] text-white text-xs font-bold hover:bg-[#205E6E]"
+        >
+          ← Về môn học của khối em
         </Link>
       </div>
     );

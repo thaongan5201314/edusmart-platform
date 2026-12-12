@@ -4,15 +4,36 @@ import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, CheckCircle2, ClipboardCheck, Clock, Trophy } from 'lucide-react';
 import { useEdu } from '@/lib/store';
+import { canStudentAccessSubject } from '@/lib/gradeUtils';
 import { StaggerSection } from '@/components/common/MotionPrimitives';
 
 export default function QuizzesPage() {
-  const { subjects, quizzes, attempts, profile } = useEdu();
+  const { subjects, quizzes, attempts, profile, studentGrade } = useEdu();
   const [selectedSubjectId, setSelectedSubjectId] = useState('all');
 
+  const visibleSubjects = useMemo(
+    () =>
+      subjects.filter(
+        (s) =>
+          (profile.role === 'teacher' || profile.role === 'admin' || s.isPublished) &&
+          canStudentAccessSubject(profile.role, studentGrade, s.grade)
+      ),
+    [subjects, profile.role, studentGrade]
+  );
+
+  const visibleSubjectIds = useMemo(
+    () => new Set(visibleSubjects.map((s) => s.id)),
+    [visibleSubjects]
+  );
+
   const visibleQuizzes = useMemo(
-    () => quizzes.filter((q) => profile.role === 'teacher' || profile.role === 'admin' || q.isPublished),
-    [quizzes, profile.role]
+    () =>
+      quizzes.filter(
+        (q) =>
+          (profile.role === 'teacher' || profile.role === 'admin' || q.isPublished) &&
+          visibleSubjectIds.has(q.subjectId)
+      ),
+    [quizzes, profile.role, visibleSubjectIds]
   );
 
   const filteredQuizzes = useMemo(() => {
@@ -56,7 +77,7 @@ export default function QuizzesPage() {
         >
           Tất cả môn học ({visibleQuizzes.length})
         </button>
-        {subjects.map((s) => (
+        {visibleSubjects.map((s) => (
           <button
             key={s.id}
             type="button"

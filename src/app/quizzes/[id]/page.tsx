@@ -12,6 +12,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { useEdu } from '@/lib/store';
+import { canStudentAccessSubject } from '@/lib/gradeUtils';
 import type { OptionKey, QuizAttemptDetail } from '@/types/edu';
 import { AnimatedDonutScore } from '@/components/common/MotionPrimitives';
 
@@ -25,10 +26,14 @@ interface SubmitResponse {
 
 export default function QuizRunnerPage() {
   const params = useParams<{ id: string }>();
-  const { quizzes, subjects, profile, recordAttempt } = useEdu();
+  const { quizzes, subjects, profile, studentGrade, recordAttempt } = useEdu();
 
   const quiz = quizzes.find((q) => q.id === params.id);
   const subject = subjects.find((s) => s.id === quiz?.subjectId);
+  const gradeAllowed =
+    profile.role !== 'student' ||
+    !subject ||
+    canStudentAccessSubject(profile.role, studentGrade, subject.grade);
 
   const [answers, setAnswers] = useState<Record<string, OptionKey>>({});
   const [secondsLeft, setSecondsLeft] = useState<number>((quiz?.timeLimitMinutes ?? 10) * 60);
@@ -91,7 +96,7 @@ export default function QuizRunnerPage() {
   }, [answers, profile.className, profile.fullName, quiz, recordAttempt, result, secondsLeft, subject?.title, submitting]);
 
   useEffect(() => {
-    if (!quiz || result) return;
+    if (!quiz || !gradeAllowed || result) return;
     if (secondsLeft <= 0) {
       void handleSubmit();
       return;
@@ -100,7 +105,7 @@ export default function QuizRunnerPage() {
       setSecondsLeft((prev) => (prev > 0 ? prev - 1 : 0));
     }, 1000);
     return () => clearInterval(timer);
-  }, [quiz, result, secondsLeft, handleSubmit]);
+  }, [quiz, gradeAllowed, result, secondsLeft, handleSubmit]);
 
   const answeredCount = useMemo(() => Object.keys(answers).length, [answers]);
 
@@ -110,6 +115,26 @@ export default function QuizRunnerPage() {
         <p className="text-base font-bold text-[#111827]">Không tìm thấy đề kiểm tra.</p>
         <Link href="/quizzes" className="text-sm font-bold text-[#2B788B] hover:underline">
           ← Quay lại danh sách đề kiểm tra
+        </Link>
+      </div>
+    );
+  }
+
+  if (!gradeAllowed && subject) {
+    return (
+      <div className="card-soft p-8 max-w-xl mx-auto text-center space-y-3">
+        <p className="text-base font-extrabold text-[#111827]">
+          Đề kiểm tra này thuộc {subject.grade}
+        </p>
+        <p className="text-sm text-[#58656E]">
+          Em hiện thuộc {studentGrade ?? 'chưa xác định khối'} (
+          {profile.className ? `Lớp ${profile.className}` : 'Chưa chọn lớp'}), không thể làm đề kiểm tra của khối khác.
+        </p>
+        <Link
+          href="/quizzes"
+          className="inline-flex items-center px-4 py-2 rounded-xl bg-[#2B788B] text-white text-xs font-bold hover:bg-[#205E6E]"
+        >
+          ← Về đề kiểm tra của khối em
         </Link>
       </div>
     );

@@ -15,6 +15,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { useEdu } from '@/lib/store';
+import { canStudentAccessSubject } from '@/lib/gradeUtils';
 import {
   AnimatedNumber,
   AnimatedProgressBar,
@@ -22,19 +23,38 @@ import {
 } from '@/components/common/MotionPrimitives';
 
 export default function HomePage() {
-  const { profile, subjects, lessons, progressMap, quizzes, attempts, badges } = useEdu();
+  const { profile, studentGrade, subjects, lessons, progressMap, quizzes, attempts, badges } = useEdu();
 
   const publishedSubjects = useMemo(
-    () => subjects.filter((s) => s.isPublished),
-    [subjects]
+    () =>
+      subjects.filter(
+        (s) =>
+          (profile.role === 'teacher' || profile.role === 'admin' || s.isPublished) &&
+          canStudentAccessSubject(profile.role, studentGrade, s.grade)
+      ),
+    [subjects, profile.role, studentGrade]
+  );
+  const allowedSubjectIds = useMemo(
+    () => new Set(publishedSubjects.map((s) => s.id)),
+    [publishedSubjects]
   );
   const publishedLessons = useMemo(
-    () => lessons.filter((l) => l.isPublished),
-    [lessons]
+    () =>
+      lessons.filter(
+        (l) =>
+          (profile.role === 'teacher' || profile.role === 'admin' || l.isPublished) &&
+          allowedSubjectIds.has(l.subjectId)
+      ),
+    [lessons, profile.role, allowedSubjectIds]
   );
   const publishedQuizzes = useMemo(
-    () => quizzes.filter((q) => q.isPublished),
-    [quizzes]
+    () =>
+      quizzes.filter(
+        (q) =>
+          (profile.role === 'teacher' || profile.role === 'admin' || q.isPublished) &&
+          allowedSubjectIds.has(q.subjectId)
+      ),
+    [quizzes, profile.role, allowedSubjectIds]
   );
 
   const completedCount = useMemo(
@@ -115,7 +135,9 @@ export default function HomePage() {
       >
         <div className="lg:col-span-7 space-y-5">
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EEF6F8] text-[#2B788B] text-xs font-extrabold tracking-wide">
-            TIN HỌC THCS • BỘ KẾT NỐI TRI THỨC (LỚP 6 – 9)
+            {profile.role === 'student' && studentGrade
+              ? `TIN HỌC THCS • ${studentGrade.toUpperCase()} (LỚP ${profile.className.toUpperCase()})`
+              : 'TIN HỌC THCS • BỘ KẾT NỐI TRI THỨC (LỚP 6 – 9)'}
           </span>
 
           <h1 className="text-3xl sm:text-4xl font-extrabold text-[#111827] leading-[1.15] tracking-[-0.03em]">

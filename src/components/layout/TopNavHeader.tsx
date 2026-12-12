@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { useEdu } from '@/lib/store';
 import { BrandLogo } from '@/components/common/BrandLogo';
+import { ClassOnboardingModal } from '@/components/auth/ClassOnboardingModal';
 import type { UserRole } from '@/types/edu';
 
 export function TopNavHeader() {
@@ -20,6 +21,7 @@ export function TopNavHeader() {
   const router = useRouter();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [classModalOpen, setClassModalOpen] = useState(false);
 
   const {
     backendMode,
@@ -45,6 +47,11 @@ export function TopNavHeader() {
           href: '/teacher/quizzes',
           label: 'Đề thi',
           match: (p: string) => p.startsWith('/teacher/quizzes'),
+        },
+        {
+          href: '/teacher/classes',
+          label: 'Lớp học',
+          match: (p: string) => p.startsWith('/teacher/classes'),
         },
         {
           href: '/subjects',
@@ -170,20 +177,42 @@ export function TopNavHeader() {
             </select>
           )}
 
-          <div className="hidden sm:flex items-center gap-2 pl-2 border-l border-[#E6E8EA]">
-            <div className="w-8 h-8 rounded-full bg-[#C3DCE3] text-[#1D5666] flex items-center justify-center text-xs font-extrabold">
-              {profile.fullName.charAt(0).toUpperCase()}
-            </div>
-            <div className="leading-tight">
-              <div className="text-xs font-bold text-[#111827] max-w-[115px] truncate">
-                {profile.fullName}
+          {isTeacher ? (
+            <div className="hidden sm:flex items-center gap-2 pl-2 border-l border-[#E6E8EA]">
+              <div className="w-8 h-8 rounded-full bg-[#C3DCE3] text-[#1D5666] flex items-center justify-center text-xs font-extrabold">
+                {profile.fullName.charAt(0).toUpperCase()}
               </div>
-              <div className="text-[10.5px] text-[#58656E] flex items-center gap-1">
-                <UserCheck size={10} className="text-[#2B788B]" />
-                <span>{isTeacher ? 'Giáo viên' : `HS • ${profile.className}`}</span>
+              <div className="leading-tight">
+                <div className="text-xs font-bold text-[#111827] max-w-[115px] truncate">
+                  {profile.fullName}
+                </div>
+                <div className="text-[10.5px] text-[#58656E] flex items-center gap-1">
+                  <UserCheck size={10} className="text-[#2B788B]" />
+                  <span>Giáo viên</span>
+                </div>
               </div>
             </div>
-          </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setClassModalOpen(true)}
+              title="Bấm để đổi hoặc tham gia lớp bằng mã lớp"
+              className="hidden sm:flex items-center gap-2 pl-2 pr-2.5 py-1 rounded-full border-l border-[#E6E8EA] hover:bg-[#F6F5F4] transition-colors cursor-pointer text-left"
+            >
+              <div className="w-8 h-8 rounded-full bg-[#C3DCE3] text-[#1D5666] flex items-center justify-center text-xs font-extrabold">
+                {profile.fullName.charAt(0).toUpperCase()}
+              </div>
+              <div className="leading-tight">
+                <div className="text-xs font-bold text-[#111827] max-w-[115px] truncate">
+                  {profile.fullName}
+                </div>
+                <div className="text-[10.5px] text-[#2B788B] font-semibold flex items-center gap-1">
+                  <UserCheck size={10} className="text-[#2B788B]" />
+                  <span>{profile.className ? `Lớp ${profile.className}` : 'Chưa chọn lớp'}</span>
+                </div>
+              </div>
+            </button>
+          )}
 
           {isAuthenticated ? (
             <button
@@ -268,9 +297,23 @@ export function TopNavHeader() {
                 </Link>
               );
             })}
+            {!isTeacher && (
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  setClassModalOpen(true);
+                }}
+                className="px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#EEF6F8] text-[#2B788B] cursor-pointer"
+              >
+                {profile.className ? `Lớp ${profile.className} • Đổi lớp` : 'Chọn lớp học'}
+              </button>
+            )}
           </div>
         </div>
       )}
+
+      <ClassOnboardingModal open={classModalOpen} onClose={() => setClassModalOpen(false)} />
     </header>
   );
 }

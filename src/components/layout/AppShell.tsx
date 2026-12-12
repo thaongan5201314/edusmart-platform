@@ -8,13 +8,14 @@ import { Sidebar } from './Sidebar';
 import { Header } from './Header';
 import { TopNavHeader } from './TopNavHeader';
 import { NavigationProgress } from './NavigationProgress';
+import { ClassOnboardingModal } from '@/components/auth/ClassOnboardingModal';
 import { useEdu } from '@/lib/store';
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [dismissedIds, setDismissedIds] = useState<string[]>([]);
-  const { announcements, profile } = useEdu();
+  const { announcements, profile, isAuthenticated, isLoading } = useEdu();
 
   const isAuthRoute = pathname === '/login' || pathname === '/register';
   if (isAuthRoute) {
@@ -108,6 +109,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <span>Hỏi Learnix AI</span>
         </Link>
       )}
+
+      <ClassOnboardingModal
+        open={!isLoading && isAuthenticated && profile.role === 'student' && !profile.className.trim()}
+        required
+      />
     </div>
   );
 }

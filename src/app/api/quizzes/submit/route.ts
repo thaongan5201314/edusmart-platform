@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { createServerSupabaseClient, isSupabaseServerConfigured } from '@/lib/supabase/server';
 import { SEED_QUIZZES } from '@/lib/seedData';
+import { normalizeGradeLabel } from '@/lib/gradeUtils';
 import type { OptionKey, QuizAttemptDetail, QuizQuestion } from '@/types/edu';
 
 interface SubmitQuizRequest {
@@ -33,6 +34,49 @@ export async function POST(request: Request) {
     try {
       const supabase = await createServerSupabaseClient();
       if (supabase) {
+        const { data: authData } = await supabase.auth.getUser();
+        if (authData.user) {
+          const [{ data: profileRow }, { data: quizRow }] = await Promise.all([
+            supabase
+              .from('profiles')
+              .select('role, class_name')
+              .eq('id', authData.user.id)
+              .single(),
+            supabase
+              .from('quizzes')
+              .select('subjects(grade)')
+              .eq('id', quizId)
+              .single(),
+          ]);
+
+          if (profileRow?.role === 'student' && quizRow) {
+            const subjectMeta = quizRow.subjects as { grade?: string } | { grade?: string }[] | null;
+            const subjectGradeRaw = Array.isArray(subjectMeta)
+              ? subjectMeta[0]?.grade
+              : subjectMeta?.grade;
+
+            if (subjectGradeRaw) {
+              const cleanClass = String(profileRow.class_name ?? '').trim();
+              let studentGrade = '';
+              if (cleanClass) {
+                const { data: classRow } = await supabase
+                  .from('classes')
+                  .select('grade')
+                  .ilike('name', cleanClass)
+                  .limit(1)
+                  .maybeSingle();
+                studentGrade = normalizeGradeLabel(classRow?.grade ?? cleanClass);
+              }
+              if (!studentGrade || studentGrade.toLowerCase() !== normalizeGradeLabel(subjectGradeRaw).toLowerCase()) {
+                return NextResponse.json(
+                  { error: 'Đề kiểm tra này thuộc khối lớp khác, không thuộc khối hiện tại của em.' },
+                  { status: 403 }
+                );
+              }
+            }
+          }
+        }
+
         const { data } = await supabase
           .from('quiz_questions')
           .select('*')

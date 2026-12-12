@@ -15,6 +15,17 @@ export interface UserProfile {
   createdAt?: string;
 }
 
+export interface Classroom {
+  id: string;
+  name: string;
+  grade: string;
+  joinCode: string;
+  school: string;
+  teacherId?: string | null;
+  isActive: boolean;
+  createdAt: string;
+}
+
 export interface Subject {
   id: string;
   title: string;

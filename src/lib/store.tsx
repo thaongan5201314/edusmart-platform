@@ -2,12 +2,14 @@
 
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { createBrowserSupabaseClient, isSupabaseConfigured } from '@/lib/supabase/client';
+import { resolveStudentGrade } from '@/lib/gradeUtils';
 import {
   DEMO_ADMIN_PROFILE,
   DEMO_STUDENT_PROFILE,
   DEMO_TEACHER_PROFILE,
   SEED_ANNOUNCEMENTS,
   SEED_ATTEMPTS,
+  SEED_CLASSES,
   SEED_LESSONS,
   SEED_PROGRESS,
   SEED_QUIZZES,
@@ -17,6 +19,7 @@ import {
 import type {
   Announcement,
   BadgeItem,
+  Classroom,
   Lesson,
   LessonProgress,
   Quiz,
@@ -29,6 +32,7 @@ import type {
 
 const STORAGE_KEYS = {
   ROLE: 'edusmart_hub_demo_role',
+  CLASSES: 'edusmart_hub_classes',
   SUBJECTS: 'edusmart_hub_subjects',
   LESSONS: 'edusmart_hub_lessons',
   PROGRESS: 'edusmart_hub_progress',
@@ -99,13 +103,42 @@ export interface CreateAnnouncementInput {
   isActive: boolean;
 }
 
+export interface CreateClassInput {
+  name: string;
+  grade: string;
+  joinCode?: string;
+  school?: string;
+  teacherId?: string | null;
+}
+
+function normalizeClassCode(raw: string): string {
+  return raw.trim().replace(/\s+/g, '').toUpperCase();
+}
+
+function generateClassCode(name: string, existingCodes: string[]): string {
+  const prefix = normalizeClassCode(name).replace(/[^A-Z0-9]/g, '') || 'LOP';
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const used = new Set(existingCodes.map(normalizeClassCode));
+  for (let i = 0; i < 20; i++) {
+    let suffix = '';
+    for (let j = 0; j < 4; j++) {
+      suffix += chars[Math.floor(Math.random() * chars.length)];
+    }
+    const candidate = `${prefix}${suffix}`;
+    if (!used.has(candidate)) return candidate;
+  }
+  return `${prefix}${Date.now().toString(36).toUpperCase().slice(-4)}`;
+}
+
 interface EduContextValue {
   backendMode: 'supabase' | 'demo';
   supabaseReady: boolean;
   isLoading: boolean;
   isAuthenticated: boolean;
   profile: UserProfile;
+  studentGrade: string | null;
   allUsers: UserProfile[];
+  classes: Classroom[];
   announcements: Announcement[];
   subjects: Subject[];
   lessons: Lesson[];
@@ -122,6 +155,11 @@ interface EduContextValue {
   updateProfile: (patch: Partial<Pick<UserProfile, 'fullName' | 'className' | 'school'>>) => Promise<void>;
   updateUserRole: (userId: string, role: UserRole) => Promise<void>;
   toggleUserActive: (userId: string, isActive: boolean) => Promise<void>;
+  createClass: (input: CreateClassInput) => Promise<Classroom>;
+  assignClassTeacher: (id: string, teacherId: string | null) => Promise<void>;
+  toggleClassActive: (id: string, isActive: boolean) => Promise<void>;
+  deleteClass: (id: string) => Promise<void>;
+  joinClassByCode: (joinCode: string) => Promise<Classroom>;
   createAnnouncement: (input: CreateAnnouncementInput) => Promise<Announcement>;
   toggleAnnouncement: (id: string, isActive: boolean) => Promise<void>;
   deleteAnnouncement: (id: string) => Promise<void>;
@@ -150,6 +188,7 @@ export function EduProvider({ children }: { children: React.ReactNode }) {
   const [demoRole, setDemoRole] = useState<UserRole>('student');
   const [profile, setProfile] = useState<UserProfile>(DEMO_STUDENT_PROFILE);
   const [allUsers, setAllUsers] = useState<UserProfile[]>(SEED_USERS);
+  const [classes, setClasses] = useState<Classroom[]>(SEED_CLASSES);
   const [announcements, setAnnouncements] = useState<Announcement[]>(SEED_ANNOUNCEMENTS);
   const [subjects, setSubjects] = useState<Subject[]>(SEED_SUBJECTS);
   const [lessons, setLessons] = useState<Lesson[]>(SEED_LESSONS);
@@ -169,6 +208,7 @@ export function EduProvider({ children }: { children: React.ReactNode }) {
       savedRole === 'admin' ? adminProf : savedRole === 'teacher' ? teacherProf : studentProf
     );
     setAllUsers(readStorage<UserProfile[]>(STORAGE_KEYS.USERS, SEED_USERS));
+    setClasses(readStorage<Classroom[]>(STORAGE_KEYS.CLASSES, SEED_CLASSES));
     setAnnouncements(readStorage<Announcement[]>(STORAGE_KEYS.ANNOUNCEMENTS, SEED_ANNOUNCEMENTS));
     setSubjects(readStorage<Subject[]>(STORAGE_KEYS.SUBJECTS, SEED_SUBJECTS));
     setLessons(readStorage<Lesson[]>(STORAGE_KEYS.LESSONS, SEED_LESSONS));
@@ -217,12 +257,12 @@ export function EduProvider({ children }: { children: React.ReactNode }) {
         email: profileRow?.email ?? user.email ?? '',
         fullName: profileRow?.full_name ?? user.email?.split('@')[0] ?? 'Người dùng',
         role: resolvedRole,
-        className: profileRow?.class_name ?? '8A',
+        className: profileRow?.class_name ?? '',
         school: profileRow?.school ?? 'THCS Thực Hành',
         isActive: profileRow?.is_active ?? true,
       });
 
-      const [subjRes, lessonRes, progRes, quizRes, qRes, attemptRes, annRes, usersRes] =
+      const [subjRes, lessonRes, progRes, quizRes, qRes, attemptRes, annRes, classRes, usersRes] =
         await Promise.all([
           supabase.from('subjects').select('*').order('created_at', { ascending: true }),
           supabase.from('lessons').select('*').order('order_index', { ascending: true }),
@@ -234,6 +274,11 @@ export function EduProvider({ children }: { children: React.ReactNode }) {
             .select('*, profiles(full_name, class_name), quizzes(title, subject_id, subjects(title))')
             .order('submitted_at', { ascending: false }),
           supabase.from('announcements').select('*').order('created_at', { ascending: false }),
+          supabase
+            .from('classes')
+            .select('*')
+            .order('grade', { ascending: true })
+            .order('name', { ascending: true }),
           resolvedRole === 'admin' || resolvedRole === 'teacher'
             ? supabase.from('profiles').select('*').order('created_at', { ascending: false })
             : Promise.resolve({ data: [] as Record<string, unknown>[] }),
@@ -319,7 +364,7 @@ export function EduProvider({ children }: { children: React.ReactNode }) {
           subjectId: quizMeta?.subject_id ?? '',
           subjectTitle: quizMeta?.subjects?.title ?? 'Môn học',
           studentName: profMeta?.full_name ?? 'Học sinh',
-          className: profMeta?.class_name ?? '8A',
+          className: profMeta?.class_name ?? '',
           score: row.score,
           correctCount: row.correct_count,
           totalQuestions: row.total_questions,
@@ -342,10 +387,21 @@ export function EduProvider({ children }: { children: React.ReactNode }) {
         email: String(u.email ?? ''),
         fullName: String(u.full_name ?? 'Người dùng'),
         role: (u.role === 'admin' ? 'admin' : u.role === 'teacher' ? 'teacher' : 'student') as UserRole,
-        className: String(u.class_name ?? '8A'),
+        className: String(u.class_name ?? ''),
         school: String(u.school ?? 'THCS Thực Hành'),
         isActive: u.is_active === undefined ? true : Boolean(u.is_active),
         createdAt: u.created_at ? String(u.created_at) : undefined,
+      }));
+
+      const mappedClasses: Classroom[] = (classRes.data ?? []).map((c) => ({
+        id: String(c.id),
+        name: String(c.name),
+        grade: String(c.grade ?? 'Khối 6'),
+        joinCode: String(c.join_code),
+        school: String(c.school ?? 'THCS Thực Hành'),
+        teacherId: c.teacher_id ? String(c.teacher_id) : null,
+        isActive: Boolean(c.is_active),
+        createdAt: String(c.created_at),
       }));
 
       setSubjects(mappedSubjects);
@@ -354,6 +410,7 @@ export function EduProvider({ children }: { children: React.ReactNode }) {
       setQuizzes(mappedQuizzes);
       setAttempts(mappedAttempts);
       setAnnouncements(mappedAnnouncements);
+      setClasses(mappedClasses);
       setAllUsers(mappedUsers);
       setBackendMode('supabase');
       setIsAuthenticated(true);
@@ -402,19 +459,35 @@ export function EduProvider({ children }: { children: React.ReactNode }) {
   const updateProfile = useCallback(
     async (patch: Partial<Pick<UserProfile, 'fullName' | 'className' | 'school'>>) => {
       const next = { ...profile, ...patch };
-      setProfile(next);
 
       if (backendMode === 'supabase') {
         const supabase = createBrowserSupabaseClient();
-        if (supabase) {
-          await supabase
-            .from('profiles')
-            .update({
-              full_name: next.fullName,
-              class_name: next.className,
-              school: next.school,
-            })
-            .eq('id', next.id);
+        if (!supabase) {
+          throw new Error('Không thể kết nối máy chủ để lưu hồ sơ.');
+        }
+
+        const { data: updatedRows, error: updateError } = await supabase
+          .from('profiles')
+          .update({
+            full_name: next.fullName,
+            class_name: next.className,
+            school: next.school,
+          })
+          .eq('id', next.id)
+          .select('id');
+
+        if (updateError) throw updateError;
+
+        if (!updatedRows || updatedRows.length === 0) {
+          const { error: insertError } = await supabase.from('profiles').insert({
+            id: next.id,
+            email: next.email,
+            full_name: next.fullName,
+            role: 'student',
+            class_name: next.className,
+            school: next.school,
+          });
+          if (insertError) throw insertError;
         }
       } else {
         const key =
@@ -425,6 +498,8 @@ export function EduProvider({ children }: { children: React.ReactNode }) {
             : STORAGE_KEYS.STUDENT_PROFILE;
         writeStorage(key, next);
       }
+
+      setProfile(next);
     },
     [backendMode, demoRole, profile]
   );
@@ -470,6 +545,182 @@ export function EduProvider({ children }: { children: React.ReactNode }) {
       });
     },
     [backendMode, profile.id]
+  );
+
+  const createClass = useCallback(
+    async (input: CreateClassInput): Promise<Classroom> => {
+      if (profile.role !== 'admin') {
+        throw new Error('Chỉ quản trị viên mới được phép tạo lớp học.');
+      }
+      const cleanName = input.name.trim();
+      if (!cleanName) {
+        throw new Error('Vui lòng nhập tên lớp (ví dụ: 6B, 7A, 9C).');
+      }
+      if (classes.some((c) => c.name.trim().toLowerCase() === cleanName.toLowerCase())) {
+        throw new Error(`Lớp ${cleanName} đã tồn tại.`);
+      }
+
+      const existingCodes = classes.map((c) => c.joinCode);
+      const resolvedCode = input.joinCode?.trim()
+        ? normalizeClassCode(input.joinCode)
+        : generateClassCode(cleanName, existingCodes);
+      if (!resolvedCode) {
+        throw new Error('Mã lớp không hợp lệ.');
+      }
+      if (existingCodes.some((c) => normalizeClassCode(c) === resolvedCode)) {
+        throw new Error(`Mã lớp ${resolvedCode} đã được sử dụng cho lớp khác.`);
+      }
+
+      const cleanGrade = input.grade.trim() || 'Khối 6';
+      const cleanSchool = input.school?.trim() || profile.school || 'THCS Thực Hành';
+      const assignedTeacherId = input.teacherId?.trim() || null;
+
+      if (backendMode === 'supabase') {
+        const supabase = createBrowserSupabaseClient();
+        if (supabase) {
+          const { data, error } = await supabase
+            .from('classes')
+            .insert({
+              name: cleanName,
+              grade: cleanGrade,
+              join_code: resolvedCode,
+              school: cleanSchool,
+              teacher_id: assignedTeacherId,
+              is_active: true,
+            })
+            .select('*')
+            .single();
+          if (error) {
+            if (error.code === '23505') {
+              throw new Error('Tên lớp hoặc mã lớp đã tồn tại trong hệ thống.');
+            }
+            throw error;
+          }
+          const created: Classroom = {
+            id: String(data.id),
+            name: String(data.name),
+            grade: String(data.grade),
+            joinCode: String(data.join_code),
+            school: String(data.school ?? cleanSchool),
+            teacherId: data.teacher_id ? String(data.teacher_id) : null,
+            isActive: Boolean(data.is_active),
+            createdAt: String(data.created_at),
+          };
+          setClasses((prev) => [...prev, created]);
+          return created;
+        }
+      }
+
+      const created: Classroom = {
+        id: `cls-${Date.now()}`,
+        name: cleanName,
+        grade: cleanGrade,
+        joinCode: resolvedCode,
+        school: cleanSchool,
+        teacherId: assignedTeacherId,
+        isActive: true,
+        createdAt: new Date().toISOString(),
+      };
+      setClasses((prev) => {
+        const next = [...prev, created];
+        writeStorage(STORAGE_KEYS.CLASSES, next);
+        return next;
+      });
+      return created;
+    },
+    [backendMode, classes, profile.role, profile.school]
+  );
+
+  const assignClassTeacher = useCallback(
+    async (id: string, teacherId: string | null) => {
+      if (profile.role !== 'admin') {
+        throw new Error('Chỉ quản trị viên mới được phân công giáo viên phụ trách.');
+      }
+      const nextTeacherId = teacherId?.trim() || null;
+      if (backendMode === 'supabase') {
+        const supabase = createBrowserSupabaseClient();
+        if (supabase) {
+          const { error } = await supabase
+            .from('classes')
+            .update({ teacher_id: nextTeacherId })
+            .eq('id', id);
+          if (error) throw error;
+        }
+      }
+      setClasses((prev) => {
+        const next = prev.map((c) => (c.id === id ? { ...c, teacherId: nextTeacherId } : c));
+        if (backendMode === 'demo') writeStorage(STORAGE_KEYS.CLASSES, next);
+        return next;
+      });
+    },
+    [backendMode, profile.role]
+  );
+
+  const toggleClassActive = useCallback(
+    async (id: string, isActive: boolean) => {
+      const target = classes.find((c) => c.id === id);
+      if (!target) {
+        throw new Error('Không tìm thấy lớp học.');
+      }
+      const canToggle =
+        profile.role === 'admin' ||
+        (profile.role === 'teacher' && target.teacherId === profile.id);
+      if (!canToggle) {
+        throw new Error('Bạn chỉ có thể đóng/mở đăng ký cho lớp mình phụ trách.');
+      }
+      if (backendMode === 'supabase') {
+        const supabase = createBrowserSupabaseClient();
+        if (supabase) {
+          const { error } = await supabase.from('classes').update({ is_active: isActive }).eq('id', id);
+          if (error) throw error;
+        }
+      }
+      setClasses((prev) => {
+        const next = prev.map((c) => (c.id === id ? { ...c, isActive } : c));
+        if (backendMode === 'demo') writeStorage(STORAGE_KEYS.CLASSES, next);
+        return next;
+      });
+    },
+    [backendMode, classes, profile.id, profile.role]
+  );
+
+  const deleteClass = useCallback(
+    async (id: string) => {
+      if (profile.role !== 'admin') {
+        throw new Error('Chỉ quản trị viên mới được phép xóa lớp học.');
+      }
+      if (backendMode === 'supabase') {
+        const supabase = createBrowserSupabaseClient();
+        if (supabase) {
+          const { error } = await supabase.from('classes').delete().eq('id', id);
+          if (error) throw error;
+        }
+      }
+      setClasses((prev) => {
+        const next = prev.filter((c) => c.id !== id);
+        if (backendMode === 'demo') writeStorage(STORAGE_KEYS.CLASSES, next);
+        return next;
+      });
+    },
+    [backendMode, profile.role]
+  );
+
+  const joinClassByCode = useCallback(
+    async (joinCode: string): Promise<Classroom> => {
+      const norm = normalizeClassCode(joinCode);
+      if (!norm) {
+        throw new Error('Vui lòng nhập mã lớp.');
+      }
+      const matched = classes.find(
+        (c) => c.isActive && normalizeClassCode(c.joinCode) === norm
+      );
+      if (!matched) {
+        throw new Error('Mã lớp không tồn tại hoặc đã đóng đăng ký.');
+      }
+      await updateProfile({ className: matched.name });
+      return matched;
+    },
+    [classes, updateProfile]
   );
 
   const createAnnouncement = useCallback(
@@ -1134,13 +1385,20 @@ export function EduProvider({ children }: { children: React.ReactNode }) {
     ];
   }, [attempts, backendMode, profile.fullName, progressMap]);
 
+  const studentGrade = useMemo(
+    () => (profile.role === 'student' ? resolveStudentGrade(profile.className, classes) : null),
+    [classes, profile.className, profile.role]
+  );
+
   const value: EduContextValue = {
     backendMode,
     supabaseReady,
     isLoading,
     isAuthenticated,
     profile,
+    studentGrade,
     allUsers,
+    classes,
     announcements,
     subjects,
     lessons,
@@ -1157,6 +1415,11 @@ export function EduProvider({ children }: { children: React.ReactNode }) {
     updateProfile,
     updateUserRole,
     toggleUserActive,
+    createClass,
+    assignClassTeacher,
+    toggleClassActive,
+    deleteClass,
+    joinClassByCode,
     createAnnouncement,
     toggleAnnouncement,
     deleteAnnouncement,

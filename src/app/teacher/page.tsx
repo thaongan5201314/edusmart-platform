@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
   BookOpen,
@@ -9,22 +9,48 @@ import {
   Layers,
   Plus,
   RotateCcw,
+  School,
   Users,
 } from 'lucide-react';
 import { useEdu } from '@/lib/store';
 import { AnimatedNumber, StaggerSection } from '@/components/common/MotionPrimitives';
 
 export default function TeacherDashboardPage() {
-  const { subjects, lessons, quizzes, attempts, backendMode, resetDemoData } = useEdu();
+  const { profile, classes, subjects, lessons, quizzes, attempts, backendMode, resetDemoData } = useEdu();
+  const [classFilter, setClassFilter] = useState('MY');
+
+  const assignedClasses = useMemo(
+    () =>
+      profile.role === 'admin'
+        ? classes
+        : classes.filter((c) => c.teacherId === profile.id),
+    [classes, profile.id, profile.role]
+  );
+
+  const assignedClassNames = useMemo(
+    () => new Set(assignedClasses.map((c) => c.name.trim().toLowerCase())),
+    [assignedClasses]
+  );
+
+  const visibleAttempts = useMemo(() => {
+    if (classFilter === 'ALL') return attempts;
+    if (classFilter === 'MY') {
+      if (profile.role === 'admin' || assignedClasses.length === 0) return attempts;
+      return attempts.filter((a) => assignedClassNames.has(a.className.trim().toLowerCase()));
+    }
+    return attempts.filter(
+      (a) => a.className.trim().toLowerCase() === classFilter.trim().toLowerCase()
+    );
+  }, [assignedClassNames, assignedClasses.length, attempts, classFilter, profile.role]);
 
   const avgScore = useMemo(() => {
-    if (attempts.length === 0) return 0;
-    return Math.round(attempts.reduce((s, a) => s + a.score, 0) / attempts.length);
-  }, [attempts]);
+    if (visibleAttempts.length === 0) return 0;
+    return Math.round(visibleAttempts.reduce((s, a) => s + a.score, 0) / visibleAttempts.length);
+  }, [visibleAttempts]);
 
   const handleExportCsv = () => {
     const header = ['Hoc sinh', 'Lop', 'Mon hoc', 'De kiem tra', 'So cau dung', 'Tong cau', 'Diem', 'Thoi gian nop'];
-    const rows = attempts.map((a) => [
+    const rows = visibleAttempts.map((a) => [
       `"${a.studentName.replace(/"/g, '""')}"`,
       `"${a.className.replace(/"/g, '""')}"`,
       `"${a.subjectTitle.replace(/"/g, '""')}"`,
@@ -116,14 +142,14 @@ export default function TeacherDashboardPage() {
             <span>Lượt nộp • Điểm TB</span>
           </div>
           <div className="text-2xl font-extrabold text-[#111827] mt-2 tabular-nums">
-            <AnimatedNumber value={attempts.length} />{' '}
+            <AnimatedNumber value={visibleAttempts.length} />{' '}
             <span className="text-sm font-bold text-[#58656E]">({avgScore}/100)</span>
           </div>
         </div>
       </div>
 
       {/* Lối tắt quản lý */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
         <div
           data-stagger
           className="rounded-[20px] bg-[#EEF6F8] p-6 flex flex-col justify-between gap-4 shadow-[0_10px_28px_rgba(43,120,139,0.08)]"
@@ -161,14 +187,49 @@ export default function TeacherDashboardPage() {
             <span>Mở trình tạo Đề kiểm tra</span>
           </Link>
         </div>
+
+        <div
+          data-stagger
+          className="card-soft p-6 flex flex-col justify-between gap-4"
+        >
+          <div>
+            <h2 className="text-lg font-extrabold text-[#111827]">Lớp học tôi phụ trách</h2>
+            <p className="text-xs text-[#58656E] mt-1.5">
+              Xem các lớp được phân công, lấy mã lớp gửi học sinh và bật/tắt nhận học sinh theo từng lớp.
+            </p>
+          </div>
+          <Link
+            href="/teacher/classes"
+            className="self-start inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#2B788B] hover:bg-[#205E6E] text-white text-xs font-extrabold transition-colors"
+          >
+            <School size={15} />
+            <span>Mở danh sách lớp phụ trách</span>
+          </Link>
+        </div>
       </div>
 
       {/* Bảng kết quả học sinh gần đây */}
       <div data-stagger className="card-soft overflow-hidden">
-        <div className="p-5 border-b border-[#F1F2F3] flex items-center justify-between">
+        <div className="p-5 border-b border-[#F1F2F3] flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-base font-extrabold text-[#111827]">
-            Kết quả nộp bài gần đây ({attempts.length})
+            Kết quả nộp bài gần đây ({visibleAttempts.length})
           </h2>
+          <select
+            aria-label="Lọc kết quả theo lớp"
+            value={classFilter}
+            onChange={(e) => setClassFilter(e.target.value)}
+            className="h-9 px-3 rounded-xl border border-[#E6E8EA] bg-[#F6F5F4] text-xs font-bold text-[#111827]"
+          >
+            <option value="MY">
+              {profile.role === 'admin' ? 'Tất cả các lớp' : `Các lớp tôi phụ trách (${assignedClasses.length})`}
+            </option>
+            {assignedClasses.map((c) => (
+              <option key={c.id} value={c.name}>
+                Lớp {c.name} ({c.grade})
+              </option>
+            ))}
+            {profile.role !== 'admin' && <option value="ALL">Xem tất cả các lớp trong trường</option>}
+          </select>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-sm">
@@ -183,7 +244,7 @@ export default function TeacherDashboardPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-[#F1F2F3]">
-              {attempts.map((a) => (
+              {visibleAttempts.map((a) => (
                 <tr key={a.id} className="hover:bg-[#F6F5F4]">
                   <td className="py-3 px-4 font-bold text-[#111827]">{a.studentName}</td>
                   <td className="py-3 px-4 text-[#58656E]">{a.className}</td>

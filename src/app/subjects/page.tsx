@@ -4,15 +4,20 @@ import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, BookOpen, CheckCircle2, ClipboardCheck, Layers, Search } from 'lucide-react';
 import { useEdu } from '@/lib/store';
+import { canStudentAccessSubject } from '@/lib/gradeUtils';
 import { AnimatedProgressBar, StaggerSection } from '@/components/common/MotionPrimitives';
 
 export default function SubjectsPage() {
-  const { subjects, lessons, quizzes, progressMap, searchQuery, setSearchQuery, profile } = useEdu();
+  const { subjects, lessons, quizzes, progressMap, searchQuery, setSearchQuery, profile, studentGrade } = useEdu();
   const [selectedGrade, setSelectedGrade] = useState('Tất cả');
 
   const visibleSubjects = useMemo(() => {
-    return subjects.filter((s) => profile.role === 'teacher' || profile.role === 'admin' || s.isPublished);
-  }, [subjects, profile.role]);
+    return subjects.filter(
+      (s) =>
+        (profile.role === 'teacher' || profile.role === 'admin' || s.isPublished) &&
+        canStudentAccessSubject(profile.role, studentGrade, s.grade)
+    );
+  }, [subjects, profile.role, studentGrade]);
 
   const grades = useMemo(() => {
     const order = ['Khối 6', 'Khối 7', 'Khối 8', 'Khối 9'];
@@ -65,22 +70,32 @@ export default function SubjectsPage() {
 
       {/* Bộ lọc */}
       <div className="flex flex-wrap items-center justify-between gap-3 bg-white border border-[#E6E8EA] rounded-2xl p-4">
-        <div className="flex flex-wrap gap-2">
-          {grades.map((g) => (
-            <button
-              key={g}
-              type="button"
-              onClick={() => setSelectedGrade(g)}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
-                selectedGrade === g
-                  ? 'bg-[#2B788B] text-white'
-                  : 'bg-[#EEF4F6] text-[#4B5563] hover:bg-[#C3DCE3]/50'
-              }`}
-            >
-              {g}
-            </button>
-          ))}
-        </div>
+        {profile.role === 'student' ? (
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-[#EEF6F8] text-[#205E6E] text-xs font-extrabold">
+            <span>
+              {studentGrade
+                ? `Lớp ${profile.className} • ${studentGrade}`
+                : 'Vui lòng chọn lớp để xem môn học'}
+            </span>
+          </div>
+        ) : (
+          <div className="flex flex-wrap gap-2">
+            {grades.map((g) => (
+              <button
+                key={g}
+                type="button"
+                onClick={() => setSelectedGrade(g)}
+                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+                  selectedGrade === g
+                    ? 'bg-[#2B788B] text-white'
+                    : 'bg-[#EEF4F6] text-[#4B5563] hover:bg-[#C3DCE3]/50'
+                }`}
+              >
+                {g}
+              </button>
+            ))}
+          </div>
+        )}
 
         <div className="relative w-full sm:w-64">
           <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#58656E]" />

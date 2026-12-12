@@ -5,12 +5,15 @@ import Link from 'next/link';
 import {
   BarChart3,
   BookOpen,
+  Check,
   ClipboardCheck,
+  Copy,
   Eye,
   EyeOff,
   Lock,
   Megaphone,
   Plus,
+  School,
   Search,
   ShieldCheck,
   Trash2,
@@ -18,15 +21,17 @@ import {
   Users,
 } from 'lucide-react';
 import { useEdu } from '@/lib/store';
-import type { Announcement, UserRole } from '@/types/edu';
+import type { Announcement, Classroom, UserRole } from '@/types/edu';
 import { AnimatedNumber, StaggerSection } from '@/components/common/MotionPrimitives';
 
-type AdminTab = 'overview' | 'users' | 'content' | 'announcements';
+type AdminTab = 'overview' | 'users' | 'classes' | 'content' | 'announcements';
+const GRADES = ['Khối 6', 'Khối 7', 'Khối 8', 'Khối 9', 'Khối 10', 'Khối 11', 'Khối 12'];
 
 export default function AdminPortalPage() {
   const {
     profile,
     allUsers,
+    classes,
     subjects,
     lessons,
     quizzes,
@@ -34,6 +39,10 @@ export default function AdminPortalPage() {
     announcements,
     updateUserRole,
     toggleUserActive,
+    createClass,
+    assignClassTeacher,
+    toggleClassActive,
+    deleteClass,
     updateSubject,
     deleteSubject,
     updateQuiz,
@@ -49,9 +58,25 @@ export default function AdminPortalPage() {
   const [notice, setNotice] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
 
+  const [classNameInput, setClassNameInput] = useState('');
+  const [classGrade, setClassGrade] = useState('Khối 6');
+  const [classJoinCode, setClassJoinCode] = useState('');
+  const [classTeacherId, setClassTeacherId] = useState('');
+  const [classSubmitting, setClassSubmitting] = useState(false);
+  const [copiedClassId, setCopiedClassId] = useState('');
+
   const [annTitle, setAnnTitle] = useState('');
   const [annMessage, setAnnMessage] = useState('');
   const [annLevel, setAnnLevel] = useState<Announcement['level']>('info');
+
+  const teachers = useMemo(
+    () => allUsers.filter((u) => u.role === 'teacher' && u.isActive !== false),
+    [allUsers]
+  );
+  const students = useMemo(
+    () => allUsers.filter((u) => u.role === 'student'),
+    [allUsers]
+  );
 
   const userStats = useMemo(() => {
     const students = allUsers.filter((u) => u.role === 'student').length;
@@ -141,9 +166,81 @@ export default function AdminPortalPage() {
     }
   };
 
+  const handleClassNameInput = (val: string) => {
+    setClassNameInput(val);
+    const match = val.trim().match(/^(\d{1,2})/);
+    if (match) {
+      const candidate = `Khối ${match[1]}`;
+      if (GRADES.includes(candidate)) setClassGrade(candidate);
+    }
+  };
+
+  const handleCreateClass = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorMsg('');
+    setClassSubmitting(true);
+    try {
+      const created = await createClass({
+        name: classNameInput,
+        grade: classGrade,
+        joinCode: classJoinCode,
+        teacherId: classTeacherId || null,
+      });
+      setClassNameInput('');
+      setClassJoinCode('');
+      setClassTeacherId('');
+      showSuccess(`Đã tạo Lớp ${created.name} (${created.grade}) với mã ${created.joinCode}.`);
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Không thể tạo lớp mới.');
+    } finally {
+      setClassSubmitting(false);
+    }
+  };
+
+  const handleAssignTeacher = async (c: Classroom, nextTeacherId: string) => {
+    setErrorMsg('');
+    try {
+      await assignClassTeacher(c.id, nextTeacherId || null);
+      const teacherName = teachers.find((t) => t.id === nextTeacherId)?.fullName;
+      showSuccess(
+        teacherName
+          ? `Đã phân công ${teacherName} phụ trách Lớp ${c.name}.`
+          : `Đã bỏ phân công giáo viên cho Lớp ${c.name}.`
+      );
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Không thể phân công giáo viên.');
+    }
+  };
+
+  const handleDeleteClass = async (c: Classroom) => {
+    setErrorMsg('');
+    const count = students.filter(
+      (s) => s.className.trim().toLowerCase() === c.name.trim().toLowerCase()
+    ).length;
+    if (count > 0) {
+      setErrorMsg(`Lớp ${c.name} đang có ${count} học sinh, không thể xóa.`);
+      return;
+    }
+    try {
+      await deleteClass(c.id);
+      showSuccess(`Đã xóa Lớp ${c.name}.`);
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Không thể xóa lớp.');
+    }
+  };
+
+  const handleCopyCode = (c: Classroom) => {
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(c.joinCode).catch(() => {});
+    }
+    setCopiedClassId(c.id);
+    setTimeout(() => setCopiedClassId((prev) => (prev === c.id ? '' : prev)), 1800);
+  };
+
   const tabs: { id: AdminTab; label: string; icon: React.ElementType }[] = [
     { id: 'overview', label: 'Tổng quan', icon: BarChart3 },
     { id: 'users', label: `Tài khoản & Quyền (${allUsers.length})`, icon: Users },
+    { id: 'classes', label: `Lớp học (${classes.length})`, icon: School },
     { id: 'content', label: `Kiểm duyệt (${subjects.length + quizzes.length})`, icon: BookOpen },
     { id: 'announcements', label: `Thông báo (${announcements.length})`, icon: Megaphone },
   ];
@@ -234,7 +331,7 @@ export default function AdminPortalPage() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
             <button
               type="button"
               onClick={() => setActiveTab('users')}
@@ -247,10 +344,20 @@ export default function AdminPortalPage() {
             </button>
             <button
               type="button"
+              onClick={() => setActiveTab('classes')}
+              className="text-left card-soft hover:border-[#2B788B] p-5 transition-colors cursor-pointer"
+            >
+              <div className="text-sm font-extrabold text-[#111827]">2. Tạo &amp; Phân công lớp</div>
+              <p className="text-xs text-[#58656E] mt-1">
+                Tạo danh sách lớp chuẩn của trường, cấp mã lớp và gán đúng giáo viên phụ trách để tránh trùng lặp.
+              </p>
+            </button>
+            <button
+              type="button"
               onClick={() => setActiveTab('content')}
               className="text-left card-soft hover:border-[#2B788B] p-5 transition-colors cursor-pointer"
             >
-              <div className="text-sm font-extrabold text-[#111827]">2. Kiểm duyệt nội dung</div>
+              <div className="text-sm font-extrabold text-[#111827]">3. Kiểm duyệt nội dung</div>
               <p className="text-xs text-[#58656E] mt-1">
                 Ẩn hoặc xóa các môn học, đề thi trùng lặp hoặc chưa đạt chuẩn trên toàn hệ thống.
               </p>
@@ -260,7 +367,7 @@ export default function AdminPortalPage() {
               onClick={() => setActiveTab('announcements')}
               className="text-left card-soft hover:border-[#2B788B] p-5 transition-colors cursor-pointer"
             >
-              <div className="text-sm font-extrabold text-[#111827]">3. Đăng thông báo chung</div>
+              <div className="text-sm font-extrabold text-[#111827]">4. Đăng thông báo chung</div>
               <p className="text-xs text-[#58656E] mt-1">
                 Ghim thông báo lịch thi hoặc hướng dẫn học tập lên đầu trang cho mọi người dùng.
               </p>
@@ -370,7 +477,196 @@ export default function AdminPortalPage() {
         </div>
       )}
 
-      {/* TAB 3: KIỂM DUYỆT NỘI DUNG */}
+      {/* TAB 3: QUẢN LÝ LỚP HỌC & PHÂN CÔNG GIÁO VIÊN */}
+      {activeTab === 'classes' && (
+        <div className="space-y-6">
+          <div className="card-soft p-5 space-y-4">
+            <div>
+              <h2 className="text-base font-extrabold text-[#111827]">Tạo lớp học mới &amp; Phân công giáo viên</h2>
+              <p className="text-xs text-[#58656E] mt-0.5">
+                Chỉ Quản trị viên tạo danh sách lớp chuẩn toàn trường và phân công giáo viên phụ trách từng lớp để tránh trùng lặp.
+              </p>
+            </div>
+
+            <form
+              onSubmit={(e) => void handleCreateClass(e)}
+              className="grid grid-cols-1 sm:grid-cols-12 gap-3"
+            >
+              <div className="sm:col-span-3">
+                <label className="block text-xs font-bold text-[#58656E] mb-1">Tên lớp *</label>
+                <input
+                  required
+                  maxLength={30}
+                  value={classNameInput}
+                  onChange={(e) => handleClassNameInput(e.target.value)}
+                  placeholder="VD: 6B, 7C, 9A"
+                  className="w-full h-10 px-3 rounded-xl border border-[#E6E8EA] bg-[#F6F5F4] text-sm text-[#111827] focus:outline-none focus:border-[#2B788B]"
+                />
+              </div>
+
+              <div className="sm:col-span-2">
+                <label className="block text-xs font-bold text-[#58656E] mb-1">Khối</label>
+                <select
+                  value={classGrade}
+                  onChange={(e) => setClassGrade(e.target.value)}
+                  className="w-full h-10 px-3 rounded-xl border border-[#E6E8EA] bg-[#F6F5F4] text-sm text-[#111827] focus:outline-none focus:border-[#2B788B]"
+                >
+                  {GRADES.map((g) => (
+                    <option key={g} value={g}>
+                      {g}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="sm:col-span-2">
+                <label className="block text-xs font-bold text-[#58656E] mb-1">
+                  Mã lớp (tự tạo nếu trống)
+                </label>
+                <input
+                  maxLength={20}
+                  value={classJoinCode}
+                  onChange={(e) => setClassJoinCode(e.target.value)}
+                  placeholder="6B2026"
+                  className="w-full h-10 px-3 rounded-xl border border-[#E6E8EA] bg-[#F6F5F4] text-sm font-mono uppercase text-[#111827] focus:outline-none focus:border-[#2B788B]"
+                />
+              </div>
+
+              <div className="sm:col-span-3">
+                <label className="block text-xs font-bold text-[#58656E] mb-1">
+                  Giáo viên phụ trách
+                </label>
+                <select
+                  value={classTeacherId}
+                  onChange={(e) => setClassTeacherId(e.target.value)}
+                  className="w-full h-10 px-3 rounded-xl border border-[#E6E8EA] bg-[#F6F5F4] text-sm text-[#111827] focus:outline-none focus:border-[#2B788B]"
+                >
+                  <option value="">-- Chưa phân công --</option>
+                  {teachers.map((t) => (
+                    <option key={t.id} value={t.id}>
+                      {t.fullName}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="sm:col-span-2 flex items-end">
+                <button
+                  type="submit"
+                  disabled={classSubmitting}
+                  className="w-full h-10 rounded-xl bg-[#2B788B] hover:bg-[#205E6E] disabled:opacity-60 text-white text-xs font-extrabold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                >
+                  <Plus size={15} />
+                  <span>{classSubmitting ? 'Đang tạo...' : 'Tạo lớp'}</span>
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <div className="card-soft overflow-hidden">
+            <div className="p-4 border-b border-[#F1F2F3] flex items-center justify-between">
+              <h3 className="text-base font-extrabold text-[#111827]">
+                Danh sách Lớp học toàn trường ({classes.length})
+              </h3>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse text-sm">
+                <thead>
+                  <tr className="bg-[#F6F5F4] text-xs font-bold text-[#58656E] border-b border-[#F1F2F3]">
+                    <th className="py-3 px-4">Lớp</th>
+                    <th className="py-3 px-4">Mã lớp</th>
+                    <th className="py-3 px-4">Sĩ số</th>
+                    <th className="py-3 px-4">Giáo viên phụ trách</th>
+                    <th className="py-3 px-4">Trạng thái</th>
+                    <th className="py-3 px-4 text-right">Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#F1F2F3]">
+                  {classes.map((c) => {
+                    const count = students.filter(
+                      (s) => s.className.trim().toLowerCase() === c.name.trim().toLowerCase()
+                    ).length;
+                    return (
+                      <tr key={c.id} className="hover:bg-[#F6F5F4]">
+                        <td className="py-3 px-4">
+                          <div className="font-extrabold text-[#111827]">Lớp {c.name}</div>
+                          <div className="text-[11px] text-[#58656E]">{c.grade}</div>
+                        </td>
+                        <td className="py-3 px-4">
+                          <div className="inline-flex items-center gap-1.5">
+                            <code className="px-2 py-1 rounded-lg bg-[#F6F5F4] border border-[#E6E8EA] font-mono text-xs font-extrabold text-[#111827]">
+                              {c.joinCode}
+                            </code>
+                            <button
+                              type="button"
+                              onClick={() => handleCopyCode(c)}
+                              aria-label={`Sao chép mã lớp ${c.name}`}
+                              className="p-1.5 rounded-lg hover:bg-[#EEF6F8] text-[#2B788B] cursor-pointer"
+                            >
+                              {copiedClassId === c.id ? <Check size={13} /> : <Copy size={13} />}
+                            </button>
+                          </div>
+                        </td>
+                        <td className="py-3 px-4 text-xs font-bold text-[#111827] tabular-nums">
+                          {count} học sinh
+                        </td>
+                        <td className="py-3 px-4">
+                          <select
+                            aria-label={`Phân công giáo viên lớp ${c.name}`}
+                            value={c.teacherId ?? ''}
+                            onChange={(e) => void handleAssignTeacher(c, e.target.value)}
+                            className="h-8 px-2.5 rounded-lg border border-[#E6E8EA] bg-white text-xs font-bold text-[#111827]"
+                          >
+                            <option value="">-- Chưa phân công --</option>
+                            {teachers.map((t) => (
+                              <option key={t.id} value={t.id}>
+                                {t.fullName}
+                              </option>
+                            ))}
+                          </select>
+                        </td>
+                        <td className="py-3 px-4">
+                          <span
+                            className={`px-2.5 py-1 rounded-full text-[11px] font-bold ${
+                              c.isActive
+                                ? 'bg-[#EBF5ED] text-[#285932]'
+                                : 'bg-amber-100 text-amber-800'
+                            }`}
+                          >
+                            {c.isActive ? 'Đang mở' : 'Tạm đóng'}
+                          </span>
+                        </td>
+                        <td className="py-3 px-4 text-right">
+                          <div className="inline-flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => void toggleClassActive(c.id, !c.isActive)}
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#EEF4F6] hover:bg-[#C3DCE3]/50 text-xs font-bold text-[#111827] cursor-pointer"
+                            >
+                              {c.isActive ? <EyeOff size={12} /> : <Eye size={12} />}
+                              <span>{c.isActive ? 'Tạm đóng' : 'Mở lại'}</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => void handleDeleteClass(c)}
+                              className="p-1.5 rounded-lg hover:bg-rose-50 text-rose-600 cursor-pointer"
+                              title="Xóa lớp (chỉ xóa khi lớp trống)"
+                            >
+                              <Trash2 size={14} />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* TAB 4: KIỂM DUYỆT NỘI DUNG */}
       {activeTab === 'content' && (
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
           <div className="card-soft p-5 space-y-3">

@@ -1,25 +1,83 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { CheckCircle2, Sparkles, UserPlus } from 'lucide-react';
+import { AlertCircle, CheckCircle2, KeyRound, Sparkles, UserPlus } from 'lucide-react';
 import { createBrowserSupabaseClient } from '@/lib/supabase/client';
 import { GoogleAuthButton } from '@/components/auth/GoogleAuthButton';
 import { BrandLogo } from '@/components/common/BrandLogo';
+import { SEED_CLASSES } from '@/lib/seedData';
+import type { Classroom } from '@/types/edu';
+
+function normalizeCode(raw: string): string {
+  return raw.trim().replace(/\s+/g, '').toUpperCase();
+}
 
 export default function RegisterPage() {
   const [fullName, setFullName] = useState('');
-  const [className, setClassName] = useState('8A');
+  const [classCode, setClassCode] = useState('');
+  const [classes, setClasses] = useState<Classroom[]>(SEED_CLASSES);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
 
+  useEffect(() => {
+    let cancelled = false;
+    const loadClasses = async () => {
+      const supabase = createBrowserSupabaseClient();
+      if (!supabase) return;
+      const { data, error } = await supabase
+        .from('classes')
+        .select('id, name, grade, join_code, school, is_active, created_at')
+        .eq('is_active', true)
+        .order('grade', { ascending: true })
+        .order('name', { ascending: true });
+      if (!cancelled && !error && data && data.length > 0) {
+        setClasses(
+          data.map((row) => ({
+            id: String(row.id),
+            name: String(row.name),
+            grade: String(row.grade ?? 'Khối 6'),
+            joinCode: String(row.join_code),
+            school: String(row.school ?? 'THCS Thực Hành'),
+            isActive: Boolean(row.is_active),
+            createdAt: String(row.created_at),
+          }))
+        );
+      }
+    };
+    void loadClasses();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const matchedByCode = useMemo(() => {
+    const norm = normalizeCode(classCode);
+    if (!norm) return null;
+    return classes.find((c) => c.isActive && normalizeCode(c.joinCode) === norm) ?? null;
+  }, [classCode, classes]);
+
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg('');
     setSuccessMsg('');
+
+    const cleanName = fullName.trim();
+    if (!cleanName) {
+      setErrorMsg('Vui lòng nhập họ và tên.');
+      return;
+    }
+
+    const resolvedClass = matchedByCode;
+    if (!resolvedClass) {
+      setErrorMsg(
+        'Mã lớp không hợp lệ hoặc lớp đã tạm đóng. Vui lòng nhập đúng mã lớp do giáo viên cung cấp.'
+      );
+      return;
+    }
 
     const supabase = createBrowserSupabaseClient();
     if (!supabase) {
@@ -35,8 +93,9 @@ export default function RegisterPage() {
       password,
       options: {
         data: {
-          full_name: fullName.trim(),
-          class_name: className.trim(),
+          full_name: cleanName,
+          class_name: resolvedClass.name,
+          class_code: resolvedClass.joinCode,
         },
       },
     });
@@ -48,7 +107,7 @@ export default function RegisterPage() {
     }
 
     setSuccessMsg(
-      'Đăng ký thành công! Vui lòng kiểm tra email xác nhận (nếu bật xác thực email) rồi đăng nhập.'
+      `Đăng ký vào Lớp ${resolvedClass.name} thành công! Vui lòng kiểm tra email xác nhận (nếu bật xác thực email) rồi đăng nhập.`
     );
   };
 
@@ -136,14 +195,38 @@ export default function RegisterPage() {
               />
             </div>
 
-            <div>
-              <label className="block text-xs font-bold text-[#58656E] mb-1.5">Lớp</label>
-              <input
-                value={className}
-                onChange={(e) => setClassName(e.target.value)}
-                placeholder="8A"
-                className="w-full h-11 px-4 rounded-xl border border-[#E6E8EA] bg-[#F6F5F4] text-sm text-[#111827] focus:outline-none focus:border-[#2B788B]"
-              />
+            <div className="space-y-1.5">
+              <label className="block text-xs font-bold text-[#58656E]">
+                Mã lớp học <span className="font-normal text-[#7A868E]">(do giáo viên cung cấp)</span>
+              </label>
+              <div className="relative">
+                <KeyRound
+                  size={15}
+                  className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#58656E]"
+                />
+                <input
+                  required
+                  value={classCode}
+                  onChange={(e) => setClassCode(e.target.value)}
+                  placeholder="Nhập mã lớp (vd: 6A2026)"
+                  className="w-full h-11 pl-10 pr-4 rounded-xl border border-[#E6E8EA] bg-[#F6F5F4] text-sm font-mono uppercase tracking-wider text-[#111827] focus:outline-none focus:border-[#2B788B]"
+                />
+              </div>
+              {classCode.trim() && (
+                matchedByCode ? (
+                  <div className="rounded-xl bg-[#EBF5ED] border border-[#C6E6CC] px-3 py-2 text-xs font-semibold text-[#285932] flex items-center gap-1.5">
+                    <CheckCircle2 size={14} className="shrink-0" />
+                    <span>
+                      Tìm thấy: Lớp {matchedByCode.name} • {matchedByCode.grade}
+                    </span>
+                  </div>
+                ) : (
+                  <div className="rounded-xl bg-[#FEF3C7]/70 border border-[#FDE68A] px-3 py-2 text-xs font-medium text-[#92400E] flex items-center gap-1.5">
+                    <AlertCircle size={14} className="shrink-0" />
+                    <span>Chưa khớp mã lớp nào đang mở. Hãy kiểm tra lại với giáo viên.</span>
+                  </div>
+                )
+              )}
             </div>
 
             <div>

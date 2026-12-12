@@ -7,6 +7,7 @@ import {
   SUBJ_IDS,
 } from '@/lib/knttCurriculum';
 import type {
+  Classroom,
   Lesson,
   LessonProgress,
   Quiz,
@@ -99,6 +100,49 @@ export const SEED_ANNOUNCEMENTS = [
     level: 'info' as const,
     isActive: true,
     createdAt: '2026-12-10T07:00:00.000Z',
+  },
+];
+
+export const SEED_CLASSES: Classroom[] = [
+  {
+    id: 'cls-6a',
+    name: '6A',
+    grade: 'Khối 6',
+    joinCode: '6A2026',
+    school: 'THCS Thực Hành',
+    teacherId: 'demo-teacher-1',
+    isActive: true,
+    createdAt: '2026-09-01T08:00:00.000Z',
+  },
+  {
+    id: 'cls-7a',
+    name: '7A',
+    grade: 'Khối 7',
+    joinCode: '7A2026',
+    school: 'THCS Thực Hành',
+    teacherId: 'demo-teacher-1',
+    isActive: true,
+    createdAt: '2026-09-01T08:05:00.000Z',
+  },
+  {
+    id: 'cls-8a',
+    name: '8A',
+    grade: 'Khối 8',
+    joinCode: '8A2026',
+    school: 'THCS Thực Hành',
+    teacherId: 'demo-teacher-2',
+    isActive: true,
+    createdAt: '2026-09-01T08:10:00.000Z',
+  },
+  {
+    id: 'cls-9a',
+    name: '9A',
+    grade: 'Khối 9',
+    joinCode: '9A2026',
+    school: 'THCS Thực Hành',
+    teacherId: 'demo-teacher-2',
+    isActive: true,
+    createdAt: '2026-09-01T08:15:00.000Z',
   },
 ];
 

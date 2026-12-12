@@ -12,7 +12,7 @@ create table if not exists public.profiles (
   email text,
   full_name text not null default 'Học sinh',
   role text not null default 'student' check (role in ('student', 'teacher', 'admin')),
-  class_name text not null default '8A',
+  class_name text not null default '',
   school text not null default 'THCS Thực Hành',
   avatar_url text not null default '',
   is_active boolean not null default true,
@@ -168,7 +168,19 @@ language plpgsql
 security definer
 set search_path = ''
 as $$
+declare
+  meta_code text;
+  matched_class text;
 begin
+  meta_code := nullif(trim(new.raw_user_meta_data ->> 'class_code'), '');
+  if meta_code is not null then
+    select c.name into matched_class
+    from public.classes c
+    where upper(c.join_code) = upper(meta_code)
+      and c.is_active = true
+    limit 1;
+  end if;
+
   insert into public.profiles (id, email, full_name, role, class_name, school, avatar_url)
   values (
     new.id,
@@ -179,7 +191,11 @@ begin
       split_part(coalesce(new.email, 'Học sinh'), '@', 1)
     ),
     'student',
-    coalesce(nullif(trim(new.raw_user_meta_data ->> 'class_name'), ''), '8A'),
+    coalesce(
+      matched_class,
+      nullif(trim(new.raw_user_meta_data ->> 'class_name'), ''),
+      ''
+    ),
     coalesce(nullif(trim(new.raw_user_meta_data ->> 'school'), ''), 'THCS Thực Hành'),
     coalesce(
       nullif(trim(new.raw_user_meta_data ->> 'avatar_url'), ''),
@@ -251,7 +267,7 @@ create index if not exists idx_announcements_created_by on public.announcements(
 alter table public.announcements enable row level security;
 
 grant usage on schema public to authenticated;
-grant select, update on public.profiles to authenticated;
+grant select, insert, update on public.profiles to authenticated;
 grant select, insert, update, delete on public.subjects to authenticated;
 grant select, insert, update, delete on public.lessons to authenticated;
 grant select, insert, update on public.lesson_progress to authenticated;
@@ -268,6 +284,16 @@ create policy "profiles_select_own_or_teacher"
   using (
     (select auth.uid()) = id
     or private.is_teacher_or_admin()
+  );
+
+drop policy if exists "profiles_insert_own" on public.profiles;
+create policy "profiles_insert_own"
+  on public.profiles for insert
+  to authenticated
+  with check (
+    (select auth.uid()) = id
+    and role = 'student'
+    and is_active = true
   );
 
 drop policy if exists "profiles_update_own" on public.profiles;
@@ -524,3 +550,94 @@ create policy "announcements_delete_admin"
   on public.announcements for delete
   to authenticated
   using (private.is_admin());
+
+-- BẢNG CLASSES (Danh sách lớp học & mã tham gia do giáo viên/admin tạo)
+create table if not exists public.classes (
+  id uuid primary key default gen_random_uuid(),
+  name text not null,
+  grade text not null default 'Khối 6',
+  join_code text not null,
+  school text not null default 'THCS Thực Hành',
+  teacher_id uuid references public.profiles(id) on delete set null,
+  is_active boolean not null default true,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  constraint classes_name_unique unique (name),
+  constraint classes_join_code_unique unique (join_code)
+);
+
+create index if not exists idx_classes_teacher_id on public.classes(teacher_id);
+create index if not exists idx_classes_active_grade on public.classes(is_active, grade, name);
+alter table public.classes enable row level security;
+
+grant usage on schema public to anon, authenticated;
+grant select on public.classes to anon, authenticated;
+grant insert, update, delete on public.classes to authenticated;
+
+drop policy if exists "classes_select_active_public" on public.classes;
+create policy "classes_select_active_public"
+  on public.classes for select
+  to anon, authenticated
+  using (is_active = true);
+
+drop policy if exists "classes_select_teacher_admin" on public.classes;
+create policy "classes_select_teacher_admin"
+  on public.classes for select
+  to authenticated
+  using (private.is_teacher_or_admin());
+
+drop policy if exists "classes_insert_teacher" on public.classes;
+drop policy if exists "classes_insert_admin" on public.classes;
+create policy "classes_insert_admin"
+  on public.classes for insert
+  to authenticated
+  with check (private.is_admin());
+
+drop policy if exists "classes_update_teacher" on public.classes;
+drop policy if exists "classes_update_admin_or_assigned_teacher" on public.classes;
+create policy "classes_update_admin_or_assigned_teacher"
+  on public.classes for update
+  to authenticated
+  using (
+    private.is_admin()
+    or (private.is_teacher_or_admin() and teacher_id = (select auth.uid()))
+  )
+  with check (
+    private.is_admin()
+    or (private.is_teacher_or_admin() and teacher_id = (select auth.uid()))
+  );
+
+drop policy if exists "classes_delete_teacher" on public.classes;
+drop policy if exists "classes_delete_admin" on public.classes;
+create policy "classes_delete_admin"
+  on public.classes for delete
+  to authenticated
+  using (private.is_admin());
+
+create or replace function public.prevent_teacher_class_edit()
+returns trigger
+language plpgsql
+security invoker
+set search_path = ''
+as $$
+begin
+  if current_user not in ('postgres', 'supabase_admin', 'service_role') then
+    if not private.is_admin() then
+      if (new.name is distinct from old.name)
+         or (new.grade is distinct from old.grade)
+         or (new.join_code is distinct from old.join_code)
+         or (new.school is distinct from old.school)
+         or (new.teacher_id is distinct from old.teacher_id) then
+        raise exception 'Chỉ quản trị viên mới được phép sửa thông tin lớp học hoặc phân công giáo viên.';
+      end if;
+    end if;
+  end if;
+  new.updated_at = now();
+  return new;
+end;
+$$;
+
+drop trigger if exists trg_classes_prevent_teacher_edit on public.classes;
+create trigger trg_classes_prevent_teacher_edit
+  before update on public.classes
+  for each row execute function public.prevent_teacher_class_edit();
