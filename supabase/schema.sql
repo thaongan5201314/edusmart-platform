@@ -1,0 +1,367 @@
+-- ============================================================
+-- EduSmart Hub - PostgreSQL Schema & Row-Level Security (Supabase)
+-- Chạy toàn bộ file này trong Supabase Dashboard -> SQL Editor -> New Query
+-- ============================================================
+
+-- Extension cho UUID (thường đã bật sẵn trên Supabase)
+create extension if not exists pgcrypto;
+
+-- 1. BẢNG PROFILES (Hồ sơ người dùng gắn với auth.users)
+create table if not exists public.profiles (
+  id uuid primary key references auth.users(id) on delete cascade,
+  email text,
+  full_name text not null default 'Học sinh',
+  role text not null default 'student' check (role in ('student', 'teacher', 'admin')),
+  class_name text not null default '8A',
+  school text not null default 'THCS Thực Hành',
+  avatar_url text not null default '',
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+-- 2. BẢNG SUBJECTS (Môn học đa môn do giáo viên tạo)
+create table if not exists public.subjects (
+  id uuid primary key default gen_random_uuid(),
+  title text not null,
+  code text not null default '',
+  grade text not null default 'Khối 8',
+  description text not null default '',
+  color text not null default '#6538e9',
+  teacher_id uuid references public.profiles(id) on delete set null,
+  is_published boolean not null default true,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+-- 3. BẢNG LESSONS (Bài học thuộc từng môn học)
+create table if not exists public.lessons (
+  id uuid primary key default gen_random_uuid(),
+  subject_id uuid not null references public.subjects(id) on delete cascade,
+  title text not null,
+  description text not null default '',
+  stage text not null default 'before' check (stage in ('before', 'class', 'practice')),
+  content text not null default '',
+  video_url text not null default '',
+  duration text not null default '15 phút',
+  order_index integer not null default 1,
+  is_published boolean not null default true,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+-- 4. BẢNG LESSON_PROGRESS (Tiến độ & ghi chú cá nhân của từng học sinh)
+create table if not exists public.lesson_progress (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  lesson_id uuid not null references public.lessons(id) on delete cascade,
+  completed boolean not null default false,
+  note text not null default '',
+  completed_at timestamptz,
+  updated_at timestamptz not null default now(),
+  unique (user_id, lesson_id)
+);
+
+-- 5. BẢNG QUIZZES (Đề kiểm tra gắn với môn học và bài học tùy chọn)
+create table if not exists public.quizzes (
+  id uuid primary key default gen_random_uuid(),
+  subject_id uuid not null references public.subjects(id) on delete cascade,
+  lesson_id uuid references public.lessons(id) on delete set null,
+  title text not null,
+  description text not null default '',
+  time_limit_minutes integer not null default 15 check (time_limit_minutes > 0),
+  pass_score integer not null default 70 check (pass_score between 0 and 100),
+  is_published boolean not null default true,
+  teacher_id uuid references public.profiles(id) on delete set null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+-- 6. BẢNG QUIZ_QUESTIONS (Câu hỏi trắc nghiệm)
+create table if not exists public.quiz_questions (
+  id uuid primary key default gen_random_uuid(),
+  quiz_id uuid not null references public.quizzes(id) on delete cascade,
+  question_text text not null,
+  option_a text not null,
+  option_b text not null,
+  option_c text not null,
+  option_d text not null,
+  correct_option text not null check (correct_option in ('A', 'B', 'C', 'D')),
+  explanation text not null default '',
+  order_index integer not null default 1,
+  created_at timestamptz not null default now()
+);
+
+-- 7. BẢNG QUIZ_ATTEMPTS (Lịch sử làm bài & điểm số)
+create table if not exists public.quiz_attempts (
+  id uuid primary key default gen_random_uuid(),
+  quiz_id uuid not null references public.quizzes(id) on delete cascade,
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  score integer not null check (score between 0 and 100),
+  correct_count integer not null default 0,
+  total_questions integer not null default 0,
+  time_spent_seconds integer not null default 0,
+  answers_json jsonb not null default '{}'::jsonb,
+  submitted_at timestamptz not null default now()
+);
+
+-- ============================================================
+-- INDEXES TỐI ƯU HIỆU NĂNG TRUY VẤN
+-- ============================================================
+create index if not exists idx_subjects_teacher_id on public.subjects(teacher_id);
+create index if not exists idx_lessons_subject_order on public.lessons(subject_id, order_index);
+create index if not exists idx_lesson_progress_user_lesson on public.lesson_progress(user_id, lesson_id);
+create index if not exists idx_lesson_progress_lesson_id on public.lesson_progress(lesson_id);
+create index if not exists idx_quizzes_subject_id on public.quizzes(subject_id);
+create index if not exists idx_quizzes_lesson_id on public.quizzes(lesson_id);
+create index if not exists idx_quiz_questions_quiz_order on public.quiz_questions(quiz_id, order_index);
+create index if not exists idx_quiz_attempts_user_submitted on public.quiz_attempts(user_id, submitted_at desc);
+create index if not exists idx_quiz_attempts_quiz_id on public.quiz_attempts(quiz_id);
+
+-- ============================================================
+-- HÀM HỖ TRỢ & TRIGGER TẠO PROFILE KHI ĐĂNG KÝ
+-- ============================================================
+create or replace function public.is_teacher_or_admin()
+returns boolean
+language sql
+stable
+security invoker
+set search_path = ''
+as $$
+  select exists (
+    select 1
+    from public.profiles p
+    where p.id = (select auth.uid())
+      and p.role in ('teacher', 'admin')
+  );
+$$;
+
+create or replace function public.handle_new_user()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  insert into public.profiles (id, email, full_name, role, class_name, school, avatar_url)
+  values (
+    new.id,
+    coalesce(new.email, ''),
+    coalesce(
+      nullif(trim(new.raw_user_meta_data ->> 'full_name'), ''),
+      nullif(trim(new.raw_user_meta_data ->> 'name'), ''),
+      split_part(coalesce(new.email, 'Học sinh'), '@', 1)
+    ),
+    'student',
+    coalesce(nullif(trim(new.raw_user_meta_data ->> 'class_name'), ''), '8A'),
+    coalesce(nullif(trim(new.raw_user_meta_data ->> 'school'), ''), 'THCS Thực Hành'),
+    coalesce(
+      nullif(trim(new.raw_user_meta_data ->> 'avatar_url'), ''),
+      nullif(trim(new.raw_user_meta_data ->> 'picture'), ''),
+      ''
+    )
+  )
+  on conflict (id) do nothing;
+  return new;
+end;
+$$;
+
+revoke execute on function public.handle_new_user() from public, anon, authenticated;
+
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created
+  after insert on auth.users
+  for each row execute function public.handle_new_user();
+
+-- Ngăn người dùng tự nâng quyền role qua UPDATE trực tiếp
+create or replace function public.prevent_role_self_escalation()
+returns trigger
+language plpgsql
+security invoker
+set search_path = ''
+as $$
+begin
+  if new.role is distinct from old.role then
+    if current_user not in ('postgres', 'supabase_admin', 'service_role') then
+      raise exception 'Không được phép tự thay đổi vai trò tài khoản.';
+    end if;
+  end if;
+  new.updated_at = now();
+  return new;
+end;
+$$;
+
+drop trigger if exists trg_profiles_prevent_role_change on public.profiles;
+create trigger trg_profiles_prevent_role_change
+  before update on public.profiles
+  for each row execute function public.prevent_role_self_escalation();
+
+-- ============================================================
+-- BẬT ROW LEVEL SECURITY (RLS) CHO TOÀN BỘ BẢNG
+-- ============================================================
+alter table public.profiles enable row level security;
+alter table public.subjects enable row level security;
+alter table public.lessons enable row level security;
+alter table public.lesson_progress enable row level security;
+alter table public.quizzes enable row level security;
+alter table public.quiz_questions enable row level security;
+alter table public.quiz_attempts enable row level security;
+
+-- PROFILES POLICIES
+drop policy if exists "profiles_select_own_or_teacher" on public.profiles;
+create policy "profiles_select_own_or_teacher"
+  on public.profiles for select
+  to authenticated
+  using (
+    (select auth.uid()) = id
+    or public.is_teacher_or_admin()
+  );
+
+drop policy if exists "profiles_update_own" on public.profiles;
+create policy "profiles_update_own"
+  on public.profiles for update
+  to authenticated
+  using ((select auth.uid()) = id)
+  with check ((select auth.uid()) = id);
+
+-- SUBJECTS POLICIES
+drop policy if exists "subjects_select_published_or_teacher" on public.subjects;
+create policy "subjects_select_published_or_teacher"
+  on public.subjects for select
+  to authenticated
+  using (is_published = true or public.is_teacher_or_admin());
+
+drop policy if exists "subjects_insert_teacher" on public.subjects;
+create policy "subjects_insert_teacher"
+  on public.subjects for insert
+  to authenticated
+  with check (public.is_teacher_or_admin());
+
+drop policy if exists "subjects_update_teacher" on public.subjects;
+create policy "subjects_update_teacher"
+  on public.subjects for update
+  to authenticated
+  using (public.is_teacher_or_admin())
+  with check (public.is_teacher_or_admin());
+
+drop policy if exists "subjects_delete_teacher" on public.subjects;
+create policy "subjects_delete_teacher"
+  on public.subjects for delete
+  to authenticated
+  using (public.is_teacher_or_admin());
+
+-- LESSONS POLICIES
+drop policy if exists "lessons_select_published_or_teacher" on public.lessons;
+create policy "lessons_select_published_or_teacher"
+  on public.lessons for select
+  to authenticated
+  using (is_published = true or public.is_teacher_or_admin());
+
+drop policy if exists "lessons_insert_teacher" on public.lessons;
+create policy "lessons_insert_teacher"
+  on public.lessons for insert
+  to authenticated
+  with check (public.is_teacher_or_admin());
+
+drop policy if exists "lessons_update_teacher" on public.lessons;
+create policy "lessons_update_teacher"
+  on public.lessons for update
+  to authenticated
+  using (public.is_teacher_or_admin())
+  with check (public.is_teacher_or_admin());
+
+drop policy if exists "lessons_delete_teacher" on public.lessons;
+create policy "lessons_delete_teacher"
+  on public.lessons for delete
+  to authenticated
+  using (public.is_teacher_or_admin());
+
+-- LESSON_PROGRESS POLICIES
+drop policy if exists "lesson_progress_select_own_or_teacher" on public.lesson_progress;
+create policy "lesson_progress_select_own_or_teacher"
+  on public.lesson_progress for select
+  to authenticated
+  using ((select auth.uid()) = user_id or public.is_teacher_or_admin());
+
+drop policy if exists "lesson_progress_insert_own" on public.lesson_progress;
+create policy "lesson_progress_insert_own"
+  on public.lesson_progress for insert
+  to authenticated
+  with check ((select auth.uid()) = user_id);
+
+drop policy if exists "lesson_progress_update_own" on public.lesson_progress;
+create policy "lesson_progress_update_own"
+  on public.lesson_progress for update
+  to authenticated
+  using ((select auth.uid()) = user_id)
+  with check ((select auth.uid()) = user_id);
+
+-- QUIZZES POLICIES
+drop policy if exists "quizzes_select_published_or_teacher" on public.quizzes;
+create policy "quizzes_select_published_or_teacher"
+  on public.quizzes for select
+  to authenticated
+  using (is_published = true or public.is_teacher_or_admin());
+
+drop policy if exists "quizzes_insert_teacher" on public.quizzes;
+create policy "quizzes_insert_teacher"
+  on public.quizzes for insert
+  to authenticated
+  with check (public.is_teacher_or_admin());
+
+drop policy if exists "quizzes_update_teacher" on public.quizzes;
+create policy "quizzes_update_teacher"
+  on public.quizzes for update
+  to authenticated
+  using (public.is_teacher_or_admin())
+  with check (public.is_teacher_or_admin());
+
+drop policy if exists "quizzes_delete_teacher" on public.quizzes;
+create policy "quizzes_delete_teacher"
+  on public.quizzes for delete
+  to authenticated
+  using (public.is_teacher_or_admin());
+
+-- QUIZ_QUESTIONS POLICIES
+drop policy if exists "quiz_questions_select_authenticated" on public.quiz_questions;
+create policy "quiz_questions_select_authenticated"
+  on public.quiz_questions for select
+  to authenticated
+  using (
+    exists (
+      select 1 from public.quizzes q
+      where q.id = quiz_id
+        and (q.is_published = true or public.is_teacher_or_admin())
+    )
+  );
+
+drop policy if exists "quiz_questions_insert_teacher" on public.quiz_questions;
+create policy "quiz_questions_insert_teacher"
+  on public.quiz_questions for insert
+  to authenticated
+  with check (public.is_teacher_or_admin());
+
+drop policy if exists "quiz_questions_update_teacher" on public.quiz_questions;
+create policy "quiz_questions_update_teacher"
+  on public.quiz_questions for update
+  to authenticated
+  using (public.is_teacher_or_admin())
+  with check (public.is_teacher_or_admin());
+
+drop policy if exists "quiz_questions_delete_teacher" on public.quiz_questions;
+create policy "quiz_questions_delete_teacher"
+  on public.quiz_questions for delete
+  to authenticated
+  using (public.is_teacher_or_admin());
+
+-- QUIZ_ATTEMPTS POLICIES
+drop policy if exists "quiz_attempts_select_own_or_teacher" on public.quiz_attempts;
+create policy "quiz_attempts_select_own_or_teacher"
+  on public.quiz_attempts for select
+  to authenticated
+  using ((select auth.uid()) = user_id or public.is_teacher_or_admin());
+
+drop policy if exists "quiz_attempts_insert_own" on public.quiz_attempts;
+create policy "quiz_attempts_insert_own"
+  on public.quiz_attempts for insert
+  to authenticated
+  with check ((select auth.uid()) = user_id);

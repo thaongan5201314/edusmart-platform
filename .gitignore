@@ -1,0 +1,17 @@
+# Dependencies
+/node_modules
+/.pnp
+.pnp.*
+
+# Next.js build
+/.next/
+/out/
+
+# Environment variables (contains local/secret keys)
+.env*.local
+.env
+
+# Logs & OS
+npm-debug.log*
+.DS_Store
+Thumbs.db
