@@ -11,9 +11,9 @@ const beVietnamPro = Be_Vietnam_Pro({
 });
 
 export const metadata: Metadata = {
-  title: 'Learnix — Nền tảng Học tập & Kiểm tra Đa môn',
+  title: 'Learnix — Nền tảng Học tập & Kiểm tra Tin học THCS (Lớp 6 – 9)',
   description:
-    'Hệ thống học tập, luyện đề kiểm tra đa môn và gia sư Learnix AI với Next.js, Supabase và Gemini.',
+    'Hệ thống học tập, luyện đề kiểm tra Tin học THCS từ lớp 6 đến lớp 9 và gia sư Learnix AI.',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

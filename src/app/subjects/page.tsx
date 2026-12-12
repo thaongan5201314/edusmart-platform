@@ -15,7 +15,15 @@ export default function SubjectsPage() {
   }, [subjects, profile.role]);
 
   const grades = useMemo(() => {
-    const unique = Array.from(new Set(visibleSubjects.map((s) => s.grade)));
+    const order = ['Khối 6', 'Khối 7', 'Khối 8', 'Khối 9'];
+    const unique = Array.from(new Set(visibleSubjects.map((s) => s.grade))).sort((a, b) => {
+      const ia = order.indexOf(a);
+      const ib = order.indexOf(b);
+      if (ia !== -1 && ib !== -1) return ia - ib;
+      if (ia !== -1) return -1;
+      if (ib !== -1) return 1;
+      return a.localeCompare(b, 'vi');
+    });
     return ['Tất cả', ...unique];
   }, [visibleSubjects]);
 
@@ -38,10 +46,10 @@ export default function SubjectsPage() {
         <div>
           <h1 className="text-2xl font-extrabold text-[#111827] flex items-center gap-2.5 tracking-[-0.02em]">
             <Layers size={24} className="text-[#2B788B]" />
-            <span>Danh mục Môn học</span>
+            <span>Chương trình Tin học THCS (Lớp 6 – 9)</span>
           </h1>
           <p className="text-sm text-[#58656E] mt-1">
-            Chọn môn học để xem lộ trình bài giảng, ghi chú cá nhân và bài kiểm tra tương ứng.
+            Chọn khối lớp Tin học từ Lớp 6 đến Lớp 9 để xem lộ trình bài giảng, ghi chú cá nhân và bài kiểm tra tương ứng.
           </p>
         </div>
 
@@ -80,7 +88,7 @@ export default function SubjectsPage() {
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Lọc theo tên hoặc mã môn..."
+            placeholder="Tìm theo khối lớp, tên khóa học hoặc mã..."
             className="w-full h-9 pl-9 pr-3 rounded-xl border border-[#E6E8EA] bg-[#F6F5F4] text-xs text-[#111827] focus:outline-none focus:border-[#2B788B]"
           />
         </div>

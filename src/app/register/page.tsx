@@ -62,13 +62,13 @@ export default function RegisterPage() {
         <div className="my-10 space-y-5">
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-xs font-bold text-white">
             <Sparkles size={13} />
-            <span>Bắt đầu miễn phí</span>
+            <span>Tin học THCS • Lớp 6 – 9</span>
           </span>
           <h1 className="text-3xl font-extrabold leading-tight tracking-[-0.02em]">
-            Bắt đầu hành trình học tập cùng Learnix
+            Bắt đầu hành trình học Tin học cùng Learnix
           </h1>
           <p className="text-sm text-white/85 leading-relaxed">
-            Tạo tài khoản trong vài giây để học bài, làm đề kiểm tra trực tuyến và theo dõi tiến bộ qua từng môn học.
+            Tạo tài khoản trong vài giây để học bài, làm đề kiểm tra Tin học từ Lớp 6 đến Lớp 9 và theo dõi tiến bộ qua từng chuyên đề.
           </p>
           <ul className="space-y-2.5 pt-1 text-xs sm:text-sm text-white/90">
             <li className="flex items-start gap-2.5">
@@ -87,7 +87,7 @@ export default function RegisterPage() {
         </div>
 
         <div className="text-xs text-[#C3DCE3]">
-          © Learnix — Nền tảng học tập & kiểm tra trực tuyến
+          © Learnix — Nền tảng học tập & kiểm tra Tin học THCS
         </div>
       </div>
 

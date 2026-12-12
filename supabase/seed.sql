@@ -1,16 +1,22 @@
 -- ============================================================
--- EduSmart Hub - Dữ liệu mẫu khởi tạo cho Supabase
+-- Learnix - Dữ liệu mẫu chuyên Tin học THCS (Lớp 6 đến Lớp 9)
 -- Chạy sau khi đã chạy schema.sql
 -- ============================================================
 
 with inserted_subjects as (
   insert into public.subjects (id, title, code, grade, description, color, is_published)
   values
-    ('11111111-1111-4111-8111-111111111101', 'Tin học 8', 'TIN8', 'Khối 8', 'Sắp xếp, lọc dữ liệu bảng tính, trực quan hóa biểu đồ và an toàn số.', '#6538e9', true),
-    ('11111111-1111-4111-8111-111111111102', 'AI Học Đường', 'AI-EDU', 'Liên môn', 'Hiểu đúng bản chất Trí tuệ nhân tạo, kỹ năng viết prompt và đạo đức số.', '#1db97b', true),
-    ('11111111-1111-4111-8111-111111111103', 'Toán học 8', 'TOAN8', 'Khối 8', 'Hằng đẳng thức đáng nhớ, phân thức đại số và định lý Thalès trong hình học.', '#2563eb', true),
-    ('11111111-1111-4111-8111-111111111104', 'Tiếng Anh 8', 'ENG8', 'Khối 8', 'Ngữ pháp trọng tâm, từ vựng học thuật và kỹ năng đọc hiểu theo chủ đề.', '#f59e0b', true)
-  on conflict (id) do nothing
+    ('11111111-1111-4111-8111-111111111101', 'Tin học 8', 'TIN8', 'Khối 8', 'Sắp xếp, lọc dữ liệu bảng tính, trực quan hóa biểu đồ, đạo đức & an toàn số và lập trình trực quan.', '#49BBBD', true),
+    ('11111111-1111-4111-8111-111111111102', 'Tin học 6', 'TIN6', 'Khối 6', 'Thông tin và dữ liệu số, mạng máy tính – Internet, soạn thảo văn bản, sơ đồ tư duy và thuật toán cơ bản.', '#2B788B', true),
+    ('11111111-1111-4111-8111-111111111103', 'Tin học 7', 'TIN7', 'Khối 7', 'Thiết bị vào – ra & hệ điều hành, ứng xử an toàn trên mạng xã hội, bảng tính điện tử và thuật toán tìm kiếm – sắp xếp.', '#639B6D', true),
+    ('11111111-1111-4111-8111-111111111104', 'Tin học 9', 'TIN9', 'Khối 9', 'Thế giới kỹ thuật số, đánh giá chất lượng thông tin, phần mềm mô phỏng, bảng tính nâng cao và định hướng nghề nghiệp Tin học.', '#C44D34', true)
+  on conflict (id) do update set
+    title = excluded.title,
+    code = excluded.code,
+    grade = excluded.grade,
+    description = excluded.description,
+    color = excluded.color,
+    is_published = excluded.is_published
   returning id
 )
 select count(*) from inserted_subjects;
@@ -44,28 +50,49 @@ values
   (
     '22222222-2222-4222-8222-222222222203',
     '11111111-1111-4111-8111-111111111102',
-    'AI là gì? Nguyên lý hoạt động & Ứng dụng học tập',
-    'Khám phá khái niệm Trí tuệ nhân tạo, mô hình ngôn ngữ lớn và cách AI hỗ trợ tự học.',
+    'Bài 1: Thông tin và dữ liệu',
+    'Phân biệt thông tin với vật mang tin, hiểu quá trình thu nhận – xử lý – lưu trữ và truyền thông tin.',
     'before',
-    E'## Trí tuệ nhân tạo (AI) là gì?\nAI là lĩnh vực khoa học máy tính giúp máy tính thực hiện các nhiệm vụ đòi hỏi trí tuệ như hiểu ngôn ngữ, nhận diện hình ảnh và suy luận.\n\n## Cách dùng AI thông minh trong học tập\n- Dùng AI để giải thích khái niệm khó bằng ví dụ gần gũi.\n- Yêu cầu AI đặt câu hỏi kiểm tra lại mức độ hiểu bài của bạn.\n- Không sao chép nguyên văn bài làm của AI để nộp.',
+    E'## Phân biệt thông tin và dữ liệu\n- **Thông tin** là những gì đem lại hiểu biết cho con người về thế giới xung quanh.\n- **Dữ liệu** là thông tin đã được đưa vào máy tính để lưu trữ và xử lý.\n- **Vật mang tin** là phương tiện dùng để lưu trữ và truyền tải thông tin (giấy, ổ cứng, thẻ nhớ...).\n\n## Hoạt động xử lý thông tin gồm 4 bước\n1. Thu nhận thông tin.\n2. Lưu trữ thông tin.\n3. Xử lý thông tin.\n4. Truyền thông tin.',
     '',
-    '12 phút',
+    '15 phút',
     1,
     true
   ),
   (
     '22222222-2222-4222-8222-222222222204',
     '11111111-1111-4111-8111-111111111103',
-    'Hằng đẳng thức đáng nhớ & Ứng dụng tính nhanh',
-    'Hệ thống 7 hằng đẳng thức quan trọng và kỹ thuật biến đổi biểu thức đại số.',
+    'Bài 1: Thiết bị vào – ra và Hệ điều hành',
+    'Nhận diện đúng thiết bị vào, thiết bị ra và vai trò trung tâm của hệ điều hành trên máy tính.',
     'before',
-    E'## 3 Hằng đẳng thức nền tảng\n1. $(a + b)^2 = a^2 + 2ab + b^2$\n2. $(a - b)^2 = a^2 - 2ab + b^2$\n3. $a^2 - b^2 = (a - b)(a + b)$\n\n## Mẹo ghi nhớ\nLuôn chú ý dấu ở hạng tử $2ab$ và kiểm tra lại bằng cách thay một cặp số nhỏ.',
+    E'## Thiết bị vào và thiết bị ra\n- **Thiết bị vào (Input):** Bàn phím, chuột, micro, máy quét.\n- **Thiết bị ra (Output):** Màn hình, loa, máy in, máy chiếu.\n- **Thiết bị vừa vào vừa ra:** Màn hình cảm ứng.\n\n## Vai trò của Hệ điều hành\n- Quản lý phần cứng, bộ nhớ và thiết bị ngoại vi.\n- Tổ chức tệp và thư mục gọn gàng, cung cấp giao diện làm việc cho người dùng.',
     '',
-    '18 phút',
+    '15 phút',
+    1,
+    true
+  ),
+  (
+    '22222222-2222-4222-8222-222222222205',
+    '11111111-1111-4111-8111-111111111104',
+    'Bài 1: Thế giới kỹ thuật số & Đánh giá thông tin',
+    'Nhận biết vai trò của công nghệ số trong đời sống và tiêu chí đánh giá độ tin cậy của thông tin trên mạng.',
+    'before',
+    E'## Đánh giá chất lượng thông tin trực tuyến\nKhi tìm kiếm tài liệu học tập trên Internet, học sinh cần kiểm tra theo 4 tiêu chí:\n1. **Tính chính xác:** Số liệu có dẫn chứng, cơ sở khoa học hay không.\n2. **Tính cập nhật:** Thời điểm đăng tải hoặc chỉnh sửa gần nhất.\n3. **Tính khách quan:** Mục đích bài viết là cung cấp kiến thức hay quảng cáo.\n4. **Tính tin cậy của nguồn:** Tác giả hoặc cơ quan uy tín phát hành.',
+    '',
+    '16 phút',
     1,
     true
   )
-on conflict (id) do nothing;
+on conflict (id) do update set
+  subject_id = excluded.subject_id,
+  title = excluded.title,
+  description = excluded.description,
+  stage = excluded.stage,
+  content = excluded.content,
+  video_url = excluded.video_url,
+  duration = excluded.duration,
+  order_index = excluded.order_index,
+  is_published = excluded.is_published;
 
 insert into public.quizzes (id, subject_id, lesson_id, title, description, time_limit_minutes, pass_score, is_published)
 values
@@ -74,7 +101,7 @@ values
     '11111111-1111-4111-8111-111111111101',
     '22222222-2222-4222-8222-222222222201',
     'Kiểm tra Bài 6: Sắp xếp & Lọc dữ liệu',
-    'Đánh giá khả năng áp dụng Sort, Filter và phân tích bảng dữ liệu thực tế.',
+    'Đánh giá khả năng áp dụng Sort, Filter và phân tích bảng dữ liệu lớp 8.',
     15,
     70,
     true
@@ -83,13 +110,40 @@ values
     '33333333-3333-4333-8333-333333333302',
     '11111111-1111-4111-8111-111111111102',
     '22222222-2222-4222-8222-222222222203',
-    'Kiểm tra Kiến thức & Đạo đức AI',
-    'Kiểm tra nhận thức đúng đắn khi sử dụng công cụ AI trong học đường.',
+    'Kiểm tra Tin học 6: Thông tin, Dữ liệu & Internet',
+    'Đánh giá kiến thức nền tảng về xử lý thông tin và mạng máy tính lớp 6.',
     10,
     70,
     true
+  ),
+  (
+    '33333333-3333-4333-8333-333333333303',
+    '11111111-1111-4111-8111-111111111103',
+    '22222222-2222-4222-8222-222222222204',
+    'Kiểm tra Tin học 7: Thiết bị & Bảng tính cơ bản',
+    'Ôn tập phân loại thiết bị vào – ra và công thức bảng tính lớp 7.',
+    12,
+    70,
+    true
+  ),
+  (
+    '33333333-3333-4333-8333-333333333304',
+    '11111111-1111-4111-8111-111111111104',
+    '22222222-2222-4222-8222-222222222205',
+    'Kiểm tra Tin học 9: Hàm điều kiện & Đánh giá thông tin',
+    'Kiểm tra kỹ năng sử dụng hàm IF, COUNTIF và thẩm định thông tin số lớp 9.',
+    15,
+    70,
+    true
   )
-on conflict (id) do nothing;
+on conflict (id) do update set
+  subject_id = excluded.subject_id,
+  lesson_id = excluded.lesson_id,
+  title = excluded.title,
+  description = excluded.description,
+  time_limit_minutes = excluded.time_limit_minutes,
+  pass_score = excluded.pass_score,
+  is_published = excluded.is_published;
 
 insert into public.quiz_questions (id, quiz_id, question_text, option_a, option_b, option_c, option_d, correct_option, explanation, order_index)
 values
@@ -120,25 +174,82 @@ values
   (
     '44444444-4444-4444-8444-444444444403',
     '33333333-3333-4333-8333-333333333302',
-    'Hành vi nào sau đây thể hiện việc sử dụng AI đúng đắn trong học tập?',
-    'Nhờ AI làm toàn bộ bài tập về nhà rồi nộp luôn',
-    'Tin tưởng tuyệt đối mọi số liệu AI đưa ra không cần kiểm chứng',
-    'Dùng AI gợi ý dàn ý, giải thích chỗ chưa hiểu rồi tự hoàn thành bài',
-    'Chia sẻ mật khẩu tài khoản lớp học cho chatbot công cộng',
-    'C',
-    'AI là công cụ hỗ trợ tư duy và gợi ý; người học cần tự kiểm chứng và tự thực hiện bài làm.',
+    'Trong quá trình xử lý thông tin, việc ghi chép kiến thức thầy cô giảng vào vở thuộc hoạt động nào?',
+    'Lưu trữ thông tin',
+    'Xóa thông tin',
+    'Mã hóa mạng',
+    'Nén phần mềm',
+    'A',
+    'Ghi chép vào vở (vật mang tin) chính là hoạt động lưu trữ thông tin để sử dụng lại sau này.',
     1
   ),
   (
     '44444444-4444-4444-8444-444444444404',
     '33333333-3333-4333-8333-333333333302',
-    'Hiện tượng AI trả lời rất tự tin nhưng thông tin bịa đặt hoặc sai sự thật gọi là gì?',
-    'Ảo giác AI (Hallucination)',
-    'Đóng băng dữ liệu',
-    'Nén tệp tin',
-    'Tối ưu hóa bộ nhớ',
-    'A',
-    'AI có thể tạo ra thông tin nghe hợp lý nhưng không có thật (Hallucination), nên cần đối chiếu nguồn.',
+    'Đơn vị nhỏ nhất dùng để biểu diễn dữ liệu trong máy tính là gì?',
+    'Byte',
+    'Bit',
+    'Kilobyte',
+    'Megabyte',
+    'B',
+    'Bit (Binary Digit) chỉ nhận giá trị 0 hoặc 1, là đơn vị nhỏ nhất biểu diễn dữ liệu.',
+    2
+  ),
+  (
+    '44444444-4444-4444-8444-444444444405',
+    '33333333-3333-4333-8333-333333333303',
+    'Thiết bị nào sau đây vừa là thiết bị vào, vừa là thiết bị ra?',
+    'Chuột máy tính',
+    'Loa',
+    'Màn hình cảm ứng',
+    'Máy quét (Scanner)',
+    'C',
+    'Màn hình cảm ứng vừa hiển thị thông tin ra (Output) vừa nhận thao tác chạm (Input).',
+    1
+  ),
+  (
+    '44444444-4444-4444-8444-444444444406',
+    '33333333-3333-4333-8333-333333333303',
+    'Để tính trung bình cộng các ô từ C2 đến C10 trong bảng tính, công thức nào đúng?',
+    '=SUM(C2:C10)',
+    '=AVERAGE(C2:C10)',
+    'AVERAGE(C2:C10)',
+    '=MAX(C2:C10)',
+    'B',
+    'Hàm tính trung bình cộng là AVERAGE và mọi công thức luôn bắt đầu bằng dấu =.',
+    2
+  ),
+  (
+    '44444444-4444-4444-8444-444444444407',
+    '33333333-3333-4333-8333-333333333304',
+    'Để đếm số học sinh có điểm Tin học từ 8 trở lên trong vùng D2:D40, ta dùng hàm nào?',
+    '=SUMIF(D2:D40, ">=8")',
+    '=COUNTIF(D2:D40, ">=8")',
+    '=IF(D2:D40 >= 8)',
+    '=AVERAGE(D2:D40)',
+    'B',
+    'Hàm COUNTIF(vùng, điều_kiện) dùng để đếm số ô thỏa mãn điều kiện cho trước.',
+    1
+  ),
+  (
+    '44444444-4444-4444-8444-444444444408',
+    '33333333-3333-4333-8333-333333333304',
+    'Tiêu chí nào KHÔNG dùng để đánh giá độ tin cậy của một bài viết khoa học trên Internet?',
+    'Nguồn đăng tải uy tín hay không',
+    'Thời gian cập nhật thông tin',
+    'Bài viết có nhiều màu sắc bắt mắt và quảng cáo nhấp nháy',
+    'Thông tin có số liệu đối chiếu từ cơ quan chuyên môn',
+    'C',
+    'Giao diện nhiều quảng cáo nhấp nháy không phản ánh chất lượng hay độ chính xác của thông tin.',
     2
   )
-on conflict (id) do nothing;
+on conflict (id) do update set
+  quiz_id = excluded.quiz_id,
+  question_text = excluded.question_text,
+  option_a = excluded.option_a,
+  option_b = excluded.option_b,
+  option_c = excluded.option_c,
+  option_d = excluded.option_d,
+  correct_option = excluded.correct_option,
+  explanation = excluded.explanation,
+  order_index = excluded.order_index;

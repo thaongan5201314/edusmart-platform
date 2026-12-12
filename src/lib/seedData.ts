@@ -21,7 +21,7 @@ export const DEMO_TEACHER_PROFILE: UserProfile = {
   email: 'giaovien@learnix.edu.vn',
   fullName: 'Cô Trần Thanh Hà',
   role: 'teacher',
-  className: 'Phụ trách đa môn',
+  className: 'Tổ Tin học THCS',
   school: 'THCS Thực Hành',
   isActive: true,
 };
@@ -41,10 +41,10 @@ export const SEED_USERS: UserProfile[] = [
   DEMO_TEACHER_PROFILE,
   {
     id: 'demo-teacher-2',
-    email: 'thaynam.toan@learnix.edu.vn',
+    email: 'thaynam.tinhoc@learnix.edu.vn',
     fullName: 'Thầy Nguyễn Hoàng Nam',
     role: 'teacher',
-    className: 'Tổ Toán - Tin',
+    className: 'Tổ Tin học THCS',
     school: 'THCS Thực Hành',
     isActive: true,
     createdAt: '2026-09-01T08:00:00.000Z',
@@ -55,7 +55,7 @@ export const SEED_USERS: UserProfile[] = [
     email: 'ngoc.le@learnix.edu.vn',
     fullName: 'Lê Bảo Ngọc',
     role: 'student',
-    className: '8A',
+    className: '6A',
     school: 'THCS Thực Hành',
     isActive: true,
     createdAt: '2026-09-03T08:00:00.000Z',
@@ -65,18 +65,29 @@ export const SEED_USERS: UserProfile[] = [
     email: 'minh.tran@learnix.edu.vn',
     fullName: 'Trần Gia Minh',
     role: 'student',
-    className: '8B',
+    className: '7B',
     school: 'THCS Thực Hành',
     isActive: true,
     createdAt: '2026-09-04T08:00:00.000Z',
+  },
+  {
+    id: 'demo-student-4',
+    email: 'khanh.pham@learnix.edu.vn',
+    fullName: 'Phạm Bảo Khánh',
+    role: 'student',
+    className: '9A',
+    school: 'THCS Thực Hành',
+    isActive: true,
+    createdAt: '2026-09-05T08:00:00.000Z',
   },
 ];
 
 export const SEED_ANNOUNCEMENTS = [
   {
     id: 'ann-demo-1',
-    title: 'Tuần lễ ôn tập kiểm tra giữa kỳ',
-    message: 'Các em hoàn thành đầy đủ bài tập chặng 3 của Tin học 8 và Toán học 8 trước Chủ nhật nhé!',
+    title: 'Tuần lễ ôn tập kiểm tra Tin học THCS',
+    message:
+      'Các em từ Khối 6 đến Khối 9 hoàn thành đầy đủ bài giảng và đề kiểm tra thực hành trước Chủ nhật nhé!',
     level: 'info' as const,
     isActive: true,
     createdAt: '2026-12-10T07:00:00.000Z',
@@ -85,56 +96,137 @@ export const SEED_ANNOUNCEMENTS = [
 
 export const SEED_SUBJECTS: Subject[] = [
   {
-    id: 'subj-tin8',
-    title: 'Tin học 8',
-    code: 'TIN8',
-    grade: 'Khối 8',
+    id: 'subj-tin6',
+    title: 'Tin học 6',
+    code: 'TIN6',
+    grade: 'Khối 6',
     description:
-      'Sắp xếp, lọc dữ liệu bảng tính, trực quan hóa biểu đồ và thực hành an toàn thông tin số.',
+      'Thông tin và dữ liệu số, mạng máy tính – Internet, soạn thảo văn bản, sơ đồ tư duy và thuật toán cơ bản.',
     color: '#2B788B',
     teacherId: 'demo-teacher-1',
     isPublished: true,
     createdAt: '2026-09-01T08:00:00.000Z',
   },
   {
-    id: 'subj-aiedu',
-    title: 'AI Học Đường',
-    code: 'AI-EDU',
-    grade: 'Liên môn',
+    id: 'subj-tin7',
+    title: 'Tin học 7',
+    code: 'TIN7',
+    grade: 'Khối 7',
     description:
-      'Hiểu đúng bản chất Trí tuệ nhân tạo, kỹ năng đặt câu hỏi (prompt) và đạo đức sử dụng AI trong học tập.',
+      'Thiết bị vào – ra & hệ điều hành, ứng xử an toàn trên mạng xã hội, bảng tính điện tử, bài trình chiếu và thuật toán tìm kiếm – sắp xếp.',
     color: '#639B6D',
     teacherId: 'demo-teacher-1',
     isPublished: true,
     createdAt: '2026-09-02T08:00:00.000Z',
   },
   {
-    id: 'subj-toan8',
-    title: 'Toán học 8',
-    code: 'TOAN8',
+    id: 'subj-tin8',
+    title: 'Tin học 8',
+    code: 'TIN8',
     grade: 'Khối 8',
     description:
-      'Hằng đẳng thức đáng nhớ, phân thức đại số, hàm số bậc nhất và định lý Thalès trong hình học.',
+      'Sắp xếp, lọc dữ liệu bảng tính, trực quan hóa biểu đồ, đạo đức & an toàn thông tin số và lập trình trực quan.',
     color: '#49BBBD',
-    teacherId: 'demo-teacher-2',
+    teacherId: 'demo-teacher-1',
     isPublished: true,
     createdAt: '2026-09-03T08:00:00.000Z',
   },
   {
-    id: 'subj-eng8',
-    title: 'Tiếng Anh 8',
-    code: 'ENG8',
-    grade: 'Khối 8',
+    id: 'subj-tin9',
+    title: 'Tin học 9',
+    code: 'TIN9',
+    grade: 'Khối 9',
     description:
-      'Ngữ pháp trọng tâm, từ vựng học thuật theo chủ điểm và kỹ năng đọc hiểu – viết câu chuẩn xác.',
+      'Thế giới kỹ thuật số, đánh giá chất lượng thông tin, phần mềm mô phỏng, bảng tính nâng cao và định hướng nghề nghiệp Tin học.',
     color: '#C44D34',
-    teacherId: 'demo-teacher-1',
+    teacherId: 'demo-teacher-2',
     isPublished: true,
     createdAt: '2026-09-04T08:00:00.000Z',
   },
 ];
 
 export const SEED_LESSONS: Lesson[] = [
+  {
+    id: 'lesson-tin6-1',
+    subjectId: 'subj-tin6',
+    title: 'Bài 1: Thông tin và dữ liệu',
+    description:
+      'Phân biệt thông tin với vật mang tin, hiểu quá trình thu nhận – xử lý – lưu trữ và truyền thông tin.',
+    stage: 'before',
+    videoUrl: '',
+    duration: '15 phút',
+    orderIndex: 1,
+    isPublished: true,
+    content: `## Phân biệt thông tin và dữ liệu
+- **Thông tin** là những gì đem lại hiểu biết cho con người về thế giới xung quanh và về chính bản thân mình.
+- **Dữ liệu** là thông tin đã được đưa vào máy tính để lưu trữ và xử lý (dưới dạng văn bản, hình ảnh, âm thanh, con số...).
+- **Vật mang tin** là phương tiện dùng để lưu trữ và truyền tải thông tin (giấy, bảng, ổ cứng, thẻ nhớ...).
+
+## Hoạt động xử lý thông tin gồm 4 bước
+1. **Thu nhận** thông tin từ môi trường.
+2. **Lưu trữ** vào bộ nhớ hoặc vật mang tin.
+3. **Xử lý** để tạo ra thông tin mới hữu ích.
+4. **Truyền** thông tin tới người nhận.`,
+  },
+  {
+    id: 'lesson-tin6-2',
+    subjectId: 'subj-tin6',
+    title: 'Bài 2: Mạng máy tính và Internet',
+    description:
+      'Hiểu cấu trúc mạng máy tính, thiết bị kết nối cơ bản và lợi ích của Internet trong học tập.',
+    stage: 'class',
+    videoUrl: '',
+    duration: '18 phút',
+    orderIndex: 2,
+    isPublished: true,
+    content: `## Mạng máy tính là gì?
+Hai hay nhiều máy tính và các thiết bị được kết nối để **truyền thông tin cho nhau** tạo thành một mạng máy tính.
+
+## Thành phần cơ bản của mạng
+- **Thiết bị đầu cuối:** Máy tính để bàn, laptop, điện thoại thông minh, máy in mạng.
+- **Thiết bị kết nối:** Bộ chuyển mạch (Switch), bộ định tuyến không dây (Router Wi-Fi), cáp mạng.
+- **Phần mềm mạng:** Trình duyệt web, ứng dụng gửi nhận tệp và giao tiếp trực tuyến.`,
+  },
+  {
+    id: 'lesson-tin7-1',
+    subjectId: 'subj-tin7',
+    title: 'Bài 1: Thiết bị vào – ra và Hệ điều hành',
+    description:
+      'Nhận diện đúng thiết bị vào, thiết bị ra và vai trò trung tâm của hệ điều hành trên máy tính.',
+    stage: 'before',
+    videoUrl: '',
+    duration: '15 phút',
+    orderIndex: 1,
+    isPublished: true,
+    content: `## Thiết bị vào và thiết bị ra
+- **Thiết bị vào (Input):** Thu nhận thông tin đưa vào máy tính như bàn phím, chuột, micro, máy quét.
+- **Thiết bị ra (Output):** Đưa thông tin đã xử lý ra ngoài cho con người như màn hình, loa, máy in, máy chiếu.
+- **Thiết bị vừa vào vừa ra:** Màn hình cảm ứng.
+
+## Vai trò của Hệ điều hành
+- Quản lý phần cứng, bộ nhớ và thiết bị ngoại vi.
+- Tổ chức tệp và thư mục gọn gàng, cung cấp giao diện làm việc cho người dùng.`,
+  },
+  {
+    id: 'lesson-tin7-2',
+    subjectId: 'subj-tin7',
+    title: 'Bài 2: Làm quen với Bảng tính điện tử & Hàm tính toán',
+    description:
+      'Biết cách nhập công thức và sử dụng các hàm SUM, AVERAGE, MAX, MIN cơ bản.',
+    stage: 'class',
+    videoUrl: '',
+    duration: '20 phút',
+    orderIndex: 2,
+    isPublished: true,
+    content: `## Quy tắc viết công thức trong bảng tính
+- Mọi công thức và hàm luôn bắt đầu bằng dấu bằng \`=\`.
+- Nên sử dụng **địa chỉ ô** (ví dụ \`=B2+C2\`) thay vì gõ số cố định để kết quả tự động cập nhật khi dữ liệu thay đổi.
+
+## Các hàm thống kê cơ bản
+- \`=SUM(A1:A5)\`: Tính tổng các giá trị trong vùng chọn.
+- \`=AVERAGE(A1:A5)\`: Tính giá trị trung bình cộng.
+- \`=MAX(A1:A5)\` / \`=MIN(A1:A5)\`: Tìm giá trị lớn nhất / nhỏ nhất.`,
+  },
   {
     id: 'lesson-tin8-6',
     subjectId: 'subj-tin8',
@@ -197,103 +289,147 @@ export const SEED_LESSONS: Lesson[] = [
 - Xếp hạng Top 3 ý tưởng xuất sắc nhất và vẽ biểu đồ minh họa điểm đánh giá.`,
   },
   {
-    id: 'lesson-ai-1',
-    subjectId: 'subj-aiedu',
-    title: 'Bài 1: AI là gì? Cách mô hình AI suy luận',
+    id: 'lesson-tin9-1',
+    subjectId: 'subj-tin9',
+    title: 'Bài 1: Thế giới kỹ thuật số & Đánh giá thông tin',
     description:
-      'Khám phá khái niệm Trí tuệ nhân tạo, Machine Learning và cách các trợ lý AI tạo sinh hoạt động.',
+      'Nhận biết vai trò của công nghệ số trong đời sống và tiêu chí đánh giá độ tin cậy của thông tin trên mạng.',
     stage: 'before',
     videoUrl: '',
-    duration: '12 phút',
+    duration: '16 phút',
     orderIndex: 1,
     isPublished: true,
-    content: `## Trí tuệ nhân tạo (AI) là gì?
-AI (Artificial Intelligence) là ngành khoa học máy tính xây dựng các hệ thống có khả năng thực hiện nhiệm vụ vốn đòi hỏi trí thông minh con người như hiểu ngôn ngữ, nhận diện hình ảnh và ra quyết định.
-
-## Điểm mạnh và giới hạn của AI tạo sinh
-- **Điểm mạnh:** Tổng hợp ý tưởng nhanh, giải thích khái niệm theo nhiều cấp độ, hỗ trợ luyện tập.
-- **Giới hạn:** Có thể mắc lỗi **Ảo giác AI (Hallucination)** — trả lời nghe rất thuyết phục nhưng sai sự thật. Vì vậy học sinh luôn cần đối chiếu với sách giáo khoa và kiến thức trên lớp.`,
+    content: `## Đánh giá chất lượng thông tin trực tuyến
+Khi tìm kiếm tài liệu học tập trên Internet, học sinh cần kiểm tra theo 4 tiêu chí:
+1. **Tính chính xác:** Số liệu có dẫn chứng, cơ sở khoa học hay không.
+2. **Tính cập nhật:** Thời điểm đăng tải hoặc chỉnh sửa gần nhất.
+3. **Tính khách quan:** Mục đích bài viết là cung cấp kiến thức hay quảng cáo, thiên kiến.
+4. **Tính tin cậy của nguồn:** Tác giả, tổ chức giáo dục hoặc cơ quan uy tín phát hành.`,
   },
   {
-    id: 'lesson-ai-2',
-    subjectId: 'subj-aiedu',
-    title: 'Bài 2: Dùng AI thông minh & Đạo đức học đường',
+    id: 'lesson-tin9-2',
+    subjectId: 'subj-tin9',
+    title: 'Bài 2: Hàm điều kiện IF, COUNTIF, SUMIF & Xác thực dữ liệu',
     description:
-      'Phân biệt giữa dùng AI làm gia sư hỗ trợ tư duy với việc lạm dụng sao chép bài làm.',
+      'Ứng dụng các hàm có điều kiện trong bảng tính để tự động phân loại học lực và thống kê ngân sách.',
     stage: 'class',
     videoUrl: '',
-    duration: '15 phút',
+    duration: '22 phút',
     orderIndex: 2,
     isPublished: true,
-    content: `## Nguyên tắc 3Đ khi học cùng AI
-1. **Đúng mục đích:** Dùng AI để gợi ý dàn ý, hỏi nguyên nhân sai, hoặc tạo thêm bài tập luyện tập.
-2. **Đối chiếu:** Luôn kiểm tra lại phép tính, công thức và dẫn chứng mà AI cung cấp.
-3. **Độc lập:** Tự diễn đạt và tự hoàn thành sản phẩm học tập bằng tư duy của chính mình.`,
-  },
-  {
-    id: 'lesson-toan8-1',
-    subjectId: 'subj-toan8',
-    title: 'Bài 1: Bảy hằng đẳng thức đáng nhớ (Phần 1)',
-    description:
-      'Nắm chắc bình phương của một tổng, bình phương của một hiệu và hiệu hai bình phương.',
-    stage: 'before',
-    videoUrl: '',
-    duration: '18 phút',
-    orderIndex: 1,
-    isPublished: true,
-    content: `## Ba hằng đẳng thức nền tảng
-1. **Bình phương của một tổng:** $(a + b)^2 = a^2 + 2ab + b^2$
-2. **Bình phương của một hiệu:** $(a - b)^2 = a^2 - 2ab + b^2$
-3. **Hiệu hai bình phương:** $a^2 - b^2 = (a - b)(a + b)$
+    content: `## Bộ ba hàm điều kiện quan trọng ở Tin học 9
+- \`=IF(điều_kiện, giá_trị_đúng, giá_trị_sai)\`: Rẽ nhánh kết quả theo điều kiện kiểm tra.
+- \`=COUNTIF(vùng_đếm, điều_kiện)\`: Đếm số ô thỏa mãn tiêu chí cho trước.
+- \`=SUMIF(vùng_điều_kiện, điều_kiện, vùng_tính_tổng)\`: Cộng giá trị tương ứng với điều kiện lọc.
 
-## Ví dụ tính nhanh
-- $101^2 = (100 + 1)^2 = 100^2 + 2 \\cdot 100 \\cdot 1 + 1^2 = 10201$
-- $99 \\cdot 101 = (100 - 1)(100 + 1) = 100^2 - 1^2 = 9999$`,
-  },
-  {
-    id: 'lesson-toan8-2',
-    subjectId: 'subj-toan8',
-    title: 'Bài 2: Định lý Thalès trong tam giác',
-    description:
-      'Hiểu tỉ số đoạn thẳng và cách chứng minh hai đường thẳng song song bằng định lý Thalès đảo.',
-    stage: 'class',
-    videoUrl: '',
-    duration: '20 phút',
-    orderIndex: 2,
-    isPublished: true,
-    content: `## Nội dung định lý Thalès thuận
-Nếu một đường thẳng song song với một cạnh của tam giác và cắt hai cạnh còn lại thì nó định ra trên hai cạnh đó những đoạn thẳng **tương ứng tỉ lệ**.
-
-## Ứng dụng thực tế
-- Đo gián tiếp chiều cao cây xanh, cột cờ hoặc bề rộng khúc sông bằng tam giác đồng dạng và bóng nắng.`,
-  },
-  {
-    id: 'lesson-eng8-1',
-    subjectId: 'subj-eng8',
-    title: 'Unit 1: Leisure Time — Verbs of Liking + V-ing / to-V',
-    description:
-      'Phân biệt nhóm động từ chỉ sở thích đi kèm danh động từ (gerund) hoặc động từ nguyên mẫu có to.',
-    stage: 'before',
-    videoUrl: '',
-    duration: '14 phút',
-    orderIndex: 1,
-    isPublished: true,
-    content: `## Quy tắc sử dụng Verbs of Liking
-- **Chỉ đi với V-ing:** *adore, enjoy, fancy, detest, dislike, mind* (Ví dụ: *She enjoys reading science books.*).
-- **Đi được với cả V-ing và to-V (nghĩa tương đương):** *like, love, hate, prefer* (Ví dụ: *I love playing / to play badminton.*).
-
-## Cụm từ thường gặp
-- *be keen on + V-ing* / *be fond of + V-ing* / *be interested in + V-ing*`,
+## Data Validation (Xác thực dữ liệu)
+Giúp giới hạn kiểu dữ liệu hợp lệ khi nhập bảng (ví dụ tạo danh sách thả xuống hoặc chặn điểm nhập nhỏ hơn 0 / lớn hơn 10).`,
   },
 ];
 
 export const SEED_QUIZZES: Quiz[] = [
   {
+    id: 'quiz-tin6-1',
+    subjectId: 'subj-tin6',
+    lessonId: 'lesson-tin6-1',
+    title: 'Kiểm tra Tin học 6: Thông tin, Dữ liệu & Internet',
+    description: 'Đánh giá kiến thức nền tảng về xử lý thông tin và mạng máy tính lớp 6.',
+    timeLimitMinutes: 10,
+    passScore: 70,
+    isPublished: true,
+    questions: [
+      {
+        id: 'q-tin6-1',
+        quizId: 'quiz-tin6-1',
+        questionText: 'Thiết bị nào sau đây dùng để kết nối các máy tính trong mạng cục bộ (LAN) hoặc phát Wi-Fi?',
+        optionA: 'Máy in màu',
+        optionB: 'Switch / Router',
+        optionC: 'Màn hình máy tính',
+        optionD: 'Bàn phím cơ',
+        correctOption: 'B',
+        explanation: 'Switch và Router là các thiết bị kết nối mạng giúp truyền gói tin giữa các máy tính.',
+        orderIndex: 1,
+      },
+      {
+        id: 'q-tin6-2',
+        quizId: 'quiz-tin6-1',
+        questionText: 'Trong quá trình xử lý thông tin, việc ghi chép kiến thức thầy cô giảng vào vở thuộc hoạt động nào?',
+        optionA: 'Lưu trữ thông tin',
+        optionB: 'Xóa thông tin',
+        optionC: 'Mã hóa mạng',
+        optionD: 'Nén phần mềm',
+        correctOption: 'A',
+        explanation: 'Ghi chép vào vở (vật mang tin) chính là hoạt động lưu trữ thông tin để sử dụng lại sau này.',
+        orderIndex: 2,
+      },
+      {
+        id: 'q-tin6-3',
+        quizId: 'quiz-tin6-1',
+        questionText: 'Đơn vị nhỏ nhất dùng để biểu diễn dữ liệu trong máy tính là gì?',
+        optionA: 'Byte',
+        optionB: 'Bit',
+        optionC: 'Kilobyte',
+        optionD: 'Megabyte',
+        correctOption: 'B',
+        explanation: 'Bit (viết tắt của Binary Digit) chỉ nhận một trong hai giá trị 0 hoặc 1, là đơn vị nhỏ nhất.',
+        orderIndex: 3,
+      },
+    ],
+  },
+  {
+    id: 'quiz-tin7-1',
+    subjectId: 'subj-tin7',
+    lessonId: 'lesson-tin7-2',
+    title: 'Kiểm tra Tin học 7: Thiết bị & Bảng tính cơ bản',
+    description: 'Ôn tập phân loại thiết bị vào – ra và cách viết công thức, hàm SUM/AVERAGE.',
+    timeLimitMinutes: 12,
+    passScore: 70,
+    isPublished: true,
+    questions: [
+      {
+        id: 'q-tin7-1',
+        quizId: 'quiz-tin7-1',
+        questionText: 'Thiết bị nào sau đây vừa là thiết bị vào, vừa là thiết bị ra?',
+        optionA: 'Chuột máy tính',
+        optionB: 'Loa',
+        optionC: 'Màn hình cảm ứng',
+        optionD: 'Máy quét (Scanner)',
+        correctOption: 'C',
+        explanation: 'Màn hình cảm ứng vừa hiển thị hình ảnh ra (Output) vừa nhận thao tác chạm của người dùng (Input).',
+        orderIndex: 1,
+      },
+      {
+        id: 'q-tin7-2',
+        quizId: 'quiz-tin7-1',
+        questionText: 'Để tính trung bình cộng các ô từ C2 đến C10 trong bảng tính, công thức nào đúng?',
+        optionA: '=SUM(C2:C10)',
+        optionB: '=AVERAGE(C2:C10)',
+        optionC: 'AVERAGE(C2:C10)',
+        optionD: '=MAX(C2:C10)',
+        correctOption: 'B',
+        explanation: 'Hàm tính trung bình cộng là AVERAGE và mọi công thức trong bảng tính phải bắt đầu bằng dấu =.',
+        orderIndex: 2,
+      },
+      {
+        id: 'q-tin7-3',
+        quizId: 'quiz-tin7-1',
+        questionText: 'Hành vi nào thể hiện văn hóa ứng xử an toàn trên mạng xã hội?',
+        optionA: 'Chia sẻ mật khẩu cho bạn thân cùng lớp',
+        optionB: 'Bình luận chế giễu ngoại hình người khác',
+        optionC: 'Kiểm chứng thông tin trước khi chia sẻ và tôn trọng quyền riêng tư',
+        optionD: 'Nhấp vào mọi đường link trúng thưởng lạ',
+        correctOption: 'C',
+        explanation: 'Luôn kiểm chứng thông tin và bảo vệ quyền riêng tư của bản thân cũng như người khác trên mạng.',
+        orderIndex: 3,
+      },
+    ],
+  },
+  {
     id: 'quiz-tin8-1',
     subjectId: 'subj-tin8',
     lessonId: 'lesson-tin8-6',
     title: 'Kiểm tra Bài 6: Sắp xếp & Lọc dữ liệu',
-    description: 'Bộ 5 câu trắc nghiệm đánh giá hiểu biết về Sort, Filter và xử lý bảng tính.',
+    description: 'Bộ 5 câu trắc nghiệm đánh giá hiểu biết về Sort, Filter và xử lý bảng tính lớp 8.',
     timeLimitMinutes: 10,
     passScore: 70,
     isPublished: true,
@@ -361,169 +497,49 @@ export const SEED_QUIZZES: Quiz[] = [
     ],
   },
   {
-    id: 'quiz-ai-1',
-    subjectId: 'subj-aiedu',
-    lessonId: 'lesson-ai-1',
-    title: 'Kiểm tra Kiến thức & Đạo đức AI',
-    description: 'Đánh giá hiểu biết về bản chất AI và cách ứng dụng AI an toàn, trung thực.',
-    timeLimitMinutes: 10,
-    passScore: 70,
-    isPublished: true,
-    questions: [
-      {
-        id: 'q-ai-1',
-        quizId: 'quiz-ai-1',
-        questionText: 'Hành vi nào thể hiện việc dùng AI đúng đắn trong học tập?',
-        optionA: 'Chép nguyên văn bài luận AI viết và nộp cho giáo viên',
-        optionB: 'Nhờ AI gợi ý dàn ý, giải thích khái niệm khó rồi tự viết bài',
-        optionC: 'Tin tuyệt đối mọi số liệu AI tạo ra mà không kiểm tra',
-        optionD: 'Gửi dữ liệu riêng tư của bạn bè lên AI công cộng',
-        correctOption: 'B',
-        explanation: 'AI nên đóng vai trò gia sư gợi ý và giải thích; người học vẫn phải tự suy nghĩ và kiểm chứng.',
-        orderIndex: 1,
-      },
-      {
-        id: 'q-ai-2',
-        quizId: 'quiz-ai-1',
-        questionText: 'Hiện tượng AI trả lời tự tin nhưng thông tin bị sai hoặc tự bịa ra gọi là gì?',
-        optionA: 'Ảo giác AI (Hallucination)',
-        optionB: 'Ép xung CPU',
-        optionC: 'Mã hóa đầu cuối',
-        optionD: 'Sao lưu đám mây',
-        correctOption: 'A',
-        explanation: 'Hallucination là hiện tượng mô hình AI tạo ra thông tin sai lệch nhưng trình bày rất tự nhiên.',
-        orderIndex: 2,
-      },
-      {
-        id: 'q-ai-3',
-        quizId: 'quiz-ai-1',
-        questionText: 'Một câu lệnh (prompt) hiệu quả khi hỏi AI gia sư nên có yếu tố nào?',
-        optionA: 'Chỉ gõ một từ duy nhất',
-        optionB: 'Nêu rõ bối cảnh bài học, chỗ đang vướng và yêu cầu giải thích từng bước',
-        optionC: 'Yêu cầu AI chỉ đưa mỗi đáp án cuối cùng',
-        optionD: 'Lặp lại cùng một câu hỏi 10 lần',
-        correctOption: 'B',
-        explanation: 'Càng cung cấp rõ ngữ cảnh và mục tiêu học tập, câu trả lời của AI càng sát và dễ hiểu.',
-        orderIndex: 3,
-      },
-      {
-        id: 'q-ai-4',
-        quizId: 'quiz-ai-1',
-        questionText: 'Thông tin nào KHÔNG nên nhập vào công cụ AI trực tuyến công khai?',
-        optionA: 'Đề bài toán trong sách giáo khoa',
-        optionB: 'Mật khẩu tài khoản, số CCCD, địa chỉ nhà riêng',
-        optionC: 'Ý tưởng thuyết trình về bảo vệ môi trường',
-        optionD: 'Câu hỏi ngữ pháp tiếng Anh',
-        correctOption: 'B',
-        explanation: 'Tuyệt đối bảo mật thông tin cá nhân nhạy cảm và mật khẩu khi dùng các dịch vụ trực tuyến.',
-        orderIndex: 4,
-      },
-    ],
-  },
-  {
-    id: 'quiz-toan8-1',
-    subjectId: 'subj-toan8',
-    lessonId: 'lesson-toan8-1',
-    title: 'Luyện tập Hằng đẳng thức đáng nhớ',
-    description: 'Kiểm tra kỹ năng khai triển, rút gọn và tính nhanh bằng hằng đẳng thức.',
+    id: 'quiz-tin9-1',
+    subjectId: 'subj-tin9',
+    lessonId: 'lesson-tin9-2',
+    title: 'Kiểm tra Tin học 9: Hàm điều kiện & Đánh giá thông tin',
+    description: 'Kiểm tra kỹ năng sử dụng hàm IF, COUNTIF, SUMIF và thẩm định thông tin số lớp 9.',
     timeLimitMinutes: 15,
     passScore: 70,
     isPublished: true,
     questions: [
       {
-        id: 'q-toan-1',
-        quizId: 'quiz-toan8-1',
-        questionText: 'Khai triển biểu thức (x + 3)^2 ta được kết quả nào sau đây?',
-        optionA: 'x^2 + 3x + 9',
-        optionB: 'x^2 + 6x + 9',
-        optionC: 'x^2 + 6x + 6',
-        optionD: 'x^2 - 6x + 9',
+        id: 'q-tin9-1',
+        quizId: 'quiz-tin9-1',
+        questionText: 'Để đếm số học sinh có điểm Tin học từ 8 trở lên trong vùng D2:D40, ta dùng hàm nào?',
+        optionA: '=SUMIF(D2:D40, ">=8")',
+        optionB: '=COUNTIF(D2:D40, ">=8")',
+        optionC: '=IF(D2:D40 >= 8)',
+        optionD: '=AVERAGE(D2:D40)',
         correctOption: 'B',
-        explanation: 'Áp dụng (a + b)^2 = a^2 + 2ab + b^2 với a = x, b = 3 ta có x^2 + 2·x·3 + 9 = x^2 + 6x + 9.',
+        explanation: 'Hàm COUNTIF(vùng, điều_kiện) dùng để đếm số ô thỏa mãn điều kiện cho trước.',
         orderIndex: 1,
       },
       {
-        id: 'q-toan-2',
-        quizId: 'quiz-toan8-1',
-        questionText: 'Giá trị của biểu thức 55^2 - 45^2 bằng bao nhiêu?',
-        optionA: '100',
-        optionB: '500',
-        optionC: '1000',
-        optionD: '2500',
-        correctOption: 'C',
-        explanation: '55^2 - 45^2 = (55 - 45)(55 + 45) = 10 × 100 = 1000.',
-        orderIndex: 2,
-      },
-      {
-        id: 'q-toan-3',
-        quizId: 'quiz-toan8-1',
-        questionText: 'Biểu thức x^2 - 10x + 25 viết dưới dạng bình phương của một hiệu là:',
-        optionA: '(x - 5)^2',
-        optionB: '(x + 5)^2',
-        optionC: '(x - 25)^2',
-        optionD: '(5 - x)^3',
-        correctOption: 'A',
-        explanation: 'x^2 - 2·x·5 + 5^2 = (x - 5)^2.',
-        orderIndex: 3,
-      },
-      {
-        id: 'q-toan-4',
-        quizId: 'quiz-toan8-1',
-        questionText: 'Biết (2x - 1)^2 = 4x^2 + kx + 1. Giá trị của k là:',
-        optionA: '4',
-        optionB: '-2',
-        optionC: '-4',
-        optionD: '2',
-        correctOption: 'C',
-        explanation: '(2x - 1)^2 = 4x^2 - 2·2x·1 + 1 = 4x^2 - 4x + 1, suy ra k = -4.',
-        orderIndex: 4,
-      },
-    ],
-  },
-  {
-    id: 'quiz-eng8-1',
-    subjectId: 'subj-eng8',
-    lessonId: 'lesson-eng8-1',
-    title: 'Unit 1 Check: Verbs of Liking',
-    description: 'Kiểm tra nhanh cấu trúc V-ing / to-V sau các động từ chỉ sở thích.',
-    timeLimitMinutes: 10,
-    passScore: 70,
-    isPublished: true,
-    questions: [
-      {
-        id: 'q-eng-1',
-        quizId: 'quiz-eng8-1',
-        questionText: 'Chọn đáp án đúng: "Minh adores _______ origami in his free time."',
-        optionA: 'make',
-        optionB: 'making',
-        optionC: 'to making',
-        optionD: 'made',
+        id: 'q-tin9-2',
+        quizId: 'quiz-tin9-1',
+        questionText: 'Công thức =IF(B2>=5, "Đạt", "Chưa đạt") sẽ trả về kết quả gì nếu ô B2 có giá trị 4.5?',
+        optionA: 'Đạt',
+        optionB: 'Chưa đạt',
+        optionC: 'TRUE',
+        optionD: 'Báo lỗi #VALUE!',
         correctOption: 'B',
-        explanation: 'Sau động từ "adore" chỉ dùng danh động từ (V-ing).',
-        orderIndex: 1,
-      },
-      {
-        id: 'q-eng-2',
-        quizId: 'quiz-eng8-1',
-        questionText: 'Chọn đáp án đúng: "My sister is very keen _______ learning foreign languages."',
-        optionA: 'at',
-        optionB: 'in',
-        optionC: 'on',
-        optionD: 'with',
-        correctOption: 'C',
-        explanation: 'Cấu trúc cố định: be keen on + V-ing / N (rất thích làm gì).',
+        explanation: 'Vì 4.5 >= 5 là sai (FALSE) nên hàm IF trả về đối số thứ ba là "Chưa đạt".',
         orderIndex: 2,
       },
       {
-        id: 'q-eng-3',
-        quizId: 'quiz-eng8-1',
-        questionText: 'Động từ nào sau đây CHỈ đi với V-ing mà không đi với to-V?',
-        optionA: 'love',
-        optionB: 'like',
-        optionC: 'enjoy',
-        optionD: 'prefer',
+        id: 'q-tin9-3',
+        quizId: 'quiz-tin9-1',
+        questionText: 'Tiêu chí nào KHÔNG dùng để đánh giá độ tin cậy của một bài viết khoa học trên Internet?',
+        optionA: 'Nguồn đăng tải uy tín hay không',
+        optionB: 'Thời gian cập nhật thông tin',
+        optionC: 'Bài viết có nhiều màu sắc bắt mắt và quảng cáo nhấp nháy',
+        optionD: 'Thông tin có số liệu đối chiếu từ cơ quan chuyên môn',
         correctOption: 'C',
-        explanation: 'Love, like, prefer dùng được cả V-ing và to-V, còn "enjoy" chỉ dùng V-ing.',
+        explanation: 'Giao diện nhiều quảng cáo nhấp nháy không phản ánh chất lượng hay độ chính xác của thông tin.',
         orderIndex: 3,
       },
     ],
@@ -537,10 +553,10 @@ export const SEED_PROGRESS: Record<string, LessonProgress> = {
     note: 'Nhớ chọn vùng tiêu đề trước khi bật Filter để không bị sót cột.',
     updatedAt: '2026-12-10T09:30:00.000Z',
   },
-  'lesson-ai-1': {
-    lessonId: 'lesson-ai-1',
+  'lesson-tin6-1': {
+    lessonId: 'lesson-tin6-1',
     completed: true,
-    note: 'Cần đối chiếu số liệu từ AI với sách giáo khoa để tránh lỗi ảo giác AI.',
+    note: 'Phân biệt rõ vật mang tin và thông tin thu nhận được.',
     updatedAt: '2026-12-11T14:15:00.000Z',
   },
 };
@@ -562,30 +578,30 @@ export const SEED_ATTEMPTS: QuizAttempt[] = [
   },
   {
     id: 'att-demo-2',
-    quizId: 'quiz-ai-1',
-    quizTitle: 'Kiểm tra Kiến thức & Đạo đức AI',
-    subjectId: 'subj-aiedu',
-    subjectTitle: 'AI Học Đường',
-    studentName: 'Nguyễn Minh An',
-    className: '8A',
+    quizId: 'quiz-tin6-1',
+    quizTitle: 'Kiểm tra Tin học 6: Thông tin, Dữ liệu & Internet',
+    subjectId: 'subj-tin6',
+    subjectTitle: 'Tin học 6',
+    studentName: 'Lê Bảo Ngọc',
+    className: '6A',
     score: 100,
-    correctCount: 4,
-    totalQuestions: 4,
-    timeSpentSeconds: 180,
+    correctCount: 3,
+    totalQuestions: 3,
+    timeSpentSeconds: 165,
     submittedAt: '2026-12-11T15:05:00.000Z',
   },
   {
     id: 'att-demo-3',
-    quizId: 'quiz-toan8-1',
-    quizTitle: 'Luyện tập Hằng đẳng thức đáng nhớ',
-    subjectId: 'subj-toan8',
-    subjectTitle: 'Toán học 8',
-    studentName: 'Lê Bảo Ngọc',
-    className: '8A',
-    score: 75,
+    quizId: 'quiz-tin9-1',
+    quizTitle: 'Kiểm tra Tin học 9: Hàm điều kiện & Đánh giá thông tin',
+    subjectId: 'subj-tin9',
+    subjectTitle: 'Tin học 9',
+    studentName: 'Phạm Bảo Khánh',
+    className: '9A',
+    score: 100,
     correctCount: 3,
-    totalQuestions: 4,
-    timeSpentSeconds: 310,
+    totalQuestions: 3,
+    timeSpentSeconds: 210,
     submittedAt: '2026-12-11T16:20:00.000Z',
   },
 ];

@@ -115,15 +115,15 @@ export default function HomePage() {
       >
         <div className="lg:col-span-7 space-y-5">
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EEF6F8] text-[#2B788B] text-xs font-extrabold tracking-wide">
-            NỀN TẢNG HỌC & KIỂM TRA ĐA MÔN
+            TIN HỌC THCS • LỚP 6 ĐẾN LỚP 9
           </span>
 
           <h1 className="text-3xl sm:text-4xl font-extrabold text-[#111827] leading-[1.15] tracking-[-0.03em]">
-            Học tập nhẹ nhàng, kiểm tra rõ ràng mỗi ngày.
+            Học tốt Tin học THCS, vững kỹ năng số mỗi ngày.
           </h1>
 
           <p className="text-sm sm:text-base text-[#58656E] leading-relaxed max-w-xl">
-            Chào <strong className="text-[#111827]">{profile.fullName}</strong> — theo dõi lộ trình từng bài giảng, luyện đề có giải thích chi tiết và hỏi đáp cùng gia sư Learnix AI.
+            Chào <strong className="text-[#111827]">{profile.fullName}</strong> — theo dõi lộ trình bài giảng Tin học từ Lớp 6 đến Lớp 9, làm đề có giải thích chi tiết và hỏi đáp cùng gia sư Learnix AI.
           </p>
 
           <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -205,7 +205,7 @@ export default function HomePage() {
           <div className="flex items-center justify-between">
             <h2 className="text-lg font-extrabold text-[#111827] flex items-center gap-2">
               <Layers size={20} className="text-[#2B788B]" />
-              <span>Các môn học của bạn</span>
+              <span>Chương trình Tin học THCS theo khối lớp</span>
             </h2>
             <Link
               href="/subjects"
@@ -349,10 +349,10 @@ export default function HomePage() {
               <span>Gia sư Learnix AI</span>
             </div>
             <h3 className="text-base font-extrabold text-[#111827] leading-snug">
-              Bí bài tập hay cần tóm tắt nhanh kiến thức?
+              Cần giải thích bài tập Tin học hoặc thực hành bảng tính?
             </h3>
             <p className="text-xs text-[#58656E] leading-relaxed">
-              Chọn bất kỳ môn học hoặc bài giảng nào để Learnix AI giải thích từng bước và đặt câu hỏi ôn tập.
+              Chọn khối lớp từ 6 đến 9 hoặc bài giảng bất kỳ để Learnix AI hướng dẫn từng bước và đặt câu hỏi ôn tập.
             </p>
             <div className="pt-1">
               <Link

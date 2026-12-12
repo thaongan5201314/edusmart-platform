@@ -89,7 +89,7 @@ export function BrandLogo({ variant = 'light', compact = false }: BrandLogoProps
               isDark ? 'text-[#9FB8C3]' : 'text-[#58656E]'
             }`}
           >
-            Học tập & Kiểm tra
+            Tin học THCS • Lớp 6–9
           </div>
         </div>
       )}

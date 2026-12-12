@@ -6,7 +6,8 @@ import { BookOpen, Edit3, Eye, Layers, Plus, Trash2 } from 'lucide-react';
 import { useEdu } from '@/lib/store';
 import type { Lesson, LessonStage, Subject } from '@/types/edu';
 
-const COLOR_PRESETS = ['#2B788B', '#639B6D', '#2563EB', '#639B6D', '#E11D48', '#0891B2'];
+const COLOR_PRESETS = ['#2B788B', '#639B6D', '#49BBBD', '#2563EB', '#C44D34', '#0891B2'];
+const THCS_GRADES = ['Khối 6', 'Khối 7', 'Khối 8', 'Khối 9'];
 
 export default function TeacherSubjectsPage() {
   const {
@@ -209,7 +210,7 @@ export default function TeacherSubjectsPage() {
                   required
                   value={subjTitle}
                   onChange={(e) => setSubjTitle(e.target.value)}
-                  placeholder="VD: Vật lý 8"
+                  placeholder="VD: Tin học 6"
                   className="w-full h-10 px-3 rounded-xl border border-[#E6E8EA] bg-[#F6F5F4] text-sm text-[#111827] focus:outline-none focus:border-[#2B788B]"
                 />
               </div>
@@ -218,7 +219,7 @@ export default function TeacherSubjectsPage() {
                 <input
                   value={subjCode}
                   onChange={(e) => setSubjCode(e.target.value)}
-                  placeholder="VD: LY8"
+                  placeholder="VD: TIN6"
                   className="w-full h-10 px-3 rounded-xl border border-[#E6E8EA] bg-[#F6F5F4] text-sm text-[#111827] focus:outline-none focus:border-[#2B788B]"
                 />
               </div>
@@ -226,13 +227,18 @@ export default function TeacherSubjectsPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-bold text-[#58656E] mb-1">Khối / Cấp độ</label>
-                <input
-                  value={subjGrade}
+                <label className="block text-xs font-bold text-[#58656E] mb-1">Khối lớp THCS</label>
+                <select
+                  value={THCS_GRADES.includes(subjGrade) ? subjGrade : 'Khối 8'}
                   onChange={(e) => setSubjGrade(e.target.value)}
-                  placeholder="VD: Khối 8"
                   className="w-full h-10 px-3 rounded-xl border border-[#E6E8EA] bg-[#F6F5F4] text-sm text-[#111827] focus:outline-none focus:border-[#2B788B]"
-                />
+                >
+                  {THCS_GRADES.map((g) => (
+                    <option key={g} value={g}>
+                      {g}
+                    </option>
+                  ))}
+                </select>
               </div>
               <div>
                 <label className="block text-xs font-bold text-[#58656E] mb-1">Màu thẻ môn</label>

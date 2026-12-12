@@ -65,18 +65,18 @@ export default function LoginPage() {
         <div className="my-10 space-y-5">
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-xs font-bold text-white">
             <BookOpen size={13} />
-            <span>Học tập & Ôn luyện Đa môn</span>
+            <span>Tin học THCS • Lớp 6 – 9</span>
           </span>
           <h1 className="text-3xl font-extrabold leading-tight tracking-[-0.02em]">
             Chào mừng bạn trở lại với Learnix
           </h1>
           <p className="text-sm text-white/85 leading-relaxed">
-            Tiếp tục hành trình học tập mỗi ngày với bài giảng trực quan, đề kiểm tra có giải thích chi tiết và gia sư Learnix AI luôn sẵn sàng hỗ trợ.
+            Tiếp tục hành trình học tập Tin học THCS mỗi ngày với bài giảng trực quan theo từng khối lớp, đề kiểm tra có giải thích chi tiết và gia sư Learnix AI luôn sẵn sàng hỗ trợ.
           </p>
           <ul className="space-y-2.5 pt-1 text-xs sm:text-sm text-white/90">
             <li className="flex items-start gap-2.5">
               <CheckCircle2 size={16} className="shrink-0 mt-0.5 text-[#C3DCE3]" />
-              <span>Bài giảng theo từng môn học và lộ trình rõ ràng</span>
+              <span>Lộ trình Tin học chuẩn từ Lớp 6 đến Lớp 9</span>
             </li>
             <li className="flex items-start gap-2.5">
               <CheckCircle2 size={16} className="shrink-0 mt-0.5 text-[#C3DCE3]" />
@@ -90,7 +90,7 @@ export default function LoginPage() {
         </div>
 
         <div className="text-xs text-[#C3DCE3]">
-          © Learnix — Nền tảng học tập & kiểm tra trực tuyến
+          © Learnix — Nền tảng học tập & kiểm tra Tin học THCS
         </div>
       </div>
 
