@@ -121,11 +121,15 @@ create index if not exists idx_quiz_attempts_quiz_id on public.quiz_attempts(qui
 -- ============================================================
 -- HÀM HỖ TRỢ & TRIGGER TẠO PROFILE KHI ĐĂNG KÝ
 -- ============================================================
-create or replace function public.is_admin()
+create schema if not exists private;
+revoke all on schema private from public;
+grant usage on schema private to authenticated;
+
+create or replace function private.is_admin()
 returns boolean
 language sql
 stable
-security invoker
+security definer
 set search_path = ''
 as $$
   select exists (
@@ -137,11 +141,11 @@ as $$
   );
 $$;
 
-create or replace function public.is_teacher_or_admin()
+create or replace function private.is_teacher_or_admin()
 returns boolean
 language sql
 stable
-security invoker
+security definer
 set search_path = ''
 as $$
   select exists (
@@ -152,6 +156,11 @@ as $$
       and p.is_active = true
   );
 $$;
+
+revoke execute on function private.is_admin() from public, anon;
+revoke execute on function private.is_teacher_or_admin() from public, anon;
+grant execute on function private.is_admin() to authenticated;
+grant execute on function private.is_teacher_or_admin() to authenticated;
 
 create or replace function public.handle_new_user()
 returns trigger
@@ -200,7 +209,7 @@ as $$
 begin
   if (new.role is distinct from old.role) or (new.is_active is distinct from old.is_active) then
     if current_user not in ('postgres', 'supabase_admin', 'service_role') then
-      if not (public.is_admin() and old.id is distinct from (select auth.uid())) then
+      if not (private.is_admin() and old.id is distinct from (select auth.uid())) then
         raise exception 'Chỉ quản trị viên mới được phép thay đổi vai trò hoặc khóa tài khoản khác.';
       end if;
     end if;
@@ -216,7 +225,7 @@ create trigger trg_profiles_prevent_role_change
   for each row execute function public.prevent_role_self_escalation();
 
 -- ============================================================
--- BẬT ROW LEVEL SECURITY (RLS) CHO TOÀN BỘ BẢNG
+-- BẬT ROW LEVEL SECURITY (RLS) & CẤP QUYỀN DATA API
 -- ============================================================
 alter table public.profiles enable row level security;
 alter table public.subjects enable row level security;
@@ -241,6 +250,16 @@ create index if not exists idx_announcements_active_created on public.announceme
 create index if not exists idx_announcements_created_by on public.announcements(created_by);
 alter table public.announcements enable row level security;
 
+grant usage on schema public to authenticated;
+grant select, update on public.profiles to authenticated;
+grant select, insert, update, delete on public.subjects to authenticated;
+grant select, insert, update, delete on public.lessons to authenticated;
+grant select, insert, update on public.lesson_progress to authenticated;
+grant select, insert, update, delete on public.quizzes to authenticated;
+grant select, insert, update, delete on public.quiz_questions to authenticated;
+grant select, insert on public.quiz_attempts to authenticated;
+grant select, insert, update, delete on public.announcements to authenticated;
+
 -- PROFILES POLICIES
 drop policy if exists "profiles_select_own_or_teacher" on public.profiles;
 create policy "profiles_select_own_or_teacher"
@@ -248,7 +267,7 @@ create policy "profiles_select_own_or_teacher"
   to authenticated
   using (
     (select auth.uid()) = id
-    or public.is_teacher_or_admin()
+    or private.is_teacher_or_admin()
   );
 
 drop policy if exists "profiles_update_own" on public.profiles;
@@ -262,67 +281,103 @@ drop policy if exists "profiles_update_admin" on public.profiles;
 create policy "profiles_update_admin"
   on public.profiles for update
   to authenticated
-  using (public.is_admin())
-  with check (public.is_admin());
+  using (private.is_admin())
+  with check (private.is_admin());
 
 -- SUBJECTS POLICIES
 drop policy if exists "subjects_select_published_or_teacher" on public.subjects;
 create policy "subjects_select_published_or_teacher"
   on public.subjects for select
   to authenticated
-  using (is_published = true or public.is_teacher_or_admin());
+  using (is_published = true or private.is_teacher_or_admin());
 
 drop policy if exists "subjects_insert_teacher" on public.subjects;
 create policy "subjects_insert_teacher"
   on public.subjects for insert
   to authenticated
-  with check (public.is_teacher_or_admin());
+  with check (private.is_teacher_or_admin());
 
 drop policy if exists "subjects_update_teacher" on public.subjects;
 create policy "subjects_update_teacher"
   on public.subjects for update
   to authenticated
-  using (public.is_admin() or (public.is_teacher_or_admin() and teacher_id = (select auth.uid())))
-  with check (public.is_admin() or (public.is_teacher_or_admin() and teacher_id = (select auth.uid())));
+  using (private.is_admin() or (private.is_teacher_or_admin() and teacher_id = (select auth.uid())))
+  with check (private.is_admin() or (private.is_teacher_or_admin() and teacher_id = (select auth.uid())));
 
 drop policy if exists "subjects_delete_teacher" on public.subjects;
 create policy "subjects_delete_teacher"
   on public.subjects for delete
   to authenticated
-  using (public.is_admin() or (public.is_teacher_or_admin() and teacher_id = (select auth.uid())));
+  using (private.is_admin() or (private.is_teacher_or_admin() and teacher_id = (select auth.uid())));
 
 -- LESSONS POLICIES
 drop policy if exists "lessons_select_published_or_teacher" on public.lessons;
 create policy "lessons_select_published_or_teacher"
   on public.lessons for select
   to authenticated
-  using (is_published = true or public.is_teacher_or_admin());
+  using (is_published = true or private.is_teacher_or_admin());
 
 drop policy if exists "lessons_insert_teacher" on public.lessons;
 create policy "lessons_insert_teacher"
   on public.lessons for insert
   to authenticated
-  with check (public.is_teacher_or_admin());
+  with check (
+    private.is_admin()
+    or (
+      private.is_teacher_or_admin()
+      and exists (
+        select 1 from public.subjects s
+        where s.id = subject_id and s.teacher_id = (select auth.uid())
+      )
+    )
+  );
 
 drop policy if exists "lessons_update_teacher" on public.lessons;
 create policy "lessons_update_teacher"
   on public.lessons for update
   to authenticated
-  using (public.is_teacher_or_admin())
-  with check (public.is_teacher_or_admin());
+  using (
+    private.is_admin()
+    or (
+      private.is_teacher_or_admin()
+      and exists (
+        select 1 from public.subjects s
+        where s.id = subject_id and s.teacher_id = (select auth.uid())
+      )
+    )
+  )
+  with check (
+    private.is_admin()
+    or (
+      private.is_teacher_or_admin()
+      and exists (
+        select 1 from public.subjects s
+        where s.id = subject_id and s.teacher_id = (select auth.uid())
+      )
+    )
+  );
 
 drop policy if exists "lessons_delete_teacher" on public.lessons;
 create policy "lessons_delete_teacher"
   on public.lessons for delete
   to authenticated
-  using (public.is_teacher_or_admin());
+  using (
+    private.is_admin()
+    or (
+      private.is_teacher_or_admin()
+      and exists (
+        select 1 from public.subjects s
+        where s.id = subject_id and s.teacher_id = (select auth.uid())
+      )
+    )
+  );
 
 -- LESSON_PROGRESS POLICIES
 drop policy if exists "lesson_progress_select_own_or_teacher" on public.lesson_progress;
 create policy "lesson_progress_select_own_or_teacher"
   on public.lesson_progress for select
   to authenticated
-  using ((select auth.uid()) = user_id or public.is_teacher_or_admin());
+  using ((select auth.uid()) = user_id or private.is_teacher_or_admin());
 
 drop policy if exists "lesson_progress_insert_own" on public.lesson_progress;
 create policy "lesson_progress_insert_own"
@@ -342,26 +397,26 @@ drop policy if exists "quizzes_select_published_or_teacher" on public.quizzes;
 create policy "quizzes_select_published_or_teacher"
   on public.quizzes for select
   to authenticated
-  using (is_published = true or public.is_teacher_or_admin());
+  using (is_published = true or private.is_teacher_or_admin());
 
 drop policy if exists "quizzes_insert_teacher" on public.quizzes;
 create policy "quizzes_insert_teacher"
   on public.quizzes for insert
   to authenticated
-  with check (public.is_teacher_or_admin());
+  with check (private.is_teacher_or_admin());
 
 drop policy if exists "quizzes_update_teacher" on public.quizzes;
 create policy "quizzes_update_teacher"
   on public.quizzes for update
   to authenticated
-  using (public.is_teacher_or_admin())
-  with check (public.is_teacher_or_admin());
+  using (private.is_admin() or (private.is_teacher_or_admin() and teacher_id = (select auth.uid())))
+  with check (private.is_admin() or (private.is_teacher_or_admin() and teacher_id = (select auth.uid())));
 
 drop policy if exists "quizzes_delete_teacher" on public.quizzes;
 create policy "quizzes_delete_teacher"
   on public.quizzes for delete
   to authenticated
-  using (public.is_teacher_or_admin());
+  using (private.is_admin() or (private.is_teacher_or_admin() and teacher_id = (select auth.uid())));
 
 -- QUIZ_QUESTIONS POLICIES
 drop policy if exists "quiz_questions_select_authenticated" on public.quiz_questions;
@@ -372,7 +427,7 @@ create policy "quiz_questions_select_authenticated"
     exists (
       select 1 from public.quizzes q
       where q.id = quiz_id
-        and (q.is_published = true or public.is_teacher_or_admin())
+        and (q.is_published = true or private.is_teacher_or_admin())
     )
   );
 
@@ -380,30 +435,92 @@ drop policy if exists "quiz_questions_insert_teacher" on public.quiz_questions;
 create policy "quiz_questions_insert_teacher"
   on public.quiz_questions for insert
   to authenticated
-  with check (public.is_teacher_or_admin());
+  with check (
+    private.is_admin()
+    or (
+      private.is_teacher_or_admin()
+      and exists (
+        select 1 from public.quizzes q
+        where q.id = quiz_id and q.teacher_id = (select auth.uid())
+      )
+    )
+  );
 
 drop policy if exists "quiz_questions_update_teacher" on public.quiz_questions;
 create policy "quiz_questions_update_teacher"
   on public.quiz_questions for update
   to authenticated
-  using (public.is_teacher_or_admin())
-  with check (public.is_teacher_or_admin());
+  using (
+    private.is_admin()
+    or (
+      private.is_teacher_or_admin()
+      and exists (
+        select 1 from public.quizzes q
+        where q.id = quiz_id and q.teacher_id = (select auth.uid())
+      )
+    )
+  )
+  with check (
+    private.is_admin()
+    or (
+      private.is_teacher_or_admin()
+      and exists (
+        select 1 from public.quizzes q
+        where q.id = quiz_id and q.teacher_id = (select auth.uid())
+      )
+    )
+  );
 
 drop policy if exists "quiz_questions_delete_teacher" on public.quiz_questions;
 create policy "quiz_questions_delete_teacher"
   on public.quiz_questions for delete
   to authenticated
-  using (public.is_teacher_or_admin());
+  using (
+    private.is_admin()
+    or (
+      private.is_teacher_or_admin()
+      and exists (
+        select 1 from public.quizzes q
+        where q.id = quiz_id and q.teacher_id = (select auth.uid())
+      )
+    )
+  );
 
 -- QUIZ_ATTEMPTS POLICIES
 drop policy if exists "quiz_attempts_select_own_or_teacher" on public.quiz_attempts;
 create policy "quiz_attempts_select_own_or_teacher"
   on public.quiz_attempts for select
   to authenticated
-  using ((select auth.uid()) = user_id or public.is_teacher_or_admin());
+  using ((select auth.uid()) = user_id or private.is_teacher_or_admin());
 
 drop policy if exists "quiz_attempts_insert_own" on public.quiz_attempts;
 create policy "quiz_attempts_insert_own"
   on public.quiz_attempts for insert
   to authenticated
   with check ((select auth.uid()) = user_id);
+
+-- ANNOUNCEMENTS POLICIES
+drop policy if exists "announcements_select_authenticated" on public.announcements;
+create policy "announcements_select_authenticated"
+  on public.announcements for select
+  to authenticated
+  using (is_active = true or private.is_admin());
+
+drop policy if exists "announcements_insert_admin" on public.announcements;
+create policy "announcements_insert_admin"
+  on public.announcements for insert
+  to authenticated
+  with check (private.is_admin());
+
+drop policy if exists "announcements_update_admin" on public.announcements;
+create policy "announcements_update_admin"
+  on public.announcements for update
+  to authenticated
+  using (private.is_admin())
+  with check (private.is_admin());
+
+drop policy if exists "announcements_delete_admin" on public.announcements;
+create policy "announcements_delete_admin"
+  on public.announcements for delete
+  to authenticated
+  using (private.is_admin());
