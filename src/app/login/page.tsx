@@ -3,8 +3,8 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowRight, LogIn, Sparkles } from 'lucide-react';
-import { createBrowserSupabaseClient, isSupabaseConfigured } from '@/lib/supabase/client';
+import { ArrowRight, BookOpen, CheckCircle2, LogIn } from 'lucide-react';
+import { createBrowserSupabaseClient } from '@/lib/supabase/client';
 import { useEdu } from '@/lib/store';
 import { GoogleAuthButton } from '@/components/auth/GoogleAuthButton';
 import { BrandLogo } from '@/components/common/BrandLogo';
@@ -12,7 +12,6 @@ import { BrandLogo } from '@/components/common/BrandLogo';
 export default function LoginPage() {
   const router = useRouter();
   const { refreshData, switchDemoRole } = useEdu();
-  const supabaseReady = isSupabaseConfigured();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -22,7 +21,7 @@ export default function LoginPage() {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     if (params.get('error') === 'oauth_failed') {
-      setErrorMsg('Đăng nhập Google chưa thành công. Hãy kiểm tra lại cấu hình Google Provider trên Supabase.');
+      setErrorMsg('Đăng nhập Google chưa thành công. Vui lòng thử lại.');
     }
   }, []);
 
@@ -33,7 +32,7 @@ export default function LoginPage() {
     const supabase = createBrowserSupabaseClient();
     if (!supabase) {
       setErrorMsg(
-        'Chưa cấu hình NEXT_PUBLIC_SUPABASE_URL và NEXT_PUBLIC_SUPABASE_ANON_KEY trong .env.local. Bạn có thể dùng ngay Chế độ Demo bên dưới!'
+        'Hệ thống đăng nhập tạm thời chưa sẵn sàng. Bạn có thể dùng thử nhanh bên dưới.'
       );
       return;
     }
@@ -63,32 +62,44 @@ export default function LoginPage() {
           <BrandLogo variant="dark" />
         </Link>
 
-        <div className="my-10 space-y-4">
+        <div className="my-10 space-y-5">
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-xs font-bold text-white">
-            <Sparkles size={13} />
-            <span>Supabase Auth + Demo Mode</span>
+            <BookOpen size={13} />
+            <span>Học tập & Ôn luyện Đa môn</span>
           </span>
           <h1 className="text-3xl font-extrabold leading-tight tracking-[-0.02em]">
-            Đăng nhập để đồng bộ bài học và điểm kiểm tra
+            Chào mừng bạn trở lại với Learnix
           </h1>
           <p className="text-sm text-white/85 leading-relaxed">
-            Học sinh theo dõi tiến độ từng môn, làm bài có giải thích chi tiết và hỏi đáp cùng Gia sư Learnix AI. Giáo viên tự tạo môn học, bài giảng và ngân hàng câu hỏi.
+            Tiếp tục hành trình học tập mỗi ngày với bài giảng trực quan, đề kiểm tra có giải thích chi tiết và gia sư Learnix AI luôn sẵn sàng hỗ trợ.
           </p>
+          <ul className="space-y-2.5 pt-1 text-xs sm:text-sm text-white/90">
+            <li className="flex items-start gap-2.5">
+              <CheckCircle2 size={16} className="shrink-0 mt-0.5 text-[#C3DCE3]" />
+              <span>Bài giảng theo từng môn học và lộ trình rõ ràng</span>
+            </li>
+            <li className="flex items-start gap-2.5">
+              <CheckCircle2 size={16} className="shrink-0 mt-0.5 text-[#C3DCE3]" />
+              <span>Chấm điểm tự động kèm giải thích chi tiết từng câu</span>
+            </li>
+            <li className="flex items-start gap-2.5">
+              <CheckCircle2 size={16} className="shrink-0 mt-0.5 text-[#C3DCE3]" />
+              <span>Hỏi đáp trực tiếp cùng trợ lý Learnix AI 24/7</span>
+            </li>
+          </ul>
         </div>
 
         <div className="text-xs text-[#C3DCE3]">
-          {supabaseReady
-            ? 'Trạng thái: Đã kết nối Supabase Project.'
-            : 'Trạng thái: Chưa cấu hình Supabase — Chế độ Demo đang sẵn sàng.'}
+          © Learnix — Nền tảng học tập & kiểm tra trực tuyến
         </div>
       </div>
 
       <div className="flex-1 flex items-center justify-center p-6 sm:p-12">
         <div className="w-full max-w-md card-soft p-7 sm:p-9 shadow-xs space-y-6">
           <div>
-            <h2 className="text-2xl font-extrabold text-[#111827]">Đăng nhập tài khoản</h2>
+            <h2 className="text-2xl font-extrabold text-[#111827]">Đăng nhập</h2>
             <p className="text-xs text-[#58656E] mt-1">
-              Chưa có tài khoản Supabase?{' '}
+              Chưa có tài khoản?{' '}
               <Link href="/register" className="font-bold text-[#2B788B] hover:underline">
                 Đăng ký ngay
               </Link>
@@ -139,22 +150,22 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full h-11 rounded-xl bg-[#2B788B] hover:bg-[#205E6E] disabled:opacity-60 text-white text-sm font-extrabold inline-flex items-center justify-center gap-2 cursor-pointer transition-colors"
+              className="w-full h-11 rounded-full bg-[#2B788B] hover:bg-[#205E6E] disabled:opacity-60 text-white text-sm font-extrabold inline-flex items-center justify-center gap-2 cursor-pointer transition-colors"
             >
               <LogIn size={16} />
-              <span>{loading ? 'Đang đăng nhập...' : 'Đăng nhập với Supabase'}</span>
+              <span>{loading ? 'Đang đăng nhập...' : 'Đăng nhập'}</span>
             </button>
           </form>
 
           <div className="pt-4 border-t border-[#F1F2F3] space-y-2.5">
             <p className="text-xs font-bold text-[#58656E] text-center">
-              Hoặc trải nghiệm ngay không cần tài khoản (Demo Mode)
+              Hoặc dùng thử nhanh không cần đăng nhập
             </p>
             <div className="grid grid-cols-3 gap-2">
               <button
                 type="button"
                 onClick={() => enterDemoAs('student')}
-                className="h-10 rounded-xl bg-[#EEF4F6] hover:bg-[#C3DCE3]/50 text-[#111827] text-xs font-bold inline-flex items-center justify-center gap-1 cursor-pointer transition-colors"
+                className="h-10 rounded-full bg-[#EEF4F6] hover:bg-[#C3DCE3]/50 text-[#111827] text-xs font-bold inline-flex items-center justify-center gap-1 cursor-pointer transition-colors"
               >
                 <span>Học sinh</span>
                 <ArrowRight size={13} />
@@ -162,7 +173,7 @@ export default function LoginPage() {
               <button
                 type="button"
                 onClick={() => enterDemoAs('teacher')}
-                className="h-10 rounded-xl bg-[#FEF3C7] hover:bg-[#FDE68A] text-[#92400E] text-xs font-bold inline-flex items-center justify-center gap-1 cursor-pointer transition-colors"
+                className="h-10 rounded-full bg-[#FEF3C7] hover:bg-[#FDE68A] text-[#92400E] text-xs font-bold inline-flex items-center justify-center gap-1 cursor-pointer transition-colors"
               >
                 <span>Giáo viên</span>
                 <ArrowRight size={13} />
@@ -170,9 +181,9 @@ export default function LoginPage() {
               <button
                 type="button"
                 onClick={() => enterDemoAs('admin')}
-                className="h-10 rounded-xl bg-[#EEF6F8] hover:bg-[#C3DCE3] text-[#205E6E] text-xs font-bold inline-flex items-center justify-center gap-1 cursor-pointer transition-colors"
+                className="h-10 rounded-full bg-[#EEF6F8] hover:bg-[#C3DCE3] text-[#205E6E] text-xs font-bold inline-flex items-center justify-center gap-1 cursor-pointer transition-colors"
               >
-                <span>Admin</span>
+                <span>Quản trị</span>
                 <ArrowRight size={13} />
               </button>
             </div>

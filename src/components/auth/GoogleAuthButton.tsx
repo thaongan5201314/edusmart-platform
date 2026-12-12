@@ -17,7 +17,7 @@ export function GoogleAuthButton({
   const handleGoogleSignIn = async () => {
     const supabase = createBrowserSupabaseClient();
     if (!supabase) {
-      onError?.('Chưa cấu hình Supabase trong .env.local.');
+      onError?.('Hệ thống đăng nhập Google tạm thời chưa sẵn sàng.');
       return;
     }
 

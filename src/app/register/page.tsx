@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { UserPlus } from 'lucide-react';
+import { CheckCircle2, Sparkles, UserPlus } from 'lucide-react';
 import { createBrowserSupabaseClient } from '@/lib/supabase/client';
 import { GoogleAuthButton } from '@/components/auth/GoogleAuthButton';
 import { BrandLogo } from '@/components/common/BrandLogo';
@@ -24,7 +24,7 @@ export default function RegisterPage() {
     const supabase = createBrowserSupabaseClient();
     if (!supabase) {
       setErrorMsg(
-        'Chưa cấu hình biến môi trường Supabase trong .env.local. Hãy quay lại Đăng nhập để dùng Chế độ Demo.'
+        'Hệ thống đăng ký tạm thời chưa sẵn sàng. Bạn có thể quay lại trang Đăng nhập để dùng thử nhanh.'
       );
       return;
     }
@@ -59,17 +59,36 @@ export default function RegisterPage() {
           <BrandLogo variant="dark" />
         </Link>
 
-        <div className="my-10 space-y-4">
+        <div className="my-10 space-y-5">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-xs font-bold text-white">
+            <Sparkles size={13} />
+            <span>Bắt đầu miễn phí</span>
+          </span>
           <h1 className="text-3xl font-extrabold leading-tight tracking-[-0.02em]">
-            Tạo tài khoản học tập trên Learnix
+            Bắt đầu hành trình học tập cùng Learnix
           </h1>
           <p className="text-sm text-white/85 leading-relaxed">
-            Tài khoản mới mặc định có vai trò Học sinh để đảm bảo bảo mật phân quyền. Để cấp quyền Giáo viên, Quản trị viên có thể đổi trực tiếp trong trang{' '}
-            <code className="bg-white/15 px-1.5 py-0.5 rounded text-white">/admin</code>.
+            Tạo tài khoản trong vài giây để học bài, làm đề kiểm tra trực tuyến và theo dõi tiến bộ qua từng môn học.
           </p>
+          <ul className="space-y-2.5 pt-1 text-xs sm:text-sm text-white/90">
+            <li className="flex items-start gap-2.5">
+              <CheckCircle2 size={16} className="shrink-0 mt-0.5 text-[#C3DCE3]" />
+              <span>Lưu tự động tiến độ học tập và lịch sử điểm kiểm tra</span>
+            </li>
+            <li className="flex items-start gap-2.5">
+              <CheckCircle2 size={16} className="shrink-0 mt-0.5 text-[#C3DCE3]" />
+              <span>Đăng ký nhanh bằng Google chỉ với một chạm</span>
+            </li>
+            <li className="flex items-start gap-2.5">
+              <CheckCircle2 size={16} className="shrink-0 mt-0.5 text-[#C3DCE3]" />
+              <span>Giáo viên có thể liên hệ quản trị viên nhà trường để kích hoạt quyền giảng dạy</span>
+            </li>
+          </ul>
         </div>
 
-        <div className="text-xs text-[#C3DCE3]">PostgreSQL + Row Level Security (RLS)</div>
+        <div className="text-xs text-[#C3DCE3]">
+          © Learnix — Nền tảng học tập & kiểm tra trực tuyến
+        </div>
       </div>
 
       <div className="flex-1 flex items-center justify-center p-6 sm:p-12">
@@ -155,7 +174,7 @@ export default function RegisterPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full h-11 rounded-xl bg-[#2B788B] hover:bg-[#205E6E] disabled:opacity-60 text-white text-sm font-extrabold inline-flex items-center justify-center gap-2 cursor-pointer transition-colors"
+              className="w-full h-11 rounded-full bg-[#2B788B] hover:bg-[#205E6E] disabled:opacity-60 text-white text-sm font-extrabold inline-flex items-center justify-center gap-2 cursor-pointer transition-colors"
             >
               <UserPlus size={16} />
               <span>{loading ? 'Đang tạo tài khoản...' : 'Tạo tài khoản'}</span>
