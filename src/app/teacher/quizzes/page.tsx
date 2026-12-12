@@ -121,24 +121,24 @@ export default function TeacherQuizzesPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold text-[#102A2A] flex items-center gap-2.5 tracking-[-0.02em]">
-            <ClipboardCheck size={24} className="text-[#0D9488]" />
+          <h1 className="text-2xl font-extrabold text-[#1C1917] flex items-center gap-2.5 tracking-[-0.02em]">
+            <ClipboardCheck size={24} className="text-[#C2410C]" />
             <span>Ngân hàng Đề kiểm tra</span>
           </h1>
-          <p className="text-sm text-[#4B6565] mt-1">
+          <p className="text-sm text-[#57534E] mt-1">
             Tạo đề kiểm tra gắn với bất kỳ môn học nào, thêm câu hỏi trắc nghiệm và giải thích đáp án.
           </p>
         </div>
         <Link
           href="/teacher"
-          className="px-4 py-2 rounded-xl bg-white border border-[#D8E7E4] text-xs font-bold text-[#102A2A] hover:bg-[#EDF5F3] transition-colors"
+          className="px-4 py-2 rounded-xl bg-white border border-[#E7E2D8] text-xs font-bold text-[#1C1917] hover:bg-[#F3EFE8] transition-colors"
         >
           ← Về Tổng quan GV
         </Link>
       </div>
 
       {notice && (
-        <div className="rounded-xl bg-[#E6F7F5] border border-[#B2E6DF] px-4 py-3 text-xs font-bold text-[#0F766E]">
+        <div className="rounded-xl bg-[#FFF1EB] border border-[#FBD5C3] px-4 py-3 text-xs font-bold text-[#9A3412]">
           {notice}
         </div>
       )}
@@ -147,17 +147,17 @@ export default function TeacherQuizzesPage() {
         {/* Form tạo / sửa đề */}
         <form
           onSubmit={(e) => void handleSaveQuiz(e)}
-          className="xl:col-span-7 rounded-2xl bg-white border border-[#D8E7E4] p-5 space-y-4"
+          className="xl:col-span-7 rounded-2xl bg-white border border-[#E7E2D8] p-5 space-y-4"
         >
           <div className="flex items-center justify-between">
-            <h2 className="text-base font-extrabold text-[#102A2A]">
+            <h2 className="text-base font-extrabold text-[#1C1917]">
               {editingQuizId ? 'Chỉnh sửa Đề kiểm tra' : 'Tạo Đề kiểm tra mới'}
             </h2>
             {editingQuizId && (
               <button
                 type="button"
                 onClick={resetForm}
-                className="text-xs font-bold text-[#4B6565] hover:text-[#102A2A] cursor-pointer"
+                className="text-xs font-bold text-[#57534E] hover:text-[#1C1917] cursor-pointer"
               >
                 Hủy sửa
               </button>
@@ -166,7 +166,7 @@ export default function TeacherQuizzesPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-bold text-[#4B6565] mb-1">Môn học *</label>
+              <label className="block text-xs font-bold text-[#57534E] mb-1">Môn học *</label>
               <select
                 required
                 value={subjectId}
@@ -174,7 +174,7 @@ export default function TeacherQuizzesPage() {
                   setSubjectId(e.target.value);
                   setLessonId('');
                 }}
-                className="w-full h-10 px-3 rounded-xl border border-[#D8E7E4] bg-[#F6FAF9] text-sm text-[#102A2A] focus:outline-none focus:border-[#0D9488]"
+                className="w-full h-10 px-3 rounded-xl border border-[#E7E2D8] bg-[#FAF8F5] text-sm text-[#1C1917] focus:outline-none focus:border-[#C2410C]"
               >
                 {subjects.map((s) => (
                   <option key={s.id} value={s.id}>
@@ -185,13 +185,13 @@ export default function TeacherQuizzesPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-[#4B6565] mb-1">
+              <label className="block text-xs font-bold text-[#57534E] mb-1">
                 Gắn với bài học (tùy chọn)
               </label>
               <select
                 value={lessonId}
                 onChange={(e) => setLessonId(e.target.value)}
-                className="w-full h-10 px-3 rounded-xl border border-[#D8E7E4] bg-[#F6FAF9] text-sm text-[#102A2A] focus:outline-none focus:border-[#0D9488]"
+                className="w-full h-10 px-3 rounded-xl border border-[#E7E2D8] bg-[#FAF8F5] text-sm text-[#1C1917] focus:outline-none focus:border-[#C2410C]"
               >
                 <option value="">-- Kiểm tra chung cả môn --</option>
                 {subjectLessons.map((l) => (
@@ -204,40 +204,40 @@ export default function TeacherQuizzesPage() {
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-[#4B6565] mb-1">Tên đề kiểm tra *</label>
+            <label className="block text-xs font-bold text-[#57534E] mb-1">Tên đề kiểm tra *</label>
             <input
               required
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="VD: Kiểm tra 15 phút Chương 1"
-              className="w-full h-10 px-3 rounded-xl border border-[#D8E7E4] bg-[#F6FAF9] text-sm text-[#102A2A] focus:outline-none focus:border-[#0D9488]"
+              className="w-full h-10 px-3 rounded-xl border border-[#E7E2D8] bg-[#FAF8F5] text-sm text-[#1C1917] focus:outline-none focus:border-[#C2410C]"
             />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <label className="block text-xs font-bold text-[#4B6565] mb-1">Thời gian (phút)</label>
+              <label className="block text-xs font-bold text-[#57534E] mb-1">Thời gian (phút)</label>
               <input
                 type="number"
                 min={1}
                 value={timeLimitMinutes}
                 onChange={(e) => setTimeLimitMinutes(Number(e.target.value))}
-                className="w-full h-10 px-3 rounded-xl border border-[#D8E7E4] bg-[#F6FAF9] text-sm text-[#102A2A] focus:outline-none focus:border-[#0D9488]"
+                className="w-full h-10 px-3 rounded-xl border border-[#E7E2D8] bg-[#FAF8F5] text-sm text-[#1C1917] focus:outline-none focus:border-[#C2410C]"
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-[#4B6565] mb-1">Điểm đạt (%)</label>
+              <label className="block text-xs font-bold text-[#57534E] mb-1">Điểm đạt (%)</label>
               <input
                 type="number"
                 min={0}
                 max={100}
                 value={passScore}
                 onChange={(e) => setPassScore(Number(e.target.value))}
-                className="w-full h-10 px-3 rounded-xl border border-[#D8E7E4] bg-[#F6FAF9] text-sm text-[#102A2A] focus:outline-none focus:border-[#0D9488]"
+                className="w-full h-10 px-3 rounded-xl border border-[#E7E2D8] bg-[#FAF8F5] text-sm text-[#1C1917] focus:outline-none focus:border-[#C2410C]"
               />
             </div>
             <div className="flex items-end pb-2">
-              <label className="inline-flex items-center gap-2 text-xs font-semibold text-[#102A2A] cursor-pointer">
+              <label className="inline-flex items-center gap-2 text-xs font-semibold text-[#1C1917] cursor-pointer">
                 <input
                   type="checkbox"
                   checked={isPublished}
@@ -249,19 +249,19 @@ export default function TeacherQuizzesPage() {
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-[#4B6565] mb-1">Mô tả ngắn</label>
+            <label className="block text-xs font-bold text-[#57534E] mb-1">Mô tả ngắn</label>
             <input
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Ghi chú phạm vi kiến thức..."
-              className="w-full h-10 px-3 rounded-xl border border-[#D8E7E4] bg-[#F6FAF9] text-sm text-[#102A2A] focus:outline-none focus:border-[#0D9488]"
+              className="w-full h-10 px-3 rounded-xl border border-[#E7E2D8] bg-[#FAF8F5] text-sm text-[#1C1917] focus:outline-none focus:border-[#C2410C]"
             />
           </div>
 
           {/* Danh sách câu hỏi */}
-          <div className="pt-2 border-t border-[#EDF5F3] space-y-4">
+          <div className="pt-2 border-t border-[#F3EFE8] space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-extrabold text-[#102A2A]">
+              <h3 className="text-sm font-extrabold text-[#1C1917]">
                 Câu hỏi trắc nghiệm ({questions.length})
               </h3>
               <button
@@ -269,7 +269,7 @@ export default function TeacherQuizzesPage() {
                 onClick={() =>
                   setQuestions((prev) => [...prev, emptyQuestion(prev.length + 1)])
                 }
-                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#E6F7F5] hover:bg-[#D0F0EC] text-[#0F766E] text-xs font-bold cursor-pointer transition-colors"
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#FFF1EB] hover:bg-[#FDE5D9] text-[#9A3412] text-xs font-bold cursor-pointer transition-colors"
               >
                 <Plus size={14} />
                 <span>Thêm câu hỏi</span>
@@ -279,10 +279,10 @@ export default function TeacherQuizzesPage() {
             {questions.map((q, idx) => (
               <div
                 key={idx}
-                className="rounded-xl bg-[#F6FAF9] border border-[#D8E7E4] p-4 space-y-3"
+                className="rounded-xl bg-[#FAF8F5] border border-[#E7E2D8] p-4 space-y-3"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-extrabold text-[#0D9488]">Câu {idx + 1}</span>
+                  <span className="text-xs font-extrabold text-[#C2410C]">Câu {idx + 1}</span>
                   {questions.length > 1 && (
                     <button
                       type="button"
@@ -301,7 +301,7 @@ export default function TeacherQuizzesPage() {
                   value={q.questionText}
                   onChange={(e) => updateQuestionField(idx, 'questionText', e.target.value)}
                   placeholder="Nội dung câu hỏi..."
-                  className="w-full h-10 px-3 rounded-xl border border-[#D8E7E4] bg-white text-sm text-[#102A2A] focus:outline-none focus:border-[#0D9488]"
+                  className="w-full h-10 px-3 rounded-xl border border-[#E7E2D8] bg-white text-sm text-[#1C1917] focus:outline-none focus:border-[#C2410C]"
                 />
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -310,32 +310,32 @@ export default function TeacherQuizzesPage() {
                     value={q.optionA}
                     onChange={(e) => updateQuestionField(idx, 'optionA', e.target.value)}
                     placeholder="Đáp án A *"
-                    className="h-9 px-3 rounded-lg border border-[#D8E7E4] bg-white text-xs text-[#102A2A] focus:outline-none focus:border-[#0D9488]"
+                    className="h-9 px-3 rounded-lg border border-[#E7E2D8] bg-white text-xs text-[#1C1917] focus:outline-none focus:border-[#C2410C]"
                   />
                   <input
                     required
                     value={q.optionB}
                     onChange={(e) => updateQuestionField(idx, 'optionB', e.target.value)}
                     placeholder="Đáp án B *"
-                    className="h-9 px-3 rounded-lg border border-[#D8E7E4] bg-white text-xs text-[#102A2A] focus:outline-none focus:border-[#0D9488]"
+                    className="h-9 px-3 rounded-lg border border-[#E7E2D8] bg-white text-xs text-[#1C1917] focus:outline-none focus:border-[#C2410C]"
                   />
                   <input
                     value={q.optionC}
                     onChange={(e) => updateQuestionField(idx, 'optionC', e.target.value)}
                     placeholder="Đáp án C"
-                    className="h-9 px-3 rounded-lg border border-[#D8E7E4] bg-white text-xs text-[#102A2A] focus:outline-none focus:border-[#0D9488]"
+                    className="h-9 px-3 rounded-lg border border-[#E7E2D8] bg-white text-xs text-[#1C1917] focus:outline-none focus:border-[#C2410C]"
                   />
                   <input
                     value={q.optionD}
                     onChange={(e) => updateQuestionField(idx, 'optionD', e.target.value)}
                     placeholder="Đáp án D"
-                    className="h-9 px-3 rounded-lg border border-[#D8E7E4] bg-white text-xs text-[#102A2A] focus:outline-none focus:border-[#0D9488]"
+                    className="h-9 px-3 rounded-lg border border-[#E7E2D8] bg-white text-xs text-[#1C1917] focus:outline-none focus:border-[#C2410C]"
                   />
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                   <div>
-                    <label className="block text-[11px] font-bold text-[#4B6565] mb-1">
+                    <label className="block text-[11px] font-bold text-[#57534E] mb-1">
                       Đáp án đúng
                     </label>
                     <select
@@ -343,7 +343,7 @@ export default function TeacherQuizzesPage() {
                       onChange={(e) =>
                         updateQuestionField(idx, 'correctOption', e.target.value as OptionKey)
                       }
-                      className="w-full h-9 px-2.5 rounded-lg border border-[#D8E7E4] bg-white text-xs font-bold text-[#102A2A]"
+                      className="w-full h-9 px-2.5 rounded-lg border border-[#E7E2D8] bg-white text-xs font-bold text-[#1C1917]"
                     >
                       <option value="A">Đáp án A</option>
                       <option value="B">Đáp án B</option>
@@ -352,14 +352,14 @@ export default function TeacherQuizzesPage() {
                     </select>
                   </div>
                   <div className="sm:col-span-2">
-                    <label className="block text-[11px] font-bold text-[#4B6565] mb-1">
+                    <label className="block text-[11px] font-bold text-[#57534E] mb-1">
                       Giải thích đáp án
                     </label>
                     <input
                       value={q.explanation}
                       onChange={(e) => updateQuestionField(idx, 'explanation', e.target.value)}
                       placeholder="Giải thích ngắn khi học sinh xem kết quả..."
-                      className="w-full h-9 px-3 rounded-lg border border-[#D8E7E4] bg-white text-xs text-[#102A2A]"
+                      className="w-full h-9 px-3 rounded-lg border border-[#E7E2D8] bg-white text-xs text-[#1C1917]"
                     />
                   </div>
                 </div>
@@ -369,7 +369,7 @@ export default function TeacherQuizzesPage() {
 
           <button
             type="submit"
-            className="w-full h-11 rounded-xl bg-[#0D9488] hover:bg-[#0F766E] text-white text-sm font-extrabold cursor-pointer transition-colors"
+            className="w-full h-11 rounded-xl bg-[#C2410C] hover:bg-[#9A3412] text-white text-sm font-extrabold cursor-pointer transition-colors"
           >
             {editingQuizId ? 'Lưu cập nhật đề kiểm tra' : 'Tạo đề kiểm tra'}
           </button>
@@ -377,8 +377,8 @@ export default function TeacherQuizzesPage() {
 
         {/* Danh sách đề hiện có */}
         <section className="xl:col-span-5 space-y-3">
-          <div className="rounded-2xl bg-white border border-[#D8E7E4] p-5 space-y-3">
-            <h2 className="text-base font-extrabold text-[#102A2A]">
+          <div className="rounded-2xl bg-white border border-[#E7E2D8] p-5 space-y-3">
+            <h2 className="text-base font-extrabold text-[#1C1917]">
               Danh sách Đề kiểm tra ({quizzes.length})
             </h2>
             {quizzes.map((q) => {
@@ -386,22 +386,22 @@ export default function TeacherQuizzesPage() {
               return (
                 <div
                   key={q.id}
-                  className="p-4 rounded-xl border border-[#EDF5F3] hover:border-[#B7D5D2] space-y-2 transition-colors"
+                  className="p-4 rounded-xl border border-[#F3EFE8] hover:border-[#D6D1C7] space-y-2 transition-colors"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <span className="text-[11px] font-bold text-[#0D9488]">
+                      <span className="text-[11px] font-bold text-[#C2410C]">
                         {subj?.title ?? 'Môn học'}
                       </span>
-                      <h3 className="text-sm font-extrabold text-[#102A2A]">{q.title}</h3>
-                      <p className="text-xs text-[#4B6565] mt-0.5 tabular-nums">
+                      <h3 className="text-sm font-extrabold text-[#1C1917]">{q.title}</h3>
+                      <p className="text-xs text-[#57534E] mt-0.5 tabular-nums">
                         {q.questions.length} câu • {q.timeLimitMinutes} phút • Đạt ≥ {q.passScore}%
                       </p>
                     </div>
                     <div className="flex items-center gap-1 shrink-0">
                       <Link
                         href={`/quizzes/${q.id}`}
-                        className="p-1.5 rounded-lg hover:bg-[#EDF5F3] text-[#102A2A]"
+                        className="p-1.5 rounded-lg hover:bg-[#F3EFE8] text-[#1C1917]"
                         title="Làm thử đề"
                       >
                         <Eye size={14} />
@@ -411,7 +411,7 @@ export default function TeacherQuizzesPage() {
                           <button
                             type="button"
                             onClick={() => startEditQuiz(q)}
-                            className="p-1.5 rounded-lg hover:bg-[#E6F7F5] text-[#0D9488] cursor-pointer"
+                            className="p-1.5 rounded-lg hover:bg-[#FFF1EB] text-[#C2410C] cursor-pointer"
                             title="Sửa đề"
                           >
                             <Edit3 size={14} />

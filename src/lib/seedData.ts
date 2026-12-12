@@ -9,7 +9,7 @@ import type {
 
 export const DEMO_STUDENT_PROFILE: UserProfile = {
   id: 'demo-student-1',
-  email: 'an.nguyen@vinastudy.edu.vn',
+  email: 'an.nguyen@khaiminh.edu.vn',
   fullName: 'Nguyễn Minh An',
   role: 'student',
   className: '8A',
@@ -18,7 +18,7 @@ export const DEMO_STUDENT_PROFILE: UserProfile = {
 
 export const DEMO_TEACHER_PROFILE: UserProfile = {
   id: 'demo-teacher-1',
-  email: 'giaovien@vinastudy.edu.vn',
+  email: 'giaovien@khaiminh.edu.vn',
   fullName: 'Cô Trần Thanh Hà',
   role: 'teacher',
   className: 'Phụ trách đa môn',
@@ -28,7 +28,7 @@ export const DEMO_TEACHER_PROFILE: UserProfile = {
 
 export const DEMO_ADMIN_PROFILE: UserProfile = {
   id: 'demo-admin-1',
-  email: 'admin@vinastudy.edu.vn',
+  email: 'admin@khaiminh.edu.vn',
   fullName: 'Quản trị viên Hệ thống',
   role: 'admin',
   className: 'Ban quản trị',
@@ -41,7 +41,7 @@ export const SEED_USERS: UserProfile[] = [
   DEMO_TEACHER_PROFILE,
   {
     id: 'demo-teacher-2',
-    email: 'thaynam.toan@vinastudy.edu.vn',
+    email: 'thaynam.toan@khaiminh.edu.vn',
     fullName: 'Thầy Nguyễn Hoàng Nam',
     role: 'teacher',
     className: 'Tổ Toán - Tin',
@@ -52,7 +52,7 @@ export const SEED_USERS: UserProfile[] = [
   { ...DEMO_STUDENT_PROFILE, isActive: true, createdAt: '2026-09-02T08:00:00.000Z' },
   {
     id: 'demo-student-2',
-    email: 'ngoc.le@vinastudy.edu.vn',
+    email: 'ngoc.le@khaiminh.edu.vn',
     fullName: 'Lê Bảo Ngọc',
     role: 'student',
     className: '8A',
@@ -62,7 +62,7 @@ export const SEED_USERS: UserProfile[] = [
   },
   {
     id: 'demo-student-3',
-    email: 'minh.tran@vinastudy.edu.vn',
+    email: 'minh.tran@khaiminh.edu.vn',
     fullName: 'Trần Gia Minh',
     role: 'student',
     className: '8B',
@@ -91,7 +91,7 @@ export const SEED_SUBJECTS: Subject[] = [
     grade: 'Khối 8',
     description:
       'Sắp xếp, lọc dữ liệu bảng tính, trực quan hóa biểu đồ và thực hành an toàn thông tin số.',
-    color: '#0D9488',
+    color: '#C2410C',
     teacherId: 'demo-teacher-1',
     isPublished: true,
     createdAt: '2026-09-01T08:00:00.000Z',
@@ -103,7 +103,7 @@ export const SEED_SUBJECTS: Subject[] = [
     grade: 'Liên môn',
     description:
       'Hiểu đúng bản chất Trí tuệ nhân tạo, kỹ năng đặt câu hỏi (prompt) và đạo đức sử dụng AI trong học tập.',
-    color: '#1db97b',
+    color: '#15803D',
     teacherId: 'demo-teacher-1',
     isPublished: true,
     createdAt: '2026-09-02T08:00:00.000Z',
@@ -115,7 +115,7 @@ export const SEED_SUBJECTS: Subject[] = [
     grade: 'Khối 8',
     description:
       'Hằng đẳng thức đáng nhớ, phân thức đại số, hàm số bậc nhất và định lý Thalès trong hình học.',
-    color: '#2563eb',
+    color: '#1D4ED8',
     teacherId: 'demo-teacher-2',
     isPublished: true,
     createdAt: '2026-09-03T08:00:00.000Z',
@@ -127,7 +127,7 @@ export const SEED_SUBJECTS: Subject[] = [
     grade: 'Khối 8',
     description:
       'Ngữ pháp trọng tâm, từ vựng học thuật theo chủ điểm và kỹ năng đọc hiểu – viết câu chuẩn xác.',
-    color: '#f59e0b',
+    color: '#D97706',
     teacherId: 'demo-teacher-1',
     isPublished: true,
     createdAt: '2026-09-04T08:00:00.000Z',

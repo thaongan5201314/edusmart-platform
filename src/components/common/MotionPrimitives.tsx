@@ -45,7 +45,7 @@ export function StaggerSection({
 export function AnimatedProgressBar({
   percent,
   color = 'var(--brand-primary)',
-  trackClassName = 'bg-[#E6F1EF]',
+  trackClassName = 'bg-[#EFEAE1]',
   heightClassName = 'h-2',
 }: {
   percent: number;

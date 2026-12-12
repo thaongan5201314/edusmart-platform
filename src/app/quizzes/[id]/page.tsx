@@ -106,9 +106,9 @@ export default function QuizRunnerPage() {
 
   if (!quiz) {
     return (
-      <div className="rounded-2xl bg-white border border-[#D8E7E4] p-8 text-center space-y-3">
-        <p className="text-base font-bold text-[#102A2A]">Không tìm thấy đề kiểm tra.</p>
-        <Link href="/quizzes" className="text-sm font-bold text-[#0D9488] hover:underline">
+      <div className="rounded-2xl bg-white border border-[#E7E2D8] p-8 text-center space-y-3">
+        <p className="text-base font-bold text-[#1C1917]">Không tìm thấy đề kiểm tra.</p>
+        <Link href="/quizzes" className="text-sm font-bold text-[#C2410C] hover:underline">
           ← Quay lại danh sách đề kiểm tra
         </Link>
       </div>
@@ -130,15 +130,15 @@ export default function QuizRunnerPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           href="/quizzes"
-          className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0D9488] hover:underline"
+          className="inline-flex items-center gap-1.5 text-xs font-bold text-[#C2410C] hover:underline"
         >
           <ArrowLeft size={14} />
           <span>Danh sách đề kiểm tra</span>
         </Link>
 
         {!result && (
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-[#D8E7E4] text-sm font-extrabold text-[#102A2A] tabular-nums">
-            <Clock size={16} className={secondsLeft < 60 ? 'text-rose-600' : 'text-[#0D9488]'} />
+          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-[#E7E2D8] text-sm font-extrabold text-[#1C1917] tabular-nums">
+            <Clock size={16} className={secondsLeft < 60 ? 'text-rose-600' : 'text-[#C2410C]'} />
             <span>
               {mm}:{ss}
             </span>
@@ -147,19 +147,19 @@ export default function QuizRunnerPage() {
       </div>
 
       {/* Tiêu đề đề thi */}
-      <div className="rounded-2xl bg-white border border-[#D8E7E4] p-6 flex flex-wrap items-center justify-between gap-4">
+      <div className="rounded-2xl bg-white border border-[#E7E2D8] p-6 flex flex-wrap items-center justify-between gap-4">
         <div>
           <span
             className="inline-block px-2.5 py-1 rounded-lg text-[11px] font-extrabold text-white mb-2"
-            style={{ backgroundColor: subject?.color ?? '#0D9488' }}
+            style={{ backgroundColor: subject?.color ?? '#C2410C' }}
           >
             {subject?.title ?? 'Môn học'}
           </span>
-          <h1 className="text-xl sm:text-2xl font-extrabold text-[#102A2A]">{quiz.title}</h1>
-          <p className="text-xs text-[#4B6565] mt-1">{quiz.description}</p>
+          <h1 className="text-xl sm:text-2xl font-extrabold text-[#1C1917]">{quiz.title}</h1>
+          <p className="text-xs text-[#57534E] mt-1">{quiz.description}</p>
         </div>
 
-        <div className="text-xs font-bold text-[#0F766E] bg-[#E6F7F5] px-4 py-2.5 rounded-xl tabular-nums">
+        <div className="text-xs font-bold text-[#9A3412] bg-[#FFF1EB] px-4 py-2.5 rounded-xl tabular-nums">
           Đã trả lời: {answeredCount}/{quiz.questions.length} câu
         </div>
       </div>
@@ -172,15 +172,15 @@ export default function QuizRunnerPage() {
 
       {result ? (
         <div className="space-y-5">
-          <div className="rounded-2xl bg-[#0F2928] border border-[#1E4745] text-white p-6 sm:p-8 flex flex-wrap items-center justify-between gap-6">
+          <div className="rounded-2xl bg-[#1C1917] border border-[#332E2B] text-white p-6 sm:p-8 flex flex-wrap items-center justify-between gap-6">
             <div>
-              <div className="text-xs font-bold text-[#5EEAD4]">
+              <div className="text-xs font-bold text-[#FB923C]">
                 Kết quả bài kiểm tra
               </div>
               <div className="text-4xl font-extrabold mt-2">
                 <AnimatedNumber value={result.score} suffix=" / 100 điểm" />
               </div>
-              <p className="text-sm text-[#C4DFDC] mt-1 tabular-nums">
+              <p className="text-sm text-[#E7E2D8] mt-1 tabular-nums">
                 Đúng {result.correctCount}/{result.totalQuestions} câu •{' '}
                 {result.score >= quiz.passScore ? 'ĐẠT YÊU CẦU' : 'CẦN ÔN TẬP THÊM'} (mức đạt ≥{' '}
                 {quiz.passScore}%)
@@ -191,14 +191,14 @@ export default function QuizRunnerPage() {
               <button
                 type="button"
                 onClick={handleRetry}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#F59E0B] hover:bg-[#D97706] text-[#102A2A] text-xs font-extrabold cursor-pointer transition-colors"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#F59E0B] hover:bg-[#D97706] text-[#1C1917] text-xs font-extrabold cursor-pointer transition-colors"
               >
                 <RotateCcw size={14} />
                 <span>Làm lại bài này</span>
               </button>
               <Link
                 href="/analytics"
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#163837] hover:bg-[#1E4A48] border border-[#285E5C] text-white text-xs font-bold transition-colors"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#292524] hover:bg-[#332E2B] border border-[#44403C] text-white text-xs font-bold transition-colors"
               >
                 <span>Xem biểu đồ thống kê</span>
               </Link>
@@ -214,7 +214,7 @@ export default function QuizRunnerPage() {
                 }`}
               >
                 <div className="flex items-start justify-between gap-3">
-                  <h3 className="text-sm sm:text-base font-extrabold text-[#102A2A]">
+                  <h3 className="text-sm sm:text-base font-extrabold text-[#1C1917]">
                     Câu {idx + 1}: {item.questionText}
                   </h3>
                   {item.isCorrect ? (
@@ -240,7 +240,7 @@ export default function QuizRunnerPage() {
                             ? 'bg-emerald-50 border-emerald-300 text-emerald-900 font-bold'
                             : isSelected
                             ? 'bg-rose-50 border-rose-300 text-rose-900'
-                            : 'bg-[#F6FAF9] border-[#D8E7E4] text-[#284747]'
+                            : 'bg-[#FAF8F5] border-[#E7E2D8] text-[#44403C]'
                         }`}
                       >
                         <span className="font-extrabold mr-1.5">{key}.</span>
@@ -251,8 +251,8 @@ export default function QuizRunnerPage() {
                 </div>
 
                 {item.explanation && (
-                  <div className="rounded-xl bg-[#E6F7F5] px-4 py-2.5 text-xs text-[#102A2A]">
-                    <strong className="text-[#0F766E]">Giải thích: </strong>
+                  <div className="rounded-xl bg-[#FFF1EB] px-4 py-2.5 text-xs text-[#1C1917]">
+                    <strong className="text-[#9A3412]">Giải thích: </strong>
                     {item.explanation}
                   </div>
                 )}
@@ -263,7 +263,7 @@ export default function QuizRunnerPage() {
       ) : (
         <div className="space-y-4">
           {quiz.questions.length === 0 ? (
-            <div className="rounded-2xl bg-white border border-[#D8E7E4] p-8 text-center text-sm text-[#4B6565]">
+            <div className="rounded-2xl bg-white border border-[#E7E2D8] p-8 text-center text-sm text-[#57534E]">
               Đề thi này chưa có câu hỏi nào. Giáo viên cần thêm câu hỏi trong mục Quản lý Đề thi.
             </div>
           ) : (
@@ -271,9 +271,9 @@ export default function QuizRunnerPage() {
               {quiz.questions.map((q, idx) => (
                 <div
                   key={q.id}
-                  className="rounded-2xl bg-white border border-[#D8E7E4] p-5 space-y-3"
+                  className="rounded-2xl bg-white border border-[#E7E2D8] p-5 space-y-3"
                 >
-                  <h2 className="text-sm sm:text-base font-extrabold text-[#102A2A]">
+                  <h2 className="text-sm sm:text-base font-extrabold text-[#1C1917]">
                     Câu {idx + 1}: {q.questionText}
                   </h2>
 
@@ -295,8 +295,8 @@ export default function QuizRunnerPage() {
                           onClick={() => setAnswers((prev) => ({ ...prev, [q.id]: optKey }))}
                           className={`text-left p-3.5 rounded-xl border text-xs sm:text-sm transition-colors cursor-pointer ${
                             selected
-                              ? 'bg-[#0D9488] border-[#0D9488] text-white font-bold shadow-xs'
-                              : 'bg-[#F6FAF9] hover:bg-[#EDF5F3] border-[#D8E7E4] text-[#102A2A]'
+                              ? 'bg-[#C2410C] border-[#C2410C] text-white font-bold shadow-xs'
+                              : 'bg-[#FAF8F5] hover:bg-[#F3EFE8] border-[#E7E2D8] text-[#1C1917]'
                           }`}
                         >
                           <span className="font-extrabold mr-2">{optKey}.</span>
@@ -313,7 +313,7 @@ export default function QuizRunnerPage() {
                   type="button"
                   disabled={submitting}
                   onClick={() => void handleSubmit()}
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#0D9488] hover:bg-[#0F766E] disabled:opacity-60 text-white text-sm font-extrabold shadow-sm cursor-pointer transition-colors"
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#C2410C] hover:bg-[#9A3412] disabled:opacity-60 text-white text-sm font-extrabold shadow-sm cursor-pointer transition-colors"
                 >
                   <Send size={16} />
                   <span>{submitting ? 'Đang chấm bài...' : 'Nộp bài & Chấm điểm'}</span>

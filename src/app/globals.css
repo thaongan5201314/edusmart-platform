@@ -1,21 +1,21 @@
 @import "tailwindcss";
 
 :root {
-  --bg-canvas: #f6faf9;
+  --bg-canvas: #faf8f5;
   --bg-surface: #ffffff;
-  --bg-subtle: #edf5f3;
-  --sidebar-bg: #0f2928;
-  --sidebar-surface: #163837;
-  --sidebar-text: #b7d5d2;
-  --brand-primary: #0d9488;
-  --brand-primary-hover: #0f766e;
-  --brand-primary-soft: #e6f7f5;
-  --brand-accent: #d97706;
-  --brand-accent-bright: #f59e0b;
-  --brand-accent-soft: #fef3c7;
-  --text-primary: #102a2a;
-  --text-secondary: #4b6565;
-  --border-subtle: #d8e7e4;
+  --bg-subtle: #f3efe8;
+  --sidebar-bg: #181615;
+  --sidebar-surface: #262321;
+  --sidebar-text: #d6d1c7;
+  --brand-primary: #c2410c;
+  --brand-primary-hover: #9a3412;
+  --brand-primary-soft: #fff1eb;
+  --brand-primary-border: #fbd5c3;
+  --brand-ink: #1c1917;
+  --brand-success: #15803d;
+  --text-primary: #1c1917;
+  --text-secondary: #57534e;
+  --border-subtle: #e7e2d8;
   --danger: #dc2626;
 }
 
@@ -24,9 +24,8 @@
   --color-canvas: var(--bg-canvas);
   --color-surface: var(--bg-surface);
   --color-subtle: var(--bg-subtle);
-  --color-pine: var(--sidebar-bg);
-  --color-teal-brand: var(--brand-primary);
-  --color-amber-brand: var(--brand-accent);
+  --color-ink: var(--brand-ink);
+  --color-terracotta: var(--brand-primary);
 }
 
 html,
@@ -52,7 +51,7 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Custom subtle scrollbars matched to Emerald/Teal palette */
+/* Custom subtle scrollbars matched to Warm Ivory & Terracotta palette */
 ::-webkit-scrollbar {
   width: 7px;
   height: 7px;
@@ -61,9 +60,9 @@ body {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(13, 148, 136, 0.24);
+  background: rgba(194, 65, 12, 0.24);
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(13, 148, 136, 0.45);
+  background: rgba(194, 65, 12, 0.45);
 }
