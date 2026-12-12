@@ -111,7 +111,7 @@ export default function AdminPortalPage() {
         </div>
         <h1 className="text-xl font-extrabold text-[#111827]">Khu vực dành riêng cho Quản trị viên</h1>
         <p className="text-sm text-[#58656E]">
-          Tài khoản hiện tại đang có vai trò <strong>{profile.role}</strong>. Nếu đang dùng Demo Mode, bạn có thể chọn <strong>Demo: Admin</strong> ở thanh trên cùng để trải nghiệm.
+          Tài khoản hiện tại đang có vai trò <strong>{profile.role}</strong>. Vui lòng đăng nhập bằng tài khoản Quản trị viên để truy cập.
         </p>
         <Link
           href={profile.role === 'teacher' ? '/teacher' : '/'}

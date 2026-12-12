@@ -14,7 +14,6 @@ import {
 import { useEdu } from '@/lib/store';
 import { BrandLogo } from '@/components/common/BrandLogo';
 import { ClassOnboardingModal } from '@/components/auth/ClassOnboardingModal';
-import type { UserRole } from '@/types/edu';
 
 export function TopNavHeader() {
   const pathname = usePathname();
@@ -24,12 +23,10 @@ export function TopNavHeader() {
   const [classModalOpen, setClassModalOpen] = useState(false);
 
   const {
-    backendMode,
     isAuthenticated,
     profile,
     searchQuery,
     setSearchQuery,
-    switchDemoRole,
     signOut,
   } = useEdu();
 
@@ -100,11 +97,6 @@ export function TopNavHeader() {
     setSearchOpen(false);
   };
 
-  const handleSelectRole = (nextRole: UserRole) => {
-    switchDemoRole(nextRole);
-    router.push(nextRole === 'admin' ? '/admin' : nextRole === 'teacher' ? '/teacher' : '/');
-  };
-
   return (
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#E6E8EA]">
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
@@ -163,19 +155,6 @@ export function TopNavHeader() {
           >
             {searchOpen ? <X size={15} /> : <Search size={15} />}
           </button>
-
-          {backendMode === 'demo' && (
-            <select
-              aria-label="Chuyển vai trò Demo"
-              value={profile.role}
-              onChange={(e) => handleSelectRole(e.target.value as UserRole)}
-              className="h-8 px-3 rounded-full bg-[#EEF4F6] hover:bg-[#C3DCE3]/50 text-xs font-bold text-[#1D5666] cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#2B788B]"
-            >
-              <option value="student">Demo: Học sinh</option>
-              <option value="teacher">Demo: Giáo viên</option>
-              <option value="admin">Demo: Admin</option>
-            </select>
-          )}
 
           {isTeacher ? (
             <div className="hidden sm:flex items-center gap-2 pl-2 border-l border-[#E6E8EA]">

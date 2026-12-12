@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowRight, BookOpen, CheckCircle2, LogIn } from 'lucide-react';
+import { BookOpen, CheckCircle2, LogIn } from 'lucide-react';
 import { createBrowserSupabaseClient } from '@/lib/supabase/client';
 import { useEdu } from '@/lib/store';
 import { GoogleAuthButton } from '@/components/auth/GoogleAuthButton';
@@ -11,7 +11,7 @@ import { BrandLogo } from '@/components/common/BrandLogo';
 
 export default function LoginPage() {
   const router = useRouter();
-  const { refreshData, switchDemoRole } = useEdu();
+  const { refreshData } = useEdu();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -32,7 +32,7 @@ export default function LoginPage() {
     const supabase = createBrowserSupabaseClient();
     if (!supabase) {
       setErrorMsg(
-        'Hệ thống đăng nhập tạm thời chưa sẵn sàng. Bạn có thể dùng thử nhanh bên dưới.'
+        'Hệ thống đăng nhập tạm thời chưa sẵn sàng. Vui lòng thử lại sau.'
       );
       return;
     }
@@ -48,11 +48,6 @@ export default function LoginPage() {
 
     await refreshData();
     router.push('/');
-  };
-
-  const enterDemoAs = (role: 'student' | 'teacher' | 'admin') => {
-    switchDemoRole(role);
-    router.push(role === 'admin' ? '/admin' : role === 'teacher' ? '/teacher' : '/');
   };
 
   return (
@@ -156,38 +151,6 @@ export default function LoginPage() {
               <span>{loading ? 'Đang đăng nhập...' : 'Đăng nhập'}</span>
             </button>
           </form>
-
-          <div className="pt-4 border-t border-[#F1F2F3] space-y-2.5">
-            <p className="text-xs font-bold text-[#58656E] text-center">
-              Hoặc dùng thử nhanh không cần đăng nhập
-            </p>
-            <div className="grid grid-cols-3 gap-2">
-              <button
-                type="button"
-                onClick={() => enterDemoAs('student')}
-                className="h-10 rounded-full bg-[#EEF4F6] hover:bg-[#C3DCE3]/50 text-[#111827] text-xs font-bold inline-flex items-center justify-center gap-1 cursor-pointer transition-colors"
-              >
-                <span>Học sinh</span>
-                <ArrowRight size={13} />
-              </button>
-              <button
-                type="button"
-                onClick={() => enterDemoAs('teacher')}
-                className="h-10 rounded-full bg-[#FEF3C7] hover:bg-[#FDE68A] text-[#92400E] text-xs font-bold inline-flex items-center justify-center gap-1 cursor-pointer transition-colors"
-              >
-                <span>Giáo viên</span>
-                <ArrowRight size={13} />
-              </button>
-              <button
-                type="button"
-                onClick={() => enterDemoAs('admin')}
-                className="h-10 rounded-full bg-[#EEF6F8] hover:bg-[#C3DCE3] text-[#205E6E] text-xs font-bold inline-flex items-center justify-center gap-1 cursor-pointer transition-colors"
-              >
-                <span>Quản trị</span>
-                <ArrowRight size={13} />
-              </button>
-            </div>
-          </div>
         </div>
       </div>
     </div>

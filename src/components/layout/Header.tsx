@@ -4,7 +4,6 @@ import React from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
-  Database,
   LogIn,
   LogOut,
   Menu,
@@ -12,7 +11,6 @@ import {
   UserCheck,
 } from 'lucide-react';
 import { useEdu } from '@/lib/store';
-import type { UserRole } from '@/types/edu';
 
 interface HeaderProps {
   onOpenMobileMenu: () => void;
@@ -22,23 +20,16 @@ interface HeaderProps {
 export function Header({ onOpenMobileMenu }: HeaderProps) {
   const router = useRouter();
   const {
-    backendMode,
     isAuthenticated,
     profile,
     searchQuery,
     setSearchQuery,
-    switchDemoRole,
     signOut,
   } = useEdu();
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     router.push('/subjects');
-  };
-
-  const handleSelectRole = (nextRole: UserRole) => {
-    switchDemoRole(nextRole);
-    router.push(nextRole === 'admin' ? '/admin' : nextRole === 'teacher' ? '/teacher' : '/');
   };
 
   return (
@@ -69,28 +60,6 @@ export function Header({ onOpenMobileMenu }: HeaderProps) {
       </div>
 
       <div className="flex items-center gap-2.5 shrink-0">
-        {backendMode === 'demo' && (
-          <>
-            <span
-              title="Chế độ Demo lưu trên trình duyệt (localStorage)"
-              className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-[#F2D4DC] text-[#8E435A]"
-            >
-              <Database size={13} />
-              <span>Demo Mode</span>
-            </span>
-            <select
-              aria-label="Chuyển vai trò Demo"
-              value={profile.role}
-              onChange={(e) => handleSelectRole(e.target.value as UserRole)}
-              className="h-8 px-3 rounded-full bg-[#EEF4F6] hover:bg-[#C3DCE3]/50 text-xs font-bold text-[#1D5666] cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#2B788B]"
-            >
-              <option value="student">Demo: Học sinh</option>
-              <option value="teacher">Demo: Giáo viên</option>
-              <option value="admin">Demo: Admin</option>
-            </select>
-          </>
-        )}
-
         <div className="hidden sm:flex items-center gap-2.5 pl-2.5 border-l border-[#E6E8EA]">
           <div className="w-9 h-9 rounded-full bg-[#C3DCE3] text-[#1D5666] flex items-center justify-center text-sm font-extrabold">
             {profile.fullName.charAt(0).toUpperCase()}

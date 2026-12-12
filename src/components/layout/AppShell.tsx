@@ -1,8 +1,8 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { Bot, Megaphone, X } from 'lucide-react';
 import { Sidebar } from './Sidebar';
 import { Header } from './Header';
@@ -13,17 +13,33 @@ import { useEdu } from '@/lib/store';
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [dismissedIds, setDismissedIds] = useState<string[]>([]);
   const { announcements, profile, isAuthenticated, isLoading } = useEdu();
 
   const isAuthRoute = pathname === '/login' || pathname === '/register';
+
+  useEffect(() => {
+    if (!isAuthRoute && !isLoading && !isAuthenticated) {
+      router.replace('/login');
+    }
+  }, [isAuthRoute, isLoading, isAuthenticated, router]);
+
   if (isAuthRoute) {
     return (
       <>
         <NavigationProgress />
         {children}
       </>
+    );
+  }
+
+  if (isLoading || !isAuthenticated) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[#F6F5F4] p-6">
+        <div className="text-sm font-bold text-[#58656E]">Đang kiểm tra đăng nhập...</div>
+      </div>
     );
   }
 

@@ -8,7 +8,6 @@ import {
   Download,
   Layers,
   Plus,
-  RotateCcw,
   School,
   Users,
 } from 'lucide-react';
@@ -16,7 +15,7 @@ import { useEdu } from '@/lib/store';
 import { AnimatedNumber, StaggerSection } from '@/components/common/MotionPrimitives';
 
 export default function TeacherDashboardPage() {
-  const { profile, classes, subjects, lessons, quizzes, attempts, backendMode, resetDemoData } = useEdu();
+  const { profile, classes, subjects, lessons, quizzes, attempts } = useEdu();
   const [classFilter, setClassFilter] = useState('MY');
 
   const assignedClasses = useMemo(
@@ -86,16 +85,6 @@ export default function TeacherDashboardPage() {
         </div>
 
         <div className="flex flex-wrap gap-2.5">
-          {backendMode === 'demo' && (
-            <button
-              type="button"
-              onClick={resetDemoData}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-[#E6E8EA] hover:bg-[#EEF4F6] text-xs font-bold text-[#111827] cursor-pointer transition-colors"
-            >
-              <RotateCcw size={14} />
-              <span>Khôi phục dữ liệu mẫu</span>
-            </button>
-          )}
           <button
             type="button"
             onClick={handleExportCsv}
