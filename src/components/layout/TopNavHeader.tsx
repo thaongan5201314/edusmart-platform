@@ -4,7 +4,6 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
-  Database,
   LogIn,
   LogOut,
   Menu,
@@ -20,6 +19,7 @@ export function TopNavHeader() {
   const pathname = usePathname();
   const router = useRouter();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
 
   const {
     backendMode,
@@ -90,6 +90,7 @@ export function TopNavHeader() {
     e.preventDefault();
     router.push('/subjects');
     setMobileMenuOpen(false);
+    setSearchOpen(false);
   };
 
   const handleSelectRole = (nextRole: UserRole) => {
@@ -100,8 +101,8 @@ export function TopNavHeader() {
   return (
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#E6E8EA]">
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-        {/* Trái: Logo + gạch dọc phân cách + nav links tinh gọn kiểu GlobalTalk */}
-        <div className="flex items-center gap-4 min-w-0">
+        {/* Trái: Logo + gạch dọc phân cách + nav links tinh gọn */}
+        <div className="flex items-center gap-4 shrink-0">
           <button
             type="button"
             onClick={() => setMobileMenuOpen((v) => !v)}
@@ -117,7 +118,7 @@ export function TopNavHeader() {
 
           <span className="hidden lg:block h-5 w-px bg-[#E0E2E5]" aria-hidden="true" />
 
-          <nav aria-label="Điều hướng chính" className="hidden lg:flex items-center gap-5">
+          <nav aria-label="Điều hướng chính" className="hidden lg:flex items-center gap-4 xl:gap-5 shrink-0">
             {navItems.map((item) => {
               const active = item.match(pathname);
               return (
@@ -140,42 +141,33 @@ export function TopNavHeader() {
           </nav>
         </div>
 
-        {/* Phải: Tìm kiếm gọn + Demo switcher + Tài khoản */}
+        {/* Phải: Nút tìm kiếm gọn + Demo switcher + Tài khoản */}
         <div className="flex items-center gap-2.5 shrink-0">
-          <form onSubmit={handleSearchSubmit} className="relative hidden xl:block w-44">
-            <Search
-              size={14}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-[#58656E]"
-            />
-            <input
-              type="search"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Tìm môn, đề..."
-              className="w-full h-9 pl-8 pr-3 rounded-full bg-[#F6F5F4] border border-transparent text-xs text-[#111827] placeholder:text-[#7A868E] focus:outline-none focus:border-[#2B788B] focus:bg-white transition-colors"
-            />
-          </form>
+          <button
+            type="button"
+            onClick={() => setSearchOpen((v) => !v)}
+            aria-label="Tìm kiếm môn học và đề thi"
+            title="Tìm kiếm"
+            className={`hidden lg:inline-flex w-9 h-9 rounded-full items-center justify-center transition-colors cursor-pointer ${
+              searchOpen
+                ? 'bg-[#2B788B] text-white'
+                : 'bg-[#F6F5F4] hover:bg-[#EEF4F6] text-[#58656E] hover:text-[#111827]'
+            }`}
+          >
+            {searchOpen ? <X size={15} /> : <Search size={15} />}
+          </button>
 
           {backendMode === 'demo' && (
-            <>
-              <span
-                title="Chế độ Demo lưu trên trình duyệt (localStorage)"
-                className="hidden md:inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#F2D4DC] text-[#8E435A]"
-              >
-                <Database size={11} />
-                <span>Demo</span>
-              </span>
-              <select
-                aria-label="Chuyển vai trò Demo"
-                value={profile.role}
-                onChange={(e) => handleSelectRole(e.target.value as UserRole)}
-                className="h-8 px-3 rounded-full bg-[#EEF4F6] hover:bg-[#C3DCE3]/50 text-xs font-bold text-[#1D5666] cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#2B788B]"
-              >
-                <option value="student">Học sinh</option>
-                <option value="teacher">Giáo viên</option>
-                <option value="admin">Admin</option>
-              </select>
-            </>
+            <select
+              aria-label="Chuyển vai trò Demo"
+              value={profile.role}
+              onChange={(e) => handleSelectRole(e.target.value as UserRole)}
+              className="h-8 px-3 rounded-full bg-[#EEF4F6] hover:bg-[#C3DCE3]/50 text-xs font-bold text-[#1D5666] cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#2B788B]"
+            >
+              <option value="student">Demo: Học sinh</option>
+              <option value="teacher">Demo: Giáo viên</option>
+              <option value="admin">Demo: Admin</option>
+            </select>
           )}
 
           <div className="hidden sm:flex items-center gap-2 pl-2 border-l border-[#E6E8EA]">
@@ -213,6 +205,34 @@ export function TopNavHeader() {
           )}
         </div>
       </div>
+
+      {/* Thanh tìm kiếm thả xuống gọn gàng (desktop) */}
+      {searchOpen && (
+        <div className="hidden lg:block border-t border-[#E6E8EA] bg-white px-4 sm:px-6 py-2.5">
+          <form onSubmit={handleSearchSubmit} className="max-w-[1200px] mx-auto flex items-center gap-2">
+            <div className="relative flex-1">
+              <Search
+                size={15}
+                className="absolute left-4 top-1/2 -translate-y-1/2 text-[#58656E]"
+              />
+              <input
+                type="search"
+                autoFocus
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Nhập tên môn học, mã môn hoặc đề kiểm tra rồi nhấn Enter..."
+                className="w-full h-10 pl-10 pr-4 rounded-full bg-[#F6F5F4] text-sm text-[#111827] placeholder:text-[#7A868E] focus:outline-none focus:ring-2 focus:ring-[#2B788B] focus:bg-white"
+              />
+            </div>
+            <button
+              type="submit"
+              className="px-5 h-10 rounded-full bg-[#2B788B] hover:bg-[#205E6E] text-white text-xs font-bold cursor-pointer transition-colors"
+            >
+              Tìm kiếm
+            </button>
+          </form>
+        </div>
+      )}
 
       {/* Menu Mobile */}
       {mobileMenuOpen && (
