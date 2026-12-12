@@ -115,7 +115,7 @@ export default function HomePage() {
       >
         <div className="lg:col-span-7 space-y-5">
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EEF6F8] text-[#2B788B] text-xs font-extrabold tracking-wide">
-            TIN HỌC THCS • LỚP 6 ĐẾN LỚP 9
+            TIN HỌC THCS • BỘ KẾT NỐI TRI THỨC (LỚP 6 – 9)
           </span>
 
           <h1 className="text-3xl sm:text-4xl font-extrabold text-[#111827] leading-[1.15] tracking-[-0.03em]">
@@ -123,7 +123,7 @@ export default function HomePage() {
           </h1>
 
           <p className="text-sm sm:text-base text-[#58656E] leading-relaxed max-w-xl">
-            Chào <strong className="text-[#111827]">{profile.fullName}</strong> — theo dõi lộ trình bài giảng Tin học từ Lớp 6 đến Lớp 9, làm đề có giải thích chi tiết và hỏi đáp cùng gia sư Learnix AI.
+            Chào <strong className="text-[#111827]">{profile.fullName}</strong> — học liệu bám sát SGK Kết nối tri thức với cuộc sống (GDPT 2018), làm đề có giải thích chi tiết và hỏi đáp cùng gia sư Learnix AI.
           </p>
 
           <div className="flex flex-wrap items-center gap-3 pt-1">

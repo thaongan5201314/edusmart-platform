@@ -49,7 +49,7 @@ export default function SubjectsPage() {
             <span>Chương trình Tin học THCS (Lớp 6 – 9)</span>
           </h1>
           <p className="text-sm text-[#58656E] mt-1">
-            Chọn khối lớp Tin học từ Lớp 6 đến Lớp 9 để xem lộ trình bài giảng, ghi chú cá nhân và bài kiểm tra tương ứng.
+            Bám sát SGK Kết nối tri thức với cuộc sống (GDPT 2018) — chọn khối lớp từ Lớp 6 đến Lớp 9 để xem lộ trình bài giảng, ghi chú cá nhân và bài kiểm tra tương ứng.
           </p>
         </div>
 
