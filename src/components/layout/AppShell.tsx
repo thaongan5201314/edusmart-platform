@@ -97,7 +97,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           className="fixed bottom-5 right-5 z-30 inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#2B788B] hover:bg-[#205E6E] text-white text-xs font-bold shadow-[0_10px_24px_rgba(43,120,139,0.28)] transition-transform hover:-translate-y-0.5"
         >
           <Bot size={16} />
-          <span>Hỏi KhaiMinh AI</span>
+          <span>Hỏi Learnix AI</span>
         </Link>
       )}
     </div>

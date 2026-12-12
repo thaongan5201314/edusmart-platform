@@ -9,7 +9,7 @@ import type {
 
 export const DEMO_STUDENT_PROFILE: UserProfile = {
   id: 'demo-student-1',
-  email: 'an.nguyen@khaiminh.edu.vn',
+  email: 'an.nguyen@learnix.edu.vn',
   fullName: 'Nguyễn Minh An',
   role: 'student',
   className: '8A',
@@ -18,7 +18,7 @@ export const DEMO_STUDENT_PROFILE: UserProfile = {
 
 export const DEMO_TEACHER_PROFILE: UserProfile = {
   id: 'demo-teacher-1',
-  email: 'giaovien@khaiminh.edu.vn',
+  email: 'giaovien@learnix.edu.vn',
   fullName: 'Cô Trần Thanh Hà',
   role: 'teacher',
   className: 'Phụ trách đa môn',
@@ -28,7 +28,7 @@ export const DEMO_TEACHER_PROFILE: UserProfile = {
 
 export const DEMO_ADMIN_PROFILE: UserProfile = {
   id: 'demo-admin-1',
-  email: 'admin@khaiminh.edu.vn',
+  email: 'admin@learnix.edu.vn',
   fullName: 'Quản trị viên Hệ thống',
   role: 'admin',
   className: 'Ban quản trị',
@@ -41,7 +41,7 @@ export const SEED_USERS: UserProfile[] = [
   DEMO_TEACHER_PROFILE,
   {
     id: 'demo-teacher-2',
-    email: 'thaynam.toan@khaiminh.edu.vn',
+    email: 'thaynam.toan@learnix.edu.vn',
     fullName: 'Thầy Nguyễn Hoàng Nam',
     role: 'teacher',
     className: 'Tổ Toán - Tin',
@@ -52,7 +52,7 @@ export const SEED_USERS: UserProfile[] = [
   { ...DEMO_STUDENT_PROFILE, isActive: true, createdAt: '2026-09-02T08:00:00.000Z' },
   {
     id: 'demo-student-2',
-    email: 'ngoc.le@khaiminh.edu.vn',
+    email: 'ngoc.le@learnix.edu.vn',
     fullName: 'Lê Bảo Ngọc',
     role: 'student',
     className: '8A',
@@ -62,7 +62,7 @@ export const SEED_USERS: UserProfile[] = [
   },
   {
     id: 'demo-student-3',
-    email: 'minh.tran@khaiminh.edu.vn',
+    email: 'minh.tran@learnix.edu.vn',
     fullName: 'Trần Gia Minh',
     role: 'student',
     className: '8B',

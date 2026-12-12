@@ -49,7 +49,7 @@ function AiTutorInner() {
     {
       id: 'welcome',
       sender: 'bot',
-      text: 'Chào bạn! Mình là **KhaiMinh AI**. Hãy chọn môn học và bài giảng ở thanh trên rồi đặt câu hỏi — mình sẽ giải thích từng bước giúp bạn hiểu sâu hơn!',
+      text: 'Chào bạn! Mình là **Learnix AI**. Hãy chọn môn học và bài giảng ở thanh trên rồi đặt câu hỏi — mình sẽ giải thích từng bước giúp bạn hiểu sâu hơn!',
       timestamp: new Date().toISOString(),
     },
   ]);
@@ -114,7 +114,7 @@ function AiTutorInner() {
         <div>
           <h1 className="text-2xl font-extrabold text-[#111827] flex items-center gap-2.5 tracking-[-0.02em]">
             <Bot size={24} className="text-[#2B788B]" />
-            <span>Trợ lý Học tập KhaiMinh AI</span>
+            <span>Trợ lý Học tập Learnix AI</span>
           </h1>
           <p className="text-sm text-[#58656E] mt-1">
             Hỏi đáp theo đúng ngữ cảnh môn học và bài giảng (hỗ trợ Gemini Free Tier + chế độ dự phòng nội bộ).
@@ -182,7 +182,7 @@ function AiTutorInner() {
                     <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#205E6E]">
                       <Sparkles size={12} />
                       <span>
-                        KhaiMinh AI{' '}
+                        Learnix AI{' '}
                         {m.mode === 'gemini'
                           ? '• Gemini AI'
                           : m.mode === 'fallback'
@@ -199,7 +199,7 @@ function AiTutorInner() {
             </div>
           ))}
           {sending && (
-            <div className="text-xs font-semibold text-[#58656E]">KhaiMinh AI đang suy nghĩ...</div>
+            <div className="text-xs font-semibold text-[#58656E]">Learnix AI đang suy nghĩ...</div>
           )}
         </div>
 
@@ -251,7 +251,7 @@ export default function AiTutorPage() {
     <Suspense
       fallback={
         <div className="card-soft p-8 text-sm text-[#58656E]">
-          Đang tải Trợ lý KhaiMinh AI...
+          Đang tải Trợ lý Learnix AI...
         </div>
       }
     >

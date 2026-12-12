@@ -58,7 +58,7 @@ export function TopNavHeader() {
         },
         {
           href: '/ai-tutor',
-          label: 'KhaiMinh AI',
+          label: 'Learnix AI',
           match: (p: string) => p.startsWith('/ai-tutor'),
         },
       ]
@@ -81,7 +81,7 @@ export function TopNavHeader() {
         },
         {
           href: '/ai-tutor',
-          label: 'KhaiMinh AI',
+          label: 'Learnix AI',
           match: (p: string) => p.startsWith('/ai-tutor'),
         },
       ];

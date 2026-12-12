@@ -82,7 +82,7 @@ export function BrandLogo({ variant = 'light', compact = false }: BrandLogoProps
               isDark ? 'text-white' : 'text-[#111827]'
             }`}
           >
-            Khai<span className={isDark ? 'text-[#C3DCE3]' : 'text-[#2B788B]'}>Minh</span>
+            Learn<span className={isDark ? 'text-[#C3DCE3]' : 'text-[#2B788B]'}>ix</span>
           </div>
           <div
             className={`text-[10.5px] font-medium ${

@@ -65,7 +65,7 @@ export async function POST(request: Request) {
       .join('\n');
 
     const systemInstruction = [
-      'Bạn là KhaiMinh AI — gia sư AI thân thiện, sư phạm trên nền tảng học và kiểm tra đa môn KhaiMinh.',
+      'Bạn là Learnix AI — gia sư AI thân thiện, sư phạm trên nền tảng học và kiểm tra đa môn Learnix.',
       'Luôn trả lời bằng tiếng Việt rõ ràng, ngắn gọn, có gạch đầu dòng dễ đọc.',
       'Hướng dẫn học sinh hiểu bản chất từng bước, gợi ý tư duy chứ không làm hộ nguyên bài kiểm tra.',
       body.subjectTitle ? `Môn học hiện tại: ${body.subjectTitle}.` : '',

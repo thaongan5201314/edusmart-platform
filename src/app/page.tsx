@@ -123,7 +123,7 @@ export default function HomePage() {
           </h1>
 
           <p className="text-sm sm:text-base text-[#58656E] leading-relaxed max-w-xl">
-            Chào <strong className="text-[#111827]">{profile.fullName}</strong> — theo dõi lộ trình từng bài giảng, luyện đề có giải thích chi tiết và hỏi đáp cùng gia sư KhaiMinh AI.
+            Chào <strong className="text-[#111827]">{profile.fullName}</strong> — theo dõi lộ trình từng bài giảng, luyện đề có giải thích chi tiết và hỏi đáp cùng gia sư Learnix AI.
           </p>
 
           <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -302,7 +302,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* Cột phải: Huy hiệu + Widget KhaiMinh AI sáng nhẹ */}
+        {/* Cột phải: Huy hiệu + Widget Learnix AI sáng nhẹ */}
         <aside className="xl:col-span-4 space-y-5">
           <div data-stagger className="card-soft p-6 space-y-4">
             <div className="flex items-center justify-between">
@@ -346,13 +346,13 @@ export default function HomePage() {
           >
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white text-[#2B788B] text-xs font-extrabold">
               <Bot size={14} />
-              <span>Gia sư KhaiMinh AI</span>
+              <span>Gia sư Learnix AI</span>
             </div>
             <h3 className="text-base font-extrabold text-[#111827] leading-snug">
               Bí bài tập hay cần tóm tắt nhanh kiến thức?
             </h3>
             <p className="text-xs text-[#58656E] leading-relaxed">
-              Chọn bất kỳ môn học hoặc bài giảng nào để KhaiMinh AI giải thích từng bước và đặt câu hỏi ôn tập.
+              Chọn bất kỳ môn học hoặc bài giảng nào để Learnix AI giải thích từng bước và đặt câu hỏi ôn tập.
             </p>
             <div className="pt-1">
               <Link
@@ -360,7 +360,7 @@ export default function HomePage() {
                 className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#2B788B] hover:bg-[#205E6E] text-white text-xs font-bold transition-colors"
               >
                 <BookOpen size={14} />
-                <span>Mở KhaiMinh AI</span>
+                <span>Mở Learnix AI</span>
               </Link>
             </div>
           </div>

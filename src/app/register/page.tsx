@@ -61,7 +61,7 @@ export default function RegisterPage() {
 
         <div className="my-10 space-y-4">
           <h1 className="text-3xl font-extrabold leading-tight tracking-[-0.02em]">
-            Tạo tài khoản học tập trên KhaiMinh
+            Tạo tài khoản học tập trên Learnix
           </h1>
           <p className="text-sm text-white/85 leading-relaxed">
             Tài khoản mới mặc định có vai trò Học sinh để đảm bảo bảo mật phân quyền. Để cấp quyền Giáo viên, Quản trị viên có thể đổi trực tiếp trong trang{' '}

@@ -54,7 +54,7 @@ export function Sidebar({ isOpenMobile, onCloseMobile }: SidebarProps) {
     },
     {
       href: '/ai-tutor',
-      label: 'KhaiMinh AI',
+      label: 'Learnix AI',
       icon: Bot,
       match: (p: string) => p.startsWith('/ai-tutor'),
     },
@@ -126,7 +126,7 @@ export function Sidebar({ isOpenMobile, onCloseMobile }: SidebarProps) {
         >
           <div className="flex items-center gap-2 text-[#C3DCE3] text-xs font-bold mb-1.5">
             <Sparkles size={14} />
-            <span>KhaiMinh AI</span>
+            <span>Learnix AI</span>
           </div>
           <p className="text-[13px] font-medium text-[#E5EFF3] leading-snug">
             Kiểm tra phản hồi gia sư AI theo từng môn học

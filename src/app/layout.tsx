@@ -11,9 +11,9 @@ const beVietnamPro = Be_Vietnam_Pro({
 });
 
 export const metadata: Metadata = {
-  title: 'KhaiMinh — Nền tảng Học tập & Kiểm tra Đa môn',
+  title: 'Learnix — Nền tảng Học tập & Kiểm tra Đa môn',
   description:
-    'Hệ thống học tập, luyện đề kiểm tra đa môn và gia sư KhaiMinh AI với Next.js, Supabase và Gemini.',
+    'Hệ thống học tập, luyện đề kiểm tra đa môn và gia sư Learnix AI với Next.js, Supabase và Gemini.',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

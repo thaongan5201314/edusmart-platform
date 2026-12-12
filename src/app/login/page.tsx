@@ -72,7 +72,7 @@ export default function LoginPage() {
             Đăng nhập để đồng bộ bài học và điểm kiểm tra
           </h1>
           <p className="text-sm text-white/85 leading-relaxed">
-            Học sinh theo dõi tiến độ từng môn, làm bài có giải thích chi tiết và hỏi đáp cùng Gia sư KhaiMinh AI. Giáo viên tự tạo môn học, bài giảng và ngân hàng câu hỏi.
+            Học sinh theo dõi tiến độ từng môn, làm bài có giải thích chi tiết và hỏi đáp cùng Gia sư Learnix AI. Giáo viên tự tạo môn học, bài giảng và ngân hàng câu hỏi.
           </p>
         </div>
 
