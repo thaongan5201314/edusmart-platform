@@ -1,73 +1,139 @@
-# EduSmart Hub — Nền tảng Học tập & Kiểm tra Đa môn
+# Learnix (EduSmart Platform) — Học & Kiểm tra Tin học THCS
 
-Ứng dụng web học tập, luyện đề kiểm tra đa môn và Gia sư AI được xây dựng bằng **Next.js (App Router) + TypeScript + Tailwind CSS v4 + Supabase (PostgreSQL) + Google Gemini API**.
+Nền tảng học tập và luyện đề **Tin học THCS (Lớp 6 – 9, bộ Kết nối tri thức với cuộc sống)** cho trường học: học sinh vào lớp bằng **mã lớp**, học theo đúng khối, làm đề có chấm điểm tự động và hỏi đáp cùng gia sư AI. Admin và giáo viên quản lý lớp, tài khoản và kết quả.
+
+**Công nghệ:** Next.js 15 (App Router) · TypeScript · Tailwind CSS v4 · Supabase (PostgreSQL + Auth + RLS) · Google Gemini API · Recharts · Triển khai trên Vercel.
+
+**Bản chạy thật:** https://edusmart-platform-nu.vercel.app
 
 ---
 
-## 1. Chạy nhanh trên máy (không cần XAMPP hay cài DB)
+## 1. Tính năng chính
 
-Mặc định khi chưa cấu hình `.env.local`, ứng dụng tự chạy ở **Demo Mode** (lưu dữ liệu mẫu đa môn trên `localStorage`, có nút chuyển nhanh giữa vai trò **Học sinh** và **Giáo viên** ở thanh trên cùng).
+### Học sinh
+- **Vào lớp bằng mã lớp** do giáo viên cung cấp (khi đăng ký hoặc đăng nhập Google lần đầu). Không tự chọn lớp từ danh sách.
+- **Khóa nội dung theo khối**: chỉ thấy môn học, bài giảng, đề kiểm tra, thống kê và gia sư AI thuộc đúng khối của lớp mình (vd: lớp `6A` → `Khối 6`). Truy cập trực tiếp link khối khác sẽ bị chặn, API chấm bài cũng kiểm tra ở server.
+- Lộ trình 3 chặng (*Học trước ở nhà → Thực hành trên lớp → Luyện tập*), video bài giảng, ghi chú cá nhân, đánh dấu hoàn thành.
+- Làm đề có đồng hồ đếm ngược, chấm điểm phía server và giải thích đáp án từng câu.
+- Thống kê tiến độ/điểm theo môn, huy hiệu thành tích, **Learnix AI** (Gemini) hỗ trợ theo bài đang học.
+
+### Giáo viên
+- Xem **các lớp được Admin phân công**, sao chép mã lớp gửi học sinh, **đóng/mở nhận học sinh** cho lớp mình phụ trách.
+- Soạn môn học, bài giảng, đề kiểm tra và ngân hàng câu hỏi A/B/C/D.
+- Xem kết quả làm bài theo lớp mình dạy và xuất bảng điểm **CSV**.
+
+### Quản trị viên (Admin)
+- **Tạo lớp học** chuẩn của trường, cấp mã lớp và **phân công giáo viên phụ trách** (tránh nhiều giáo viên tạo lớp trùng nhau).
+- **Cấp tài khoản Email + mật khẩu tạm** cho học sinh hoặc giáo viên (kích hoạt sẵn, xếp sẵn lớp), có nút tạo mật khẩu ngẫu nhiên và sao chép thông tin để gửi.
+- Phân quyền (Học sinh / Giáo viên / Admin), khóa/mở tài khoản, kiểm duyệt môn học và đề thi, đăng thông báo toàn trường.
+
+---
+
+## 2. Phân quyền tóm tắt
+
+| Chức năng | Học sinh | Giáo viên | Admin |
+|---|:---:|:---:|:---:|
+| Xem học liệu / làm đề | Đúng khối của lớp | Tất cả | Tất cả |
+| Tạo / xóa lớp, phân công giáo viên | ✗ | ✗ | ✓ |
+| Đóng/mở nhận học sinh | ✗ | Lớp mình phụ trách | ✓ |
+| Cấp tài khoản Email | ✗ | ✗ | ✓ |
+| Soạn môn học, bài giảng, đề thi | ✗ | ✓ | ✓ |
+| Phân quyền, khóa tài khoản | ✗ | ✗ | ✓ |
+
+Quyền được ép ở cả giao diện, API và **Row-Level Security (RLS)** của Supabase.
+
+---
+
+## 3. Cài đặt & chạy trên máy
+
+Yêu cầu: Node.js 18+ và một project Supabase.
 
 ```bash
 npm install
-npm run dev
+cp .env.example .env.local   # rồi điền các biến bên dưới
+npm run dev                   # http://localhost:3000
 ```
 
-Mở trình duyệt tại: `http://localhost:3000`
+Các script khác: `npm run lint` (kiểm tra TypeScript), `npm run build`, `npm run start`.
+
+### Biến môi trường (`.env.local`)
+
+| Biến | Bắt buộc | Ghi chú |
+|---|:---:|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | ✓ | Project URL trong Supabase → Settings → API |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | ✓ | Publishable key (an toàn dùng ở trình duyệt khi đã bật RLS) |
+| `SUPABASE_SERVICE_ROLE_KEY` | ✓ (để Admin cấp tài khoản) | Secret key `sb_secret_...`. **Chỉ dùng phía server**, tuyệt đối không đặt tiền tố `NEXT_PUBLIC_` và không commit |
+| `GEMINI_API_KEY` | Tùy chọn | Lấy tại https://aistudio.google.com/apikey. Nếu thiếu, gia sư AI chạy ở chế độ nội bộ (fallback) |
+
+> `.env.local` đã nằm trong `.gitignore`. Không đưa khóa bí mật vào repo.
 
 ---
 
-## 2. Kết nối Cơ sở dữ liệu Supabase (Miễn phí)
+## 4. Thiết lập Supabase
 
-1. Truy cập https://supabase.com → Tạo Project mới.
-2. Vào **SQL Editor → New Query**, dán toàn bộ nội dung file `supabase/schema.sql` và bấm **Run** để tạo bảng + bảo mật Row-Level Security (RLS).
-3. *(Tùy chọn)* Chạy tiếp file `supabase/seed.sql` trong **SQL Editor** để nạp sẵn 4 môn học, bài giảng và câu hỏi mẫu.
-4. Vào **Project Settings → API**, lấy `Project URL` và `anon public key`, tạo file `.env.local` (sao chép từ `.env.example`):
-
-```env
-NEXT_PUBLIC_SUPABASE_URL=https://your-project-ref.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
-```
-
-5. Đăng ký tài khoản trên `/register`. Để cấp quyền Giáo viên cho một tài khoản, chạy lệnh sau trong **Supabase SQL Editor**:
+1. Tạo project tại https://supabase.com.
+2. Vào **SQL Editor** và chạy toàn bộ [`supabase/schema.sql`](supabase/schema.sql) (bảng, trigger tạo hồ sơ khi đăng ký, RLS cho `profiles`, `classes`, `subjects`, `lessons`, `quizzes`, …).
+3. *(Tùy chọn)* Chạy [`supabase/seed.sql`](supabase/seed.sql) để nạp môn học, bài giảng và đề mẫu Tin học 6–9.
+4. Tạo các lớp mẫu (hoặc để Admin tạo trong giao diện `/admin` → tab **Lớp học**).
+5. **Tạo tài khoản Admin đầu tiên**: đăng ký/đăng nhập một tài khoản rồi chạy trong SQL Editor:
 
 ```sql
 update public.profiles
-set role = 'teacher'
-where email = 'email_giao_vien@example.com';
+set role = 'admin'
+where email = 'email_admin@example.com';
 ```
 
-### Bật đăng ký / đăng nhập bằng Google (OAuth)
+Từ đó Admin có thể cấp quyền Giáo viên và tạo tài khoản cho người khác ngay trên giao diện.
 
-1. Tạo OAuth Client ID trên [Google Cloud Console](https://console.cloud.google.com/apis/credentials) (loại **Web application**), thêm **Authorized redirect URI**:
-   `https://usmmavckigpjxoiacfvm.supabase.co/auth/v1/callback`
-2. Trong **Supabase Dashboard → Authentication → Providers → Google**, bật **Enable Sign in with Google** và dán `Client ID` + `Client Secret`.
-3. Trong **Supabase Dashboard → Authentication → URL Configuration → Redirect URLs**, thêm:
-   `http://localhost:3000/auth/callback` (và domain thật khi deploy).
+### Đăng nhập bằng Google (tùy chọn)
+1. Tạo OAuth Client ID (Web application) trên [Google Cloud Console](https://console.cloud.google.com/apis/credentials).
+   - **Authorized redirect URI**: `https://<project-ref>.supabase.co/auth/v1/callback`
+   - **Authorized JavaScript origins**: `http://localhost:3000` và domain Vercel của bạn.
+2. Supabase → **Authentication → Providers → Google**: bật và dán `Client ID` + `Client Secret`.
+3. Supabase → **Authentication → URL Configuration**: đặt **Site URL** là domain chính thức và thêm `https://<domain>/auth/callback` (cùng `http://localhost:3000/auth/callback`) vào **Redirect URLs**.
 
 ---
 
-## 3. Kích hoạt Trợ lý AI (Gemini API Free Tier)
+## 5. Triển khai lên Vercel
 
-1. Truy cập Google AI Studio: https://aistudio.google.com/apikey → Tạo API key miễn phí.
-2. Thêm vào file `.env.local` (chỉ chạy phía server, không lộ ra trình duyệt):
+1. Import repo vào Vercel (framework tự nhận **Next.js**).
+2. Thêm các biến môi trường ở mục 3 (`SUPABASE_SERVICE_ROLE_KEY` và `GEMINI_API_KEY` nên đặt kiểu *Sensitive/Encrypted*).
+3. Deploy. Nếu học sinh bị hỏi đăng nhập Vercel, vào **Settings → Deployment Protection** và tắt bảo vệ cho bản production.
+4. Cập nhật URL Supabase/Google như mục đăng nhập Google ở trên.
 
-```env
-GEMINI_API_KEY=your_gemini_api_key
-```
-
-> Nếu chưa điền `GEMINI_API_KEY`, Trợ lý AI vẫn hoạt động bình thường ở **chế độ Gia sư nội bộ (fallback)** dựa trên nội dung bài học hiện tại.
+> Lưu ý: tác giả commit Git phải khớp tài khoản GitHub được phép trong team Vercel (gói Hobby), nếu không auto-deploy sẽ bị chặn.
 
 ---
 
-## 4. Tính năng chính
+## 6. Cấu trúc thư mục
 
-- **Học sinh**:
-  - Tổng quan tiến độ học tập theo chặng (*Học trước ở nhà → Thực hành trên lớp → Luyện tập*), huy hiệu thành tích.
-  - Danh mục môn học đa môn, trang bài học kèm nhúng video (YouTube / Google Drive), ghi chú cá nhân và nút đánh dấu hoàn thành.
-  - Làm đề kiểm tra có đồng hồ đếm ngược, chấm điểm phía server (`/api/quizzes/submit`) và giải thích đáp án từng câu.
-  - Biểu đồ thống kê điểm theo từng môn (Recharts) và Trợ lý AI theo ngữ cảnh bài đang học (`/api/ai-tutor`).
-- **Giáo viên**:
-  - Tạo/sửa/xóa **Môn học** bất kỳ và quản lý **Bài giảng** bên trong từng môn (`/teacher/subjects`).
-  - Tạo/sửa/xóa **Đề kiểm tra** và ngân hàng câu hỏi trắc nghiệm A/B/C/D (`/teacher/quizzes`).
-  - Tổng quan kết quả lớp học và xuất bảng điểm ra file **CSV** (`/teacher`).
+```text
+src/
+  app/
+    page.tsx                  Trang chủ học sinh
+    login, register/          Đăng nhập / đăng ký bằng mã lớp
+    subjects, lessons/        Môn học & bài giảng (khóa theo khối)
+    quizzes/                  Danh sách đề & làm bài
+    analytics, ai-tutor/      Thống kê & gia sư AI
+    teacher/                  Tổng quan, lớp phụ trách, môn/bài, đề thi
+    admin/                    Tài khoản, lớp học, kiểm duyệt, thông báo
+    api/
+      quizzes/submit/         Chấm bài phía server + kiểm tra khối
+      ai-tutor/               Gọi Gemini
+      admin/users/            Admin cấp tài khoản (service role)
+    auth/callback/            OAuth callback
+  components/                 Layout, modal nhập mã lớp, UI dùng chung
+  lib/
+    store.tsx                 State toàn cục & thao tác Supabase
+    gradeUtils.ts             Xác định khối & quyền truy cập theo khối
+    supabase/                 Client trình duyệt, server, admin
+supabase/
+  schema.sql                  Schema, trigger, RLS
+  seed.sql                    Dữ liệu mẫu
+```
+
+---
+
+## 7. Giấy phép & ghi chú
+
+Dự án phục vụ học tập và giảng dạy Tin học THCS. Nội dung bám chương trình GDPT 2018 (Kết nối tri thức với cuộc sống).
