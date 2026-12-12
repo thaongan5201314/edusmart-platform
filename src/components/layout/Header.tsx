@@ -4,7 +4,6 @@ import React from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
-  Cloud,
   Database,
   LogIn,
   LogOut,
@@ -23,7 +22,6 @@ export function Header({ onOpenMobileMenu }: HeaderProps) {
   const router = useRouter();
   const {
     backendMode,
-    supabaseReady,
     isAuthenticated,
     profile,
     searchQuery,
@@ -70,23 +68,15 @@ export function Header({ onOpenMobileMenu }: HeaderProps) {
       </div>
 
       <div className="flex items-center gap-2.5 shrink-0">
-        <span
-          title={
-            backendMode === 'supabase'
-              ? 'Đang kết nối Supabase PostgreSQL'
-              : supabaseReady
-              ? 'Đã cấu hình Supabase, hiện đang dùng Demo Mode (chưa đăng nhập)'
-              : 'Chế độ Demo lưu trên trình duyệt (localStorage)'
-          }
-          className={`hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border ${
-            backendMode === 'supabase'
-              ? 'bg-[#E6F7F5] text-[#0F766E] border-[#B2E6DF]'
-              : 'bg-[#FEF3C7] text-[#B45309] border-[#FDE68A]'
-          }`}
-        >
-          {backendMode === 'supabase' ? <Cloud size={14} /> : <Database size={14} />}
-          <span>{backendMode === 'supabase' ? 'Supabase Cloud' : 'Demo Mode'}</span>
-        </span>
+        {backendMode === 'demo' && (
+          <span
+            title="Chế độ Demo lưu trên trình duyệt (localStorage)"
+            className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border bg-[#FEF3C7] text-[#B45309] border-[#FDE68A]"
+          >
+            <Database size={14} />
+            <span>Demo Mode</span>
+          </span>
+        )}
 
         {backendMode === 'demo' && (
           <select
