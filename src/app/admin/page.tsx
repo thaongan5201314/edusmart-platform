@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { useEdu } from '@/lib/store';
 import type { Announcement, UserRole } from '@/types/edu';
+import { AnimatedNumber, StaggerSection } from '@/components/common/MotionPrimitives';
 
 type AdminTab = 'overview' | 'users' | 'content' | 'announcements';
 
@@ -48,7 +49,6 @@ export default function AdminPortalPage() {
   const [notice, setNotice] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
 
-  // Form thông báo
   const [annTitle, setAnnTitle] = useState('');
   const [annMessage, setAnnMessage] = useState('');
   const [annLevel, setAnnLevel] = useState<Announcement['level']>('info');
@@ -80,17 +80,17 @@ export default function AdminPortalPage() {
 
   if (profile.role !== 'admin') {
     return (
-      <div className="rounded-3xl bg-white border border-[#e5e8fb] p-8 max-w-xl mx-auto text-center space-y-4">
-        <div className="w-12 h-12 rounded-2xl bg-violet-50 text-[#6538e9] flex items-center justify-center mx-auto">
+      <div className="rounded-2xl bg-white border border-[#D8E7E4] p-8 max-w-xl mx-auto text-center space-y-4">
+        <div className="w-12 h-12 rounded-2xl bg-[#E6F7F5] text-[#0D9488] flex items-center justify-center mx-auto">
           <ShieldCheck size={24} />
         </div>
-        <h1 className="text-xl font-extrabold text-[#1a0b51]">Khu vực dành riêng cho Quản trị viên</h1>
-        <p className="text-sm text-[#5c5787]">
+        <h1 className="text-xl font-extrabold text-[#102A2A]">Khu vực dành riêng cho Quản trị viên</h1>
+        <p className="text-sm text-[#4B6565]">
           Tài khoản hiện tại đang có vai trò <strong>{profile.role}</strong>. Nếu đang dùng Demo Mode, bạn có thể chọn <strong>Demo: Admin</strong> ở thanh trên cùng để trải nghiệm.
         </p>
         <Link
           href={profile.role === 'teacher' ? '/teacher' : '/'}
-          className="inline-flex items-center px-4 py-2.5 rounded-xl bg-[#6538e9] text-white text-xs font-bold"
+          className="inline-flex items-center px-4 py-2.5 rounded-xl bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-bold transition-colors"
         >
           Quay lại trang chính
         </Link>
@@ -149,21 +149,21 @@ export default function AdminPortalPage() {
   ];
 
   return (
-    <div className="space-y-6">
+    <StaggerSection className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-extrabold text-[#1a0b51] flex items-center gap-2.5">
-            <ShieldCheck size={26} className="text-[#6538e9]" />
+          <h1 className="text-2xl font-extrabold text-[#102A2A] flex items-center gap-2.5 tracking-[-0.02em]">
+            <ShieldCheck size={26} className="text-[#0D9488]" />
             <span>Trang Quản trị Hệ thống (Admin)</span>
           </h1>
-          <p className="text-sm text-[#5c5787] mt-1">
+          <p className="text-sm text-[#4B6565] mt-1">
             Phân quyền tài khoản, kiểm duyệt môn học / đề thi toàn trường và quản lý thông báo chung.
           </p>
         </div>
       </div>
 
       {/* Tabs */}
-      <div className="flex flex-wrap gap-2 bg-white border border-[#e5e8fb] rounded-2xl p-2">
+      <div className="flex flex-wrap gap-2 bg-white border border-[#D8E7E4] rounded-2xl p-2">
         {tabs.map((t) => {
           const Icon = t.icon;
           const active = activeTab === t.id;
@@ -174,8 +174,8 @@ export default function AdminPortalPage() {
               onClick={() => setActiveTab(t.id)}
               className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-extrabold transition-colors cursor-pointer ${
                 active
-                  ? 'bg-[#6538e9] text-white shadow-xs'
-                  : 'text-[#4b467a] hover:bg-[#f4f6ff]'
+                  ? 'bg-[#0D9488] text-white shadow-xs'
+                  : 'text-[#284747] hover:bg-[#EDF5F3]'
               }`}
             >
               <Icon size={15} />
@@ -186,7 +186,7 @@ export default function AdminPortalPage() {
       </div>
 
       {notice && (
-        <div className="rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-xs font-bold text-emerald-700">
+        <div className="rounded-xl bg-[#E6F7F5] border border-[#B2E6DF] px-4 py-3 text-xs font-bold text-[#0F766E]">
           {notice}
         </div>
       )}
@@ -200,31 +200,37 @@ export default function AdminPortalPage() {
       {activeTab === 'overview' && (
         <div className="space-y-6">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="rounded-2xl bg-white border border-[#e5e8fb] p-5">
-              <div className="text-xs font-bold text-[#6e6a99]">Tổng tài khoản</div>
-              <div className="text-2xl font-extrabold text-[#1a0b51] mt-2">{userStats.total}</div>
-              <div className="text-[11px] text-[#5c5787] mt-1">
+            <div data-stagger className="rounded-2xl bg-white border border-[#D8E7E4] p-5">
+              <div className="text-xs font-bold text-[#4B6565]">Tổng tài khoản</div>
+              <div className="text-2xl font-extrabold text-[#102A2A] mt-2">
+                <AnimatedNumber value={userStats.total} />
+              </div>
+              <div className="text-[11px] text-[#4B6565] mt-1 tabular-nums">
                 {userStats.students} HS • {userStats.teachers} GV • {userStats.admins} Admin
               </div>
             </div>
-            <div className="rounded-2xl bg-white border border-[#e5e8fb] p-5">
-              <div className="text-xs font-bold text-[#6e6a99]">Môn học & Bài giảng</div>
-              <div className="text-2xl font-extrabold text-[#1a0b51] mt-2">
-                {subjects.length} môn
+            <div data-stagger className="rounded-2xl bg-white border border-[#D8E7E4] p-5">
+              <div className="text-xs font-bold text-[#4B6565]">Môn học & Bài giảng</div>
+              <div className="text-2xl font-extrabold text-[#102A2A] mt-2">
+                <AnimatedNumber value={subjects.length} suffix=" môn" />
               </div>
-              <div className="text-[11px] text-[#5c5787] mt-1">{lessons.length} bài giảng</div>
+              <div className="text-[11px] text-[#4B6565] mt-1 tabular-nums">{lessons.length} bài giảng</div>
             </div>
-            <div className="rounded-2xl bg-white border border-[#e5e8fb] p-5">
-              <div className="text-xs font-bold text-[#6e6a99]">Ngân hàng Đề thi</div>
-              <div className="text-2xl font-extrabold text-[#1a0b51] mt-2">{quizzes.length} đề</div>
-              <div className="text-[11px] text-[#5c5787] mt-1">
+            <div data-stagger className="rounded-2xl bg-white border border-[#D8E7E4] p-5">
+              <div className="text-xs font-bold text-[#4B6565]">Ngân hàng Đề thi</div>
+              <div className="text-2xl font-extrabold text-[#102A2A] mt-2">
+                <AnimatedNumber value={quizzes.length} suffix=" đề" />
+              </div>
+              <div className="text-[11px] text-[#4B6565] mt-1 tabular-nums">
                 {quizzes.reduce((s, q) => s + q.questions.length, 0)} câu hỏi
               </div>
             </div>
-            <div className="rounded-2xl bg-white border border-[#e5e8fb] p-5">
-              <div className="text-xs font-bold text-[#6e6a99]">Lượt làm bài</div>
-              <div className="text-2xl font-extrabold text-[#1a0b51] mt-2">{attempts.length}</div>
-              <div className="text-[11px] text-[#5c5787] mt-1">Điểm TB toàn trường: {avgScore}/100</div>
+            <div data-stagger className="rounded-2xl bg-white border border-[#D8E7E4] p-5">
+              <div className="text-xs font-bold text-[#4B6565]">Lượt làm bài</div>
+              <div className="text-2xl font-extrabold text-[#102A2A] mt-2">
+                <AnimatedNumber value={attempts.length} />
+              </div>
+              <div className="text-[11px] text-[#4B6565] mt-1 tabular-nums">Điểm TB toàn trường: {avgScore}/100</div>
             </div>
           </div>
 
@@ -232,30 +238,30 @@ export default function AdminPortalPage() {
             <button
               type="button"
               onClick={() => setActiveTab('users')}
-              className="text-left rounded-2xl bg-white border border-[#e5e8fb] hover:border-[#6538e9] p-5 transition-all cursor-pointer"
+              className="text-left rounded-2xl bg-white border border-[#D8E7E4] hover:border-[#0D9488] p-5 transition-colors cursor-pointer"
             >
-              <div className="text-sm font-extrabold text-[#1a0b51]">1. Cấp quyền Giáo viên</div>
-              <p className="text-xs text-[#5c5787] mt-1">
+              <div className="text-sm font-extrabold text-[#102A2A]">1. Cấp quyền Giáo viên</div>
+              <p className="text-xs text-[#4B6565] mt-1">
                 Nâng tài khoản Google/Email mới đăng ký từ Học sinh lên Giáo viên chỉ với 1 cú chọn.
               </p>
             </button>
             <button
               type="button"
               onClick={() => setActiveTab('content')}
-              className="text-left rounded-2xl bg-white border border-[#e5e8fb] hover:border-[#6538e9] p-5 transition-all cursor-pointer"
+              className="text-left rounded-2xl bg-white border border-[#D8E7E4] hover:border-[#0D9488] p-5 transition-colors cursor-pointer"
             >
-              <div className="text-sm font-extrabold text-[#1a0b51]">2. Kiểm duyệt nội dung</div>
-              <p className="text-xs text-[#5c5787] mt-1">
+              <div className="text-sm font-extrabold text-[#102A2A]">2. Kiểm duyệt nội dung</div>
+              <p className="text-xs text-[#4B6565] mt-1">
                 Ẩn hoặc xóa các môn học, đề thi trùng lặp hoặc chưa đạt chuẩn trên toàn hệ thống.
               </p>
             </button>
             <button
               type="button"
               onClick={() => setActiveTab('announcements')}
-              className="text-left rounded-2xl bg-white border border-[#e5e8fb] hover:border-[#6538e9] p-5 transition-all cursor-pointer"
+              className="text-left rounded-2xl bg-white border border-[#D8E7E4] hover:border-[#0D9488] p-5 transition-colors cursor-pointer"
             >
-              <div className="text-sm font-extrabold text-[#1a0b51]">3. Đăng thông báo chung</div>
-              <p className="text-xs text-[#5c5787] mt-1">
+              <div className="text-sm font-extrabold text-[#102A2A]">3. Đăng thông báo chung</div>
+              <p className="text-xs text-[#4B6565] mt-1">
                 Ghim thông báo lịch thi hoặc hướng dẫn học tập lên đầu trang cho mọi người dùng.
               </p>
             </button>
@@ -265,18 +271,18 @@ export default function AdminPortalPage() {
 
       {/* TAB 2: TÀI KHOẢN & PHÂN QUYỀN */}
       {activeTab === 'users' && (
-        <div className="rounded-2xl bg-white border border-[#e5e8fb] overflow-hidden">
-          <div className="p-4 border-b border-[#eef1ff] flex flex-wrap items-center justify-between gap-3">
+        <div className="rounded-2xl bg-white border border-[#D8E7E4] overflow-hidden">
+          <div className="p-4 border-b border-[#EDF5F3] flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap gap-2">
               {(['all', 'student', 'teacher', 'admin'] as const).map((r) => (
                 <button
                   key={r}
                   type="button"
                   onClick={() => setRoleFilter(r)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer ${
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer transition-colors ${
                     roleFilter === r
-                      ? 'bg-[#6538e9] text-white'
-                      : 'bg-[#f4f6ff] text-[#4b467a] hover:bg-[#ebefff]'
+                      ? 'bg-[#0D9488] text-white'
+                      : 'bg-[#EDF5F3] text-[#284747] hover:bg-[#DFF0ED]'
                   }`}
                 >
                   {r === 'all'
@@ -291,12 +297,12 @@ export default function AdminPortalPage() {
             </div>
 
             <div className="relative w-full sm:w-64">
-              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6e6a99]" />
+              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#4B6565]" />
               <input
                 value={userSearch}
                 onChange={(e) => setUserSearch(e.target.value)}
                 placeholder="Tìm tên, email, lớp..."
-                className="w-full h-9 pl-9 pr-3 rounded-xl border border-[#dce1fb] bg-[#f8f9ff] text-xs focus:outline-none focus:border-[#6538e9]"
+                className="w-full h-9 pl-9 pr-3 rounded-xl border border-[#D8E7E4] bg-[#F6FAF9] text-xs text-[#102A2A] focus:outline-none focus:border-[#0D9488]"
               />
             </div>
           </div>
@@ -304,7 +310,7 @@ export default function AdminPortalPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-sm">
               <thead>
-                <tr className="bg-[#f8f9ff] text-xs font-bold text-[#6e6a99] border-b border-[#eef1ff]">
+                <tr className="bg-[#F6FAF9] text-xs font-bold text-[#4B6565] border-b border-[#EDF5F3]">
                   <th className="py-3 px-4">Họ tên</th>
                   <th className="py-3 px-4">Email</th>
                   <th className="py-3 px-4">Lớp / Đơn vị</th>
@@ -312,28 +318,28 @@ export default function AdminPortalPage() {
                   <th className="py-3 px-4">Trạng thái</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#eef1ff]">
+              <tbody className="divide-y divide-[#EDF5F3]">
                 {filteredUsers.map((u) => {
                   const isSelf = u.id === profile.id;
                   const active = u.isActive !== false;
                   return (
-                    <tr key={u.id} className="hover:bg-[#fafbff]">
-                      <td className="py-3 px-4 font-bold text-[#1a0b51]">
+                    <tr key={u.id} className="hover:bg-[#F6FAF9]">
+                      <td className="py-3 px-4 font-bold text-[#102A2A]">
                         {u.fullName}{' '}
                         {isSelf && (
-                          <span className="text-[10px] px-1.5 py-0.5 rounded bg-violet-100 text-[#6538e9] ml-1">
+                          <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#E6F7F5] text-[#0F766E] ml-1">
                             Bạn
                           </span>
                         )}
                       </td>
-                      <td className="py-3 px-4 text-xs text-[#5c5787]">{u.email}</td>
-                      <td className="py-3 px-4 text-xs text-[#5c5787]">{u.className}</td>
+                      <td className="py-3 px-4 text-xs text-[#4B6565]">{u.email}</td>
+                      <td className="py-3 px-4 text-xs text-[#4B6565]">{u.className}</td>
                       <td className="py-3 px-4">
                         <select
                           disabled={isSelf}
                           value={u.role}
                           onChange={(e) => void handleRoleChange(u.id, e.target.value as UserRole)}
-                          className="h-8 px-2.5 rounded-lg border border-[#dce1fb] bg-white text-xs font-bold text-[#1a0b51] disabled:opacity-50"
+                          className="h-8 px-2.5 rounded-lg border border-[#D8E7E4] bg-white text-xs font-bold text-[#102A2A] disabled:opacity-50"
                         >
                           <option value="student">Học sinh</option>
                           <option value="teacher">Giáo viên</option>
@@ -345,9 +351,9 @@ export default function AdminPortalPage() {
                           type="button"
                           disabled={isSelf}
                           onClick={() => void handleToggleActive(u.id, !active)}
-                          className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold disabled:opacity-40 cursor-pointer ${
+                          className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold disabled:opacity-40 cursor-pointer transition-colors ${
                             active
-                              ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
+                              ? 'bg-[#E6F7F5] text-[#0F766E] hover:bg-[#D0F0EC]'
                               : 'bg-rose-50 text-rose-700 hover:bg-rose-100'
                           }`}
                         >
@@ -367,17 +373,17 @@ export default function AdminPortalPage() {
       {/* TAB 3: KIỂM DUYỆT NỘI DUNG */}
       {activeTab === 'content' && (
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-          <div className="rounded-2xl bg-white border border-[#e5e8fb] p-5 space-y-3">
-            <h2 className="text-base font-extrabold text-[#1a0b51] flex items-center gap-2">
-              <BookOpen size={18} className="text-[#6538e9]" />
+          <div className="rounded-2xl bg-white border border-[#D8E7E4] p-5 space-y-3">
+            <h2 className="text-base font-extrabold text-[#102A2A] flex items-center gap-2">
+              <BookOpen size={18} className="text-[#0D9488]" />
               <span>Kiểm duyệt Môn học ({subjects.length})</span>
             </h2>
-            <div className="divide-y divide-[#eef1ff]">
+            <div className="divide-y divide-[#EDF5F3]">
               {subjects.map((s) => (
                 <div key={s.id} className="py-3 flex items-center justify-between gap-3">
                   <div>
-                    <div className="text-sm font-extrabold text-[#1a0b51]">{s.title}</div>
-                    <div className="text-xs text-[#6e6a99]">
+                    <div className="text-sm font-extrabold text-[#102A2A]">{s.title}</div>
+                    <div className="text-xs text-[#4B6565]">
                       {s.code} • {s.grade} • {s.isPublished ? 'Đang hiện' : 'Đang ẩn'}
                     </div>
                   </div>
@@ -385,7 +391,7 @@ export default function AdminPortalPage() {
                     <button
                       type="button"
                       onClick={() => void updateSubject(s.id, { isPublished: !s.isPublished })}
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#f4f6ff] hover:bg-[#ebefff] text-xs font-bold text-[#211b55] cursor-pointer"
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#EDF5F3] hover:bg-[#DFF0ED] text-xs font-bold text-[#102A2A] cursor-pointer transition-colors"
                     >
                       {s.isPublished ? <EyeOff size={13} /> : <Eye size={13} />}
                       <span>{s.isPublished ? 'Ẩn' : 'Hiện'}</span>
@@ -404,17 +410,17 @@ export default function AdminPortalPage() {
             </div>
           </div>
 
-          <div className="rounded-2xl bg-white border border-[#e5e8fb] p-5 space-y-3">
-            <h2 className="text-base font-extrabold text-[#1a0b51] flex items-center gap-2">
-              <ClipboardCheck size={18} className="text-emerald-600" />
+          <div className="rounded-2xl bg-white border border-[#D8E7E4] p-5 space-y-3">
+            <h2 className="text-base font-extrabold text-[#102A2A] flex items-center gap-2">
+              <ClipboardCheck size={18} className="text-[#D97706]" />
               <span>Kiểm duyệt Đề kiểm tra ({quizzes.length})</span>
             </h2>
-            <div className="divide-y divide-[#eef1ff]">
+            <div className="divide-y divide-[#EDF5F3]">
               {quizzes.map((q) => (
                 <div key={q.id} className="py-3 flex items-center justify-between gap-3">
                   <div>
-                    <div className="text-sm font-extrabold text-[#1a0b51]">{q.title}</div>
-                    <div className="text-xs text-[#6e6a99]">
+                    <div className="text-sm font-extrabold text-[#102A2A]">{q.title}</div>
+                    <div className="text-xs text-[#4B6565] tabular-nums">
                       {q.questions.length} câu • {q.isPublished ? 'Đang mở' : 'Đang ẩn'}
                     </div>
                   </div>
@@ -422,7 +428,7 @@ export default function AdminPortalPage() {
                     <button
                       type="button"
                       onClick={() => void updateQuiz(q.id, { isPublished: !q.isPublished })}
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#f4f6ff] hover:bg-[#ebefff] text-xs font-bold text-[#211b55] cursor-pointer"
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#EDF5F3] hover:bg-[#DFF0ED] text-xs font-bold text-[#102A2A] cursor-pointer transition-colors"
                     >
                       {q.isPublished ? <EyeOff size={13} /> : <Eye size={13} />}
                       <span>{q.isPublished ? 'Ẩn' : 'Mở'}</span>
@@ -448,81 +454,81 @@ export default function AdminPortalPage() {
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
           <form
             onSubmit={(e) => void handleCreateAnnouncement(e)}
-            className="xl:col-span-5 rounded-2xl bg-white border border-[#e5e8fb] p-5 space-y-3.5"
+            className="xl:col-span-5 rounded-2xl bg-white border border-[#D8E7E4] p-5 space-y-3.5"
           >
-            <h2 className="text-base font-extrabold text-[#1a0b51]">Đăng thông báo toàn trường</h2>
+            <h2 className="text-base font-extrabold text-[#102A2A]">Đăng thông báo toàn trường</h2>
             <div>
-              <label className="block text-xs font-bold text-[#5c5787] mb-1">Tiêu đề *</label>
+              <label className="block text-xs font-bold text-[#4B6565] mb-1">Tiêu đề *</label>
               <input
                 required
                 value={annTitle}
                 onChange={(e) => setAnnTitle(e.target.value)}
                 placeholder="VD: Lịch kiểm tra định kỳ tuần 12"
-                className="w-full h-10 px-3 rounded-xl border border-[#dce1fb] bg-[#f8f9ff] text-sm focus:outline-none focus:border-[#6538e9]"
+                className="w-full h-10 px-3 rounded-xl border border-[#D8E7E4] bg-[#F6FAF9] text-sm text-[#102A2A] focus:outline-none focus:border-[#0D9488]"
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-[#5c5787] mb-1">Mức độ</label>
+              <label className="block text-xs font-bold text-[#4B6565] mb-1">Mức độ</label>
               <select
                 value={annLevel}
                 onChange={(e) => setAnnLevel(e.target.value as Announcement['level'])}
-                className="w-full h-10 px-3 rounded-xl border border-[#dce1fb] bg-[#f8f9ff] text-sm"
+                className="w-full h-10 px-3 rounded-xl border border-[#D8E7E4] bg-[#F6FAF9] text-sm text-[#102A2A]"
               >
-                <option value="info">Thông tin chung (Tím)</option>
+                <option value="info">Thông tin chung (Ngọc bích)</option>
                 <option value="success">Tin vui / Hoàn thành (Xanh lá)</option>
-                <option value="warning">Lưu ý quan trọng (Vàng)</option>
+                <option value="warning">Lưu ý quan trọng (Hổ phách)</option>
               </select>
             </div>
             <div>
-              <label className="block text-xs font-bold text-[#5c5787] mb-1">Nội dung *</label>
+              <label className="block text-xs font-bold text-[#4B6565] mb-1">Nội dung *</label>
               <textarea
                 required
                 rows={3}
                 value={annMessage}
                 onChange={(e) => setAnnMessage(e.target.value)}
                 placeholder="Nội dung hiển thị ở đầu trang..."
-                className="w-full p-3 rounded-xl border border-[#dce1fb] bg-[#f8f9ff] text-sm focus:outline-none focus:border-[#6538e9]"
+                className="w-full p-3 rounded-xl border border-[#D8E7E4] bg-[#F6FAF9] text-sm text-[#102A2A] focus:outline-none focus:border-[#0D9488]"
               />
             </div>
             <button
               type="submit"
-              className="w-full h-10 rounded-xl bg-[#6538e9] hover:bg-[#5329d1] text-white text-xs font-extrabold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+              className="w-full h-10 rounded-xl bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-extrabold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
             >
               <Plus size={15} />
               <span>Đăng thông báo</span>
             </button>
           </form>
 
-          <div className="xl:col-span-7 rounded-2xl bg-white border border-[#e5e8fb] p-5 space-y-3">
-            <h2 className="text-base font-extrabold text-[#1a0b51]">
+          <div className="xl:col-span-7 rounded-2xl bg-white border border-[#D8E7E4] p-5 space-y-3">
+            <h2 className="text-base font-extrabold text-[#102A2A]">
               Danh sách Thông báo ({announcements.length})
             </h2>
             {announcements.length === 0 ? (
-              <p className="text-xs text-[#6e6a99]">Chưa có thông báo nào.</p>
+              <p className="text-xs text-[#4B6565]">Chưa có thông báo nào.</p>
             ) : (
-              <div className="divide-y divide-[#eef1ff]">
+              <div className="divide-y divide-[#EDF5F3]">
                 {announcements.map((a) => (
                   <div key={a.id} className="py-3 flex items-start justify-between gap-3">
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="text-sm font-extrabold text-[#1a0b51]">{a.title}</span>
+                        <span className="text-sm font-extrabold text-[#102A2A]">{a.title}</span>
                         <span
                           className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
                             a.isActive
-                              ? 'bg-emerald-50 text-emerald-700'
+                              ? 'bg-[#E6F7F5] text-[#0F766E]'
                               : 'bg-slate-100 text-slate-600'
                           }`}
                         >
                           {a.isActive ? 'Đang ghim' : 'Đã tắt'}
                         </span>
                       </div>
-                      <p className="text-xs text-[#5c5787] mt-1">{a.message}</p>
+                      <p className="text-xs text-[#4B6565] mt-1">{a.message}</p>
                     </div>
                     <div className="flex items-center gap-1.5 shrink-0">
                       <button
                         type="button"
                         onClick={() => void toggleAnnouncement(a.id, !a.isActive)}
-                        className="px-2.5 py-1.5 rounded-lg bg-[#f4f6ff] hover:bg-[#ebefff] text-xs font-bold text-[#211b55] cursor-pointer"
+                        className="px-2.5 py-1.5 rounded-lg bg-[#EDF5F3] hover:bg-[#DFF0ED] text-xs font-bold text-[#102A2A] cursor-pointer transition-colors"
                       >
                         {a.isActive ? 'Tắt' : 'Bật'}
                       </button>
@@ -542,6 +548,6 @@ export default function AdminPortalPage() {
           </div>
         </div>
       )}
-    </div>
+    </StaggerSection>
   );
 }

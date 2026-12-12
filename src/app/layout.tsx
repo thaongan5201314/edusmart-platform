@@ -11,15 +11,15 @@ const beVietnamPro = Be_Vietnam_Pro({
 });
 
 export const metadata: Metadata = {
-  title: 'EduSmart Hub — Nền tảng Học tập & Kiểm tra Đa môn',
+  title: 'VinaStudy — Nền tảng Học tập & Kiểm tra Đa môn',
   description:
-    'Hệ thống học tập, luyện đề kiểm tra đa môn và gia sư AI với Next.js, Supabase và Gemini.',
+    'Hệ thống học tập, luyện đề kiểm tra đa môn và gia sư AI VinaBot với Next.js, Supabase và Gemini.',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="vi" className={beVietnamPro.variable}>
-      <body className="antialiased selection:bg-[#6538e9] selection:text-white">
+      <body className="antialiased">
         <EduProvider>
           <AppShell>{children}</AppShell>
         </EduProvider>

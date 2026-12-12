@@ -8,7 +8,6 @@ import {
   BookOpen,
   Bot,
   ClipboardCheck,
-  GraduationCap,
   Home,
   Layers,
   ShieldCheck,
@@ -16,6 +15,7 @@ import {
   X,
 } from 'lucide-react';
 import { useEdu } from '@/lib/store';
+import { BrandLogo } from '@/components/common/BrandLogo';
 
 interface SidebarProps {
   isOpenMobile: boolean;
@@ -58,7 +58,7 @@ export function Sidebar({ isOpenMobile, onCloseMobile }: SidebarProps) {
         },
         {
           href: '/ai-tutor',
-          label: 'Trợ lý AI',
+          label: 'Trợ lý VinaBot',
           icon: Bot,
           match: (p: string) => p.startsWith('/ai-tutor'),
         },
@@ -92,7 +92,7 @@ export function Sidebar({ isOpenMobile, onCloseMobile }: SidebarProps) {
         },
         {
           href: '/ai-tutor',
-          label: 'Trợ lý AI',
+          label: 'Trợ lý VinaBot',
           icon: Bot,
           match: (p: string) => p.startsWith('/ai-tutor'),
         },
@@ -119,7 +119,7 @@ export function Sidebar({ isOpenMobile, onCloseMobile }: SidebarProps) {
         },
         {
           href: '/ai-tutor',
-          label: 'Trợ lý AI',
+          label: 'Trợ lý VinaBot',
           icon: Bot,
           match: (p: string) => p.startsWith('/ai-tutor'),
         },
@@ -132,12 +132,12 @@ export function Sidebar({ isOpenMobile, onCloseMobile }: SidebarProps) {
           type="button"
           aria-label="Đóng menu"
           onClick={onCloseMobile}
-          className="fixed inset-0 z-40 bg-[#100b2f]/60 backdrop-blur-sm lg:hidden"
+          className="fixed inset-0 z-40 bg-[#0A1D1C]/60 backdrop-blur-sm lg:hidden"
         />
       )}
 
       <aside
-        className={`fixed lg:sticky top-0 left-0 z-50 h-dvh w-[230px] shrink-0 flex flex-col text-white border-r border-white/10 overflow-y-auto bg-[linear-gradient(165deg,#2c137d_0%,#23105f_48%,#1a0b51_100%)] shadow-[7px_0_28px_rgba(31,15,95,0.14)] transition-transform duration-300 ${
+        className={`fixed lg:sticky top-0 left-0 z-50 h-dvh w-[236px] shrink-0 flex flex-col text-white border-r border-[#1B4240] overflow-y-auto bg-[#0F2928] transition-transform duration-300 ${
           isOpenMobile ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
         }`}
       >
@@ -145,7 +145,7 @@ export function Sidebar({ isOpenMobile, onCloseMobile }: SidebarProps) {
           type="button"
           onClick={onCloseMobile}
           aria-label="Đóng thanh điều hướng"
-          className="lg:hidden absolute right-3 top-3 text-white/80 hover:text-white"
+          className="lg:hidden absolute right-3 top-3 text-[#B7D5D2] hover:text-white cursor-pointer"
         >
           <X size={20} />
         </button>
@@ -153,23 +153,12 @@ export function Sidebar({ isOpenMobile, onCloseMobile }: SidebarProps) {
         <Link
           href={isAdmin ? '/admin' : isTeacher ? '/teacher' : '/'}
           onClick={onCloseMobile}
-          className="pt-6 pb-5 px-4 flex flex-col items-center text-center group"
+          className="pt-6 pb-5 px-4 border-b border-[#1A3F3D] flex items-center"
         >
-          <span className="relative inline-flex items-center justify-center mb-2.5">
-            <span className="absolute inset-0 rounded-2xl bg-[#4bc3ff]/30 blur-xl scale-125" />
-            <span className="relative w-12 h-12 rounded-2xl bg-[linear-gradient(135deg,#6538e9,#4ce6ff)] flex items-center justify-center shadow-[0_7px_18px_rgba(5,2,39,0.35)] group-hover:scale-105 transition-transform">
-              <GraduationCap size={26} className="text-white" />
-            </span>
-          </span>
-          <span className="text-[19px] font-extrabold tracking-tight leading-tight">
-            EduSmart <span className="text-[#FFD44D]">Hub</span>
-          </span>
-          <span className="text-[11px] text-[#d6cdfd] font-medium mt-1">
-            Học & Kiểm tra Đa môn
-          </span>
+          <BrandLogo variant="dark" />
         </Link>
 
-        <nav aria-label="Điều hướng chính" className="px-3 mt-2 flex flex-col gap-1.5 flex-1">
+        <nav aria-label="Điều hướng chính" className="px-3 mt-4 flex flex-col gap-1 flex-1">
           {navItems.map((item) => {
             const Icon = item.icon;
             const active = item.match(pathname);
@@ -178,16 +167,13 @@ export function Sidebar({ isOpenMobile, onCloseMobile }: SidebarProps) {
                 key={item.href}
                 href={item.href}
                 onClick={onCloseMobile}
-                className={`relative w-full min-h-[44px] flex items-center gap-3 rounded-[13px] px-3.5 text-[13.5px] transition-all duration-200 ${
+                className={`relative w-full min-h-[42px] flex items-center gap-3 rounded-xl px-3.5 text-[13.5px] transition-colors duration-200 ${
                   active
-                    ? 'bg-[linear-gradient(90deg,#9257ff,#67acfa)] shadow-[0_5px_17px_rgba(116,66,243,0.44)] text-white font-bold'
-                    : 'text-[#d3c8ff] hover:text-white hover:bg-white/10 font-semibold'
+                    ? 'bg-[#0D9488] text-white font-bold shadow-[0_6px_16px_rgba(13,148,136,0.28)]'
+                    : 'text-[#B7D5D2] hover:text-white hover:bg-[#163837] font-semibold'
                 }`}
               >
-                {active && (
-                  <span className="absolute left-0 top-2 bottom-2 w-[4px] rounded-r-full bg-[#4ce6ff] shadow-[0_0_10px_#4ce6ff]" />
-                )}
-                <Icon size={19} strokeWidth={active ? 2.5 : 2} className="shrink-0" />
+                <Icon size={18} strokeWidth={active ? 2.4 : 2} className="shrink-0" />
                 <span>{item.label}</span>
               </Link>
             );
@@ -197,17 +183,18 @@ export function Sidebar({ isOpenMobile, onCloseMobile }: SidebarProps) {
         <Link
           href="/ai-tutor"
           onClick={onCloseMobile}
-          className="m-3 mt-auto rounded-2xl p-4 bg-white/10 hover:bg-white/15 border border-white/15 transition-colors group"
+          className="m-3 mt-auto rounded-2xl p-4 bg-[#163837] hover:bg-[#1D4645] border border-[#245654] transition-colors group"
         >
-          <div className="flex items-center gap-2 text-[#4ce6ff] text-xs font-bold uppercase tracking-wider mb-1.5">
+          <div className="flex items-center gap-2 text-[#5EEAD4] text-xs font-bold mb-1.5">
             <Sparkles size={14} />
-            <span>EduBot Gia Sư</span>
+            <span>Gia sư VinaBot</span>
           </div>
-          <p className="text-[13px] font-semibold text-white leading-snug">
+          <p className="text-[13px] font-medium text-[#E2F1EF] leading-snug">
             Hỏi đáp từng bước theo đúng môn đang học
           </p>
-          <span className="inline-block mt-2.5 text-xs font-bold text-[#FFD44D] group-hover:translate-x-0.5 transition-transform">
-            Mở trợ lý AI →
+          <span className="inline-flex items-center gap-1 mt-2.5 text-xs font-bold text-[#F59E0B] group-hover:translate-x-0.5 transition-transform">
+            <span>Mở trợ lý AI</span>
+            <span aria-hidden="true">→</span>
           </span>
         </Link>
       </aside>

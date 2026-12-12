@@ -9,7 +9,7 @@ import type {
 
 export const DEMO_STUDENT_PROFILE: UserProfile = {
   id: 'demo-student-1',
-  email: 'an.nguyen@edusmart.edu.vn',
+  email: 'an.nguyen@vinastudy.edu.vn',
   fullName: 'Nguyễn Minh An',
   role: 'student',
   className: '8A',
@@ -18,7 +18,7 @@ export const DEMO_STUDENT_PROFILE: UserProfile = {
 
 export const DEMO_TEACHER_PROFILE: UserProfile = {
   id: 'demo-teacher-1',
-  email: 'giaovien@edusmart.edu.vn',
+  email: 'giaovien@vinastudy.edu.vn',
   fullName: 'Cô Trần Thanh Hà',
   role: 'teacher',
   className: 'Phụ trách đa môn',
@@ -28,7 +28,7 @@ export const DEMO_TEACHER_PROFILE: UserProfile = {
 
 export const DEMO_ADMIN_PROFILE: UserProfile = {
   id: 'demo-admin-1',
-  email: 'admin@edusmart.edu.vn',
+  email: 'admin@vinastudy.edu.vn',
   fullName: 'Quản trị viên Hệ thống',
   role: 'admin',
   className: 'Ban quản trị',
@@ -41,7 +41,7 @@ export const SEED_USERS: UserProfile[] = [
   DEMO_TEACHER_PROFILE,
   {
     id: 'demo-teacher-2',
-    email: 'thaynam.toan@edusmart.edu.vn',
+    email: 'thaynam.toan@vinastudy.edu.vn',
     fullName: 'Thầy Nguyễn Hoàng Nam',
     role: 'teacher',
     className: 'Tổ Toán - Tin',
@@ -52,7 +52,7 @@ export const SEED_USERS: UserProfile[] = [
   { ...DEMO_STUDENT_PROFILE, isActive: true, createdAt: '2026-09-02T08:00:00.000Z' },
   {
     id: 'demo-student-2',
-    email: 'ngoc.le@edusmart.edu.vn',
+    email: 'ngoc.le@vinastudy.edu.vn',
     fullName: 'Lê Bảo Ngọc',
     role: 'student',
     className: '8A',
@@ -62,7 +62,7 @@ export const SEED_USERS: UserProfile[] = [
   },
   {
     id: 'demo-student-3',
-    email: 'minh.tran@edusmart.edu.vn',
+    email: 'minh.tran@vinastudy.edu.vn',
     fullName: 'Trần Gia Minh',
     role: 'student',
     className: '8B',
@@ -91,7 +91,7 @@ export const SEED_SUBJECTS: Subject[] = [
     grade: 'Khối 8',
     description:
       'Sắp xếp, lọc dữ liệu bảng tính, trực quan hóa biểu đồ và thực hành an toàn thông tin số.',
-    color: '#6538e9',
+    color: '#0D9488',
     teacherId: 'demo-teacher-1',
     isPublished: true,
     createdAt: '2026-09-01T08:00:00.000Z',

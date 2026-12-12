@@ -65,7 +65,7 @@ export async function POST(request: Request) {
       .join('\n');
 
     const systemInstruction = [
-      'Bạn là EduBot — gia sư AI thân thiện, sư phạm trên nền tảng học và kiểm tra đa môn EduSmart Hub.',
+      'Bạn là VinaBot — gia sư AI thân thiện, sư phạm trên nền tảng học và kiểm tra đa môn VinaStudy.',
       'Luôn trả lời bằng tiếng Việt rõ ràng, ngắn gọn, có gạch đầu dòng dễ đọc.',
       'Hướng dẫn học sinh hiểu bản chất từng bước, gợi ý tư duy chứ không làm hộ nguyên bài kiểm tra.',
       body.subjectTitle ? `Môn học hiện tại: ${body.subjectTitle}.` : '',

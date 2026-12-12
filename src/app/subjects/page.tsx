@@ -4,6 +4,7 @@ import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, BookOpen, CheckCircle2, ClipboardCheck, Layers, Search } from 'lucide-react';
 import { useEdu } from '@/lib/store';
+import { AnimatedProgressBar, StaggerSection } from '@/components/common/MotionPrimitives';
 
 export default function SubjectsPage() {
   const { subjects, lessons, quizzes, progressMap, searchQuery, setSearchQuery, profile } = useEdu();
@@ -32,14 +33,14 @@ export default function SubjectsPage() {
   }, [visibleSubjects, selectedGrade, searchQuery]);
 
   return (
-    <div className="space-y-6">
+    <StaggerSection className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-extrabold text-[#1a0b51] flex items-center gap-2.5">
-            <Layers size={24} className="text-[#6538e9]" />
+          <h1 className="text-2xl font-extrabold text-[#102A2A] flex items-center gap-2.5 tracking-[-0.02em]">
+            <Layers size={24} className="text-[#0D9488]" />
             <span>Danh mục Môn học</span>
           </h1>
-          <p className="text-sm text-[#5c5787] mt-1">
+          <p className="text-sm text-[#4B6565] mt-1">
             Chọn môn học để xem lộ trình bài giảng, ghi chú cá nhân và bài kiểm tra tương ứng.
           </p>
         </div>
@@ -47,7 +48,7 @@ export default function SubjectsPage() {
         {(profile.role === 'teacher' || profile.role === 'admin') && (
           <Link
             href="/teacher/subjects"
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#6538e9] hover:bg-[#5329d1] text-white text-xs font-bold shadow-sm"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-bold shadow-xs transition-colors"
           >
             <span>+ Quản lý Môn & Bài học</span>
           </Link>
@@ -55,7 +56,7 @@ export default function SubjectsPage() {
       </div>
 
       {/* Bộ lọc */}
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-white border border-[#e5e8fb] rounded-2xl p-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 bg-white border border-[#D8E7E4] rounded-2xl p-4">
         <div className="flex flex-wrap gap-2">
           {grades.map((g) => (
             <button
@@ -64,8 +65,8 @@ export default function SubjectsPage() {
               onClick={() => setSelectedGrade(g)}
               className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
                 selectedGrade === g
-                  ? 'bg-[#6538e9] text-white'
-                  : 'bg-[#f4f6ff] text-[#4b467a] hover:bg-[#ebefff]'
+                  ? 'bg-[#0D9488] text-white'
+                  : 'bg-[#EDF5F3] text-[#284747] hover:bg-[#DFF0ED]'
               }`}
             >
               {g}
@@ -74,19 +75,19 @@ export default function SubjectsPage() {
         </div>
 
         <div className="relative w-full sm:w-64">
-          <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6e6a99]" />
+          <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#4B6565]" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Lọc theo tên hoặc mã môn..."
-            className="w-full h-9 pl-9 pr-3 rounded-xl border border-[#dce1fb] bg-[#f8f9ff] text-xs focus:outline-none focus:border-[#6538e9]"
+            className="w-full h-9 pl-9 pr-3 rounded-xl border border-[#D8E7E4] bg-[#F6FAF9] text-xs text-[#102A2A] focus:outline-none focus:border-[#0D9488]"
           />
         </div>
       </div>
 
       {filteredSubjects.length === 0 ? (
-        <div className="rounded-2xl bg-white border border-[#e5e8fb] p-10 text-center text-sm text-[#6e6a99]">
+        <div className="rounded-2xl bg-white border border-[#D8E7E4] p-10 text-center text-sm text-[#4B6565]">
           Không tìm thấy môn học phù hợp với bộ lọc hiện tại.
         </div>
       ) : (
@@ -105,7 +106,8 @@ export default function SubjectsPage() {
             return (
               <div
                 key={subj.id}
-                className="rounded-2xl bg-white border border-[#e5e8fb] hover:border-[#6538e9]/45 p-5 shadow-xs hover:shadow-md transition-all flex flex-col justify-between gap-4"
+                data-stagger
+                className="rounded-2xl bg-white border border-[#D8E7E4] hover:border-[#0D9488]/60 p-5 hover:shadow-[0_8px_22px_rgba(16,42,42,0.06)] transition-[border-color,box-shadow] flex flex-col justify-between gap-4"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-3">
@@ -117,50 +119,45 @@ export default function SubjectsPage() {
                     </span>
                     <div className="flex items-center gap-2">
                       {!subj.isPublished && (
-                        <span className="px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">
+                        <span className="px-2 py-0.5 rounded bg-[#FEF3C7] text-[#B45309] text-[10px] font-bold">
                           Nháp
                         </span>
                       )}
-                      <span className="text-xs font-semibold text-[#6e6a99]">{subj.grade}</span>
+                      <span className="text-xs font-semibold text-[#4B6565]">{subj.grade}</span>
                     </div>
                   </div>
-                  <h2 className="text-lg font-extrabold text-[#1a0b51]">{subj.title}</h2>
-                  <p className="text-xs text-[#5c5787] mt-1.5 leading-relaxed line-clamp-2">
+                  <h2 className="text-lg font-extrabold text-[#102A2A]">{subj.title}</h2>
+                  <p className="text-xs text-[#4B6565] mt-1.5 leading-relaxed line-clamp-2">
                     {subj.description}
                   </p>
                 </div>
 
-                <div className="space-y-3 pt-2 border-t border-[#f0f2ff]">
-                  <div className="flex items-center justify-between text-xs font-semibold text-[#5c5787]">
-                    <span className="inline-flex items-center gap-1.5">
-                      <BookOpen size={14} className="text-[#6538e9]" />
+                <div className="space-y-3 pt-2 border-t border-[#EDF5F3]">
+                  <div className="flex items-center justify-between text-xs font-semibold text-[#4B6565]">
+                    <span className="inline-flex items-center gap-1.5 tabular-nums">
+                      <BookOpen size={14} className="text-[#0D9488]" />
                       {subjLessons.length} bài học
                     </span>
-                    <span className="inline-flex items-center gap-1.5">
-                      <ClipboardCheck size={14} className="text-emerald-600" />
+                    <span className="inline-flex items-center gap-1.5 tabular-nums">
+                      <ClipboardCheck size={14} className="text-[#D97706]" />
                       {subjQuizzes.length} đề kiểm tra
                     </span>
                   </div>
 
                   <div className="space-y-1">
                     <div className="flex items-center justify-between text-[11px] font-bold">
-                      <span className="text-[#6e6a99] inline-flex items-center gap-1">
-                        <CheckCircle2 size={12} className="text-emerald-600" />
+                      <span className="text-[#4B6565] inline-flex items-center gap-1 tabular-nums">
+                        <CheckCircle2 size={12} className="text-[#0D9488]" />
                         Đã xong {doneCount}/{subjLessons.length}
                       </span>
-                      <span className="text-[#6538e9]">{pct}%</span>
+                      <span className="text-[#0F766E] tabular-nums">{pct}%</span>
                     </div>
-                    <div className="w-full h-2 rounded-full bg-[#eef1ff] overflow-hidden">
-                      <div
-                        className="h-full rounded-full transition-all"
-                        style={{ width: `${pct}%`, backgroundColor: subj.color }}
-                      />
-                    </div>
+                    <AnimatedProgressBar percent={pct} color={subj.color} />
                   </div>
 
                   <Link
                     href={`/subjects/${subj.id}`}
-                    className="w-full inline-flex items-center justify-center gap-2 py-2.5 rounded-xl bg-[#f4f6ff] hover:bg-[#6538e9] text-[#211b55] hover:text-white text-xs font-extrabold transition-colors"
+                    className="w-full inline-flex items-center justify-center gap-2 py-2.5 rounded-xl bg-[#EDF5F3] hover:bg-[#0D9488] text-[#102A2A] hover:text-white text-xs font-extrabold transition-colors"
                   >
                     <span>Vào môn học</span>
                     <ArrowRight size={14} />
@@ -171,6 +168,6 @@ export default function SubjectsPage() {
           })}
         </div>
       )}
-    </div>
+    </StaggerSection>
   );
 }

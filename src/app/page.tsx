@@ -16,6 +16,11 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import { useEdu } from '@/lib/store';
+import {
+  AnimatedNumber,
+  AnimatedProgressBar,
+  StaggerSection,
+} from '@/components/common/MotionPrimitives';
 
 export default function HomePage() {
   const { profile, subjects, lessons, progressMap, quizzes, attempts, badges } = useEdu();
@@ -80,19 +85,19 @@ export default function HomePage() {
   }, [publishedLessons, progressMap]);
 
   return (
-    <div className="space-y-6">
+    <StaggerSection className="space-y-6">
       {(profile.role === 'teacher' || profile.role === 'admin') && (
-        <div className="rounded-2xl bg-violet-50 border border-violet-200 px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
-          <div className="text-sm font-medium text-[#211b55]">
+        <div className="rounded-2xl bg-[#E6F7F5] border border-[#B2E6DF] px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+          <div className="text-sm font-medium text-[#102A2A]">
             Bạn đang bật vai trò{' '}
-            <strong className="text-[#6538e9]">
+            <strong className="text-[#0F766E]">
               {profile.role === 'admin' ? 'Quản trị viên (Admin)' : 'Giáo viên'}
             </strong>{' '}
             và xem giao diện trang chủ học sinh.
           </div>
           <Link
             href={profile.role === 'admin' ? '/admin' : '/teacher'}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#6538e9] text-white text-xs font-bold hover:bg-[#5329d1]"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0D9488] text-white text-xs font-bold hover:bg-[#0F766E] transition-colors"
           >
             <span>{profile.role === 'admin' ? 'Về Trang Quản trị' : 'Về Tổng quan Giáo viên'}</span>
             <ArrowRight size={14} />
@@ -101,25 +106,31 @@ export default function HomePage() {
       )}
 
       {/* Hero Banner */}
-      <section className="relative overflow-hidden rounded-3xl bg-[linear-gradient(125deg,#2c137d_0%,#582be8_55%,#3b82f6_100%)] text-white p-6 sm:p-8 shadow-[0_14px_34px_rgba(44,19,125,0.22)]">
-        <div className="absolute -right-12 -top-12 w-64 h-64 rounded-full bg-[#4ce6ff]/20 blur-2xl pointer-events-none" />
+      <section
+        data-stagger
+        className="relative overflow-hidden rounded-2xl bg-[#0F2928] text-white p-6 sm:p-8 border border-[#1E4745] shadow-[0_12px_30px_rgba(15,41,40,0.16)]"
+      >
+        <div
+          className="absolute -right-14 -top-14 w-72 h-72 rounded-full pointer-events-none"
+          style={{ background: 'radial-gradient(circle, rgba(13,148,136,0.34) 0%, transparent 70%)' }}
+        />
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="max-w-2xl space-y-3">
-            <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-xs font-bold text-[#FFD44D]">
+            <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#163837] border border-[#245654] text-xs font-bold text-[#F59E0B]">
               <Sparkles size={14} />
               <span>Nền tảng học & kiểm tra đa môn thông minh</span>
             </span>
-            <h1 className="text-2xl sm:text-3xl font-extrabold leading-tight">
+            <h1 className="text-2xl sm:text-3xl font-extrabold leading-tight tracking-[-0.02em]">
               Chào {profile.fullName}, sẵn sàng chinh phục kiến thức hôm nay!
             </h1>
-            <p className="text-sm sm:text-base text-white/85 leading-relaxed">
-              Học bài theo chặng rõ ràng, làm đề kiểm tra có chấm điểm tức thì và hỏi đáp từng bước cùng Gia sư AI.
+            <p className="text-sm sm:text-base text-[#C4DFDC] leading-relaxed">
+              Học bài theo chặng rõ ràng, làm đề kiểm tra có chấm điểm tức thì và hỏi đáp từng bước cùng Gia sư VinaBot.
             </p>
             <div className="pt-2 flex flex-wrap gap-3">
               {nextLesson ? (
                 <Link
                   href={`/lessons/${nextLesson.id}`}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#FFD44D] hover:bg-[#facc33] text-[#1a0b51] text-sm font-extrabold shadow-sm transition-transform hover:-translate-y-0.5"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#F59E0B] hover:bg-[#D97706] text-[#102A2A] text-sm font-extrabold shadow-xs transition-colors"
                 >
                   <span>Học bài tiếp theo</span>
                   <ArrowRight size={16} />
@@ -127,26 +138,30 @@ export default function HomePage() {
               ) : null}
               <Link
                 href="/quizzes"
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-sm font-bold backdrop-blur-sm transition-colors"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#163837] hover:bg-[#1E4A48] border border-[#285E5C] text-white text-sm font-bold transition-colors"
               >
-                <ClipboardCheck size={16} />
+                <ClipboardCheck size={16} className="text-[#5EEAD4]" />
                 <span>Làm bài kiểm tra</span>
               </Link>
             </div>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 gap-3 shrink-0">
-            <div className="rounded-2xl bg-white/12 border border-white/15 p-4 backdrop-blur-sm">
-              <div className="text-xs text-white/75 font-medium">Tiến độ hoàn thành</div>
-              <div className="text-2xl font-extrabold mt-1">{progressPercent}%</div>
-              <div className="text-[11px] text-[#4ce6ff] mt-0.5">
+          <div className="grid grid-cols-2 gap-3 shrink-0">
+            <div className="rounded-2xl bg-[#163837] border border-[#245654] p-4">
+              <div className="text-xs text-[#A7CBC7] font-medium">Tiến độ hoàn thành</div>
+              <div className="text-2xl font-extrabold mt-1">
+                <AnimatedNumber value={progressPercent} suffix="%" />
+              </div>
+              <div className="text-[11px] text-[#5EEAD4] mt-0.5 tabular-nums">
                 {completedCount}/{publishedLessons.length} bài học
               </div>
             </div>
-            <div className="rounded-2xl bg-white/12 border border-white/15 p-4 backdrop-blur-sm">
-              <div className="text-xs text-white/75 font-medium">Điểm TB kiểm tra</div>
-              <div className="text-2xl font-extrabold mt-1">{avgScore}/100</div>
-              <div className="text-[11px] text-[#FFD44D] mt-0.5">
+            <div className="rounded-2xl bg-[#163837] border border-[#245654] p-4">
+              <div className="text-xs text-[#A7CBC7] font-medium">Điểm TB kiểm tra</div>
+              <div className="text-2xl font-extrabold mt-1">
+                <AnimatedNumber value={avgScore} suffix="/100" />
+              </div>
+              <div className="text-[11px] text-[#F59E0B] mt-0.5 tabular-nums">
                 {attempts.length} lượt đã nộp
               </div>
             </div>
@@ -161,23 +176,19 @@ export default function HomePage() {
           return (
             <div
               key={item.stage}
-              className="rounded-2xl bg-white border border-[#e5e8fb] p-5 shadow-xs flex flex-col justify-between gap-3"
+              data-stagger
+              className="rounded-2xl bg-white border border-[#D8E7E4] p-5 flex flex-col justify-between gap-3"
             >
               <div>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-sm font-extrabold text-[#1a0b51]">{item.label}</span>
-                  <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-[#f4f6ff] text-[#6538e9]">
+                  <span className="text-sm font-extrabold text-[#102A2A]">{item.label}</span>
+                  <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-[#E6F7F5] text-[#0F766E] tabular-nums">
                     {item.done}/{item.total} bài
                   </span>
                 </div>
-                <p className="text-xs text-[#6e6a99] mt-1.5">{item.desc}</p>
+                <p className="text-xs text-[#4B6565] mt-1.5">{item.desc}</p>
               </div>
-              <div className="w-full h-2 rounded-full bg-[#eef1ff] overflow-hidden">
-                <div
-                  className="h-full rounded-full bg-[linear-gradient(90deg,#6538e9,#4ce6ff)] transition-all duration-300"
-                  style={{ width: `${pct}%` }}
-                />
-              </div>
+              <AnimatedProgressBar percent={pct} color="#0D9488" />
             </div>
           );
         })}
@@ -187,13 +198,13 @@ export default function HomePage() {
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
         <section className="xl:col-span-8 space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-extrabold text-[#1a0b51] flex items-center gap-2">
-              <Layers size={20} className="text-[#6538e9]" />
+            <h2 className="text-lg font-extrabold text-[#102A2A] flex items-center gap-2">
+              <Layers size={20} className="text-[#0D9488]" />
               <span>Các môn học của bạn</span>
             </h2>
             <Link
               href="/subjects"
-              className="text-xs font-bold text-[#6538e9] hover:underline flex items-center gap-1"
+              className="text-xs font-bold text-[#0D9488] hover:text-[#0F766E] hover:underline flex items-center gap-1"
             >
               <span>Xem tất cả ({publishedSubjects.length})</span>
               <ArrowRight size={14} />
@@ -210,7 +221,8 @@ export default function HomePage() {
                 <Link
                   key={subj.id}
                   href={`/subjects/${subj.id}`}
-                  className="group rounded-2xl bg-white border border-[#e5e8fb] hover:border-[#6538e9]/40 p-5 shadow-xs hover:shadow-md transition-all flex flex-col justify-between gap-4"
+                  data-stagger
+                  className="group rounded-2xl bg-white border border-[#D8E7E4] hover:border-[#0D9488]/60 p-5 hover:shadow-[0_8px_22px_rgba(16,42,42,0.06)] transition-[border-color,box-shadow] flex flex-col justify-between gap-4"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2 mb-3">
@@ -220,27 +232,22 @@ export default function HomePage() {
                       >
                         {subj.code || 'MÔN HỌC'}
                       </span>
-                      <span className="text-xs font-semibold text-[#6e6a99]">{subj.grade}</span>
+                      <span className="text-xs font-semibold text-[#4B6565]">{subj.grade}</span>
                     </div>
-                    <h3 className="text-base font-extrabold text-[#1a0b51] group-hover:text-[#6538e9] transition-colors">
+                    <h3 className="text-base font-extrabold text-[#102A2A] group-hover:text-[#0D9488] transition-colors">
                       {subj.title}
                     </h3>
-                    <p className="text-xs text-[#5c5787] mt-1.5 line-clamp-2">{subj.description}</p>
+                    <p className="text-xs text-[#4B6565] mt-1.5 line-clamp-2">{subj.description}</p>
                   </div>
 
                   <div className="space-y-1.5">
                     <div className="flex items-center justify-between text-xs font-semibold">
-                      <span className="text-[#6e6a99]">
+                      <span className="text-[#4B6565] tabular-nums">
                         {done}/{subjLessons.length} bài hoàn thành
                       </span>
-                      <span className="text-[#6538e9] font-bold">{pct}%</span>
+                      <span className="text-[#0F766E] font-bold tabular-nums">{pct}%</span>
                     </div>
-                    <div className="w-full h-2 rounded-full bg-[#eef1ff] overflow-hidden">
-                      <div
-                        className="h-full rounded-full transition-all"
-                        style={{ width: `${pct}%`, backgroundColor: subj.color }}
-                      />
-                    </div>
+                    <AnimatedProgressBar percent={pct} color={subj.color} />
                   </div>
                 </Link>
               );
@@ -248,17 +255,17 @@ export default function HomePage() {
           </div>
 
           {/* Bài kiểm tra gần đây */}
-          <div className="rounded-2xl bg-white border border-[#e5e8fb] p-5 shadow-xs space-y-4">
+          <div data-stagger className="rounded-2xl bg-white border border-[#D8E7E4] p-5 space-y-4">
             <div className="flex items-center justify-between">
-              <h2 className="text-base font-extrabold text-[#1a0b51] flex items-center gap-2">
-                <ClipboardCheck size={18} className="text-[#6538e9]" />
+              <h2 className="text-base font-extrabold text-[#102A2A] flex items-center gap-2">
+                <ClipboardCheck size={18} className="text-[#0D9488]" />
                 <span>Đề kiểm tra sẵn sàng</span>
               </h2>
-              <Link href="/quizzes" className="text-xs font-bold text-[#6538e9] hover:underline">
+              <Link href="/quizzes" className="text-xs font-bold text-[#0D9488] hover:underline">
                 Tất cả đề thi →
               </Link>
             </div>
-            <div className="divide-y divide-[#eef1ff]">
+            <div className="divide-y divide-[#EDF5F3]">
               {publishedQuizzes.slice(0, 3).map((quiz) => {
                 const subj = subjects.find((s) => s.id === quiz.subjectId);
                 return (
@@ -268,18 +275,18 @@ export default function HomePage() {
                   >
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="text-xs font-bold px-2 py-0.5 rounded bg-[#f4f6ff] text-[#6538e9]">
+                        <span className="text-xs font-bold px-2 py-0.5 rounded bg-[#E6F7F5] text-[#0F766E]">
                           {subj?.title ?? 'Môn học'}
                         </span>
-                        <span className="text-xs text-[#6e6a99] inline-flex items-center gap-1">
+                        <span className="text-xs text-[#4B6565] inline-flex items-center gap-1 tabular-nums">
                           <Clock size={12} /> {quiz.timeLimitMinutes} phút • {quiz.questions.length} câu
                         </span>
                       </div>
-                      <p className="text-sm font-bold text-[#1a0b51] mt-1">{quiz.title}</p>
+                      <p className="text-sm font-bold text-[#102A2A] mt-1">{quiz.title}</p>
                     </div>
                     <Link
                       href={`/quizzes/${quiz.id}`}
-                      className="px-3.5 py-2 rounded-xl bg-[#6538e9] hover:bg-[#5227cf] text-white text-xs font-bold transition-colors"
+                      className="px-3.5 py-2 rounded-xl bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-bold transition-colors"
                     >
                       Làm bài ngay
                     </Link>
@@ -292,13 +299,13 @@ export default function HomePage() {
 
         {/* Cột phải: Huy hiệu + Widget Trợ lý AI */}
         <aside className="xl:col-span-4 space-y-5">
-          <div className="rounded-2xl bg-white border border-[#e5e8fb] p-5 shadow-xs space-y-4">
+          <div data-stagger className="rounded-2xl bg-white border border-[#D8E7E4] p-5 space-y-4">
             <div className="flex items-center justify-between">
-              <h2 className="text-base font-extrabold text-[#1a0b51] flex items-center gap-2">
-                <Award size={18} className="text-amber-500" />
+              <h2 className="text-base font-extrabold text-[#102A2A] flex items-center gap-2">
+                <Award size={18} className="text-[#D97706]" />
                 <span>Huy hiệu học tập</span>
               </h2>
-              <Link href="/analytics" className="text-xs font-bold text-[#6538e9] hover:underline">
+              <Link href="/analytics" className="text-xs font-bold text-[#0D9488] hover:underline">
                 Chi tiết →
               </Link>
             </div>
@@ -308,7 +315,7 @@ export default function HomePage() {
                   key={b.id}
                   className={`flex items-start gap-3 p-3 rounded-xl border ${
                     b.unlocked
-                      ? 'bg-[#f8f9ff] border-[#dce1fb]'
+                      ? 'bg-[#F6FAF9] border-[#D8E7E4]'
                       : 'bg-slate-50/70 border-slate-200/70 opacity-60'
                   }`}
                 >
@@ -319,35 +326,38 @@ export default function HomePage() {
                     {b.unlocked ? <CheckCircle2 size={18} /> : <Flame size={18} />}
                   </div>
                   <div className="min-w-0">
-                    <div className="text-xs font-extrabold text-[#1a0b51]">{b.title}</div>
-                    <div className="text-[11px] text-[#6e6a99] mt-0.5">{b.description}</div>
+                    <div className="text-xs font-extrabold text-[#102A2A]">{b.title}</div>
+                    <div className="text-[11px] text-[#4B6565] mt-0.5">{b.description}</div>
                   </div>
                 </div>
               ))}
             </div>
-            <div className="text-xs text-[#6e6a99] font-medium flex items-center gap-1.5">
-              <TrendingUp size={14} className="text-emerald-600" />
+            <div className="text-xs text-[#4B6565] font-medium flex items-center gap-1.5 tabular-nums">
+              <TrendingUp size={14} className="text-[#0D9488]" />
               <span>
                 Đã mở khóa {unlockedBadges.length}/{badges.length} huy hiệu
               </span>
             </div>
           </div>
 
-          <div className="rounded-2xl bg-[linear-gradient(155deg,#1a0b51,#3b1d9b)] text-white p-5 shadow-sm space-y-3">
-            <div className="flex items-center gap-2 text-[#4ce6ff] text-xs font-bold uppercase tracking-wider">
+          <div
+            data-stagger
+            className="rounded-2xl bg-[#0F2928] border border-[#1E4745] text-white p-5 space-y-3"
+          >
+            <div className="flex items-center gap-2 text-[#5EEAD4] text-xs font-bold">
               <Bot size={16} />
-              <span>Trợ lý AI EduBot</span>
+              <span>Gia sư AI VinaBot</span>
             </div>
             <h3 className="text-base font-extrabold leading-snug">
               Bí bài tập hay cần tóm tắt nhanh kiến thức?
             </h3>
-            <p className="text-xs text-white/80 leading-relaxed">
-              Chọn bất kỳ môn học hoặc bài giảng nào để EduBot giải thích dễ hiểu từng bước và gợi ý câu hỏi ôn tập.
+            <p className="text-xs text-[#B7D5D2] leading-relaxed">
+              Chọn bất kỳ môn học hoặc bài giảng nào để VinaBot giải thích dễ hiểu từng bước và gợi ý câu hỏi ôn tập.
             </p>
             <div className="flex flex-wrap gap-2 pt-1">
               <Link
                 href="/ai-tutor"
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#4ce6ff] hover:bg-[#38d7f2] text-[#1a0b51] text-xs font-extrabold transition-colors"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-extrabold transition-colors"
               >
                 <BookOpen size={14} />
                 <span>Trò chuyện với AI ngay</span>
@@ -356,6 +366,6 @@ export default function HomePage() {
           </div>
         </aside>
       </div>
-    </div>
+    </StaggerSection>
   );
 }

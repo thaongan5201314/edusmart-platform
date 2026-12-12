@@ -1,21 +1,58 @@
 @import "tailwindcss";
 
+:root {
+  --bg-canvas: #f6faf9;
+  --bg-surface: #ffffff;
+  --bg-subtle: #edf5f3;
+  --sidebar-bg: #0f2928;
+  --sidebar-surface: #163837;
+  --sidebar-text: #b7d5d2;
+  --brand-primary: #0d9488;
+  --brand-primary-hover: #0f766e;
+  --brand-primary-soft: #e6f7f5;
+  --brand-accent: #d97706;
+  --brand-accent-bright: #f59e0b;
+  --brand-accent-soft: #fef3c7;
+  --text-primary: #102a2a;
+  --text-secondary: #4b6565;
+  --border-subtle: #d8e7e4;
+  --danger: #dc2626;
+}
+
 @theme inline {
   --font-sans: var(--font-be-vietnam), ui-sans-serif, system-ui, sans-serif;
-  --color-indigo-deep: #1a0b51;
-  --color-indigo-mid: #2c137d;
-  --color-violet-accent: #6538e9;
-  --color-sky-accent: #4ce6ff;
-  --color-surface: #f7f8ff;
+  --color-canvas: var(--bg-canvas);
+  --color-surface: var(--bg-surface);
+  --color-subtle: var(--bg-subtle);
+  --color-pine: var(--sidebar-bg);
+  --color-teal-brand: var(--brand-primary);
+  --color-amber-brand: var(--brand-accent);
 }
 
+html,
 body {
-  background-color: #f7f8ff;
-  color: #211b55;
+  overflow-x: clip;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
   font-family: var(--font-be-vietnam), ui-sans-serif, system-ui, sans-serif;
+  caret-color: var(--brand-primary);
 }
 
-/* Custom subtle scrollbars */
+::selection {
+  background-color: var(--brand-primary);
+  color: #ffffff;
+}
+
+:focus-visible {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: 2px;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom subtle scrollbars matched to Emerald/Teal palette */
 ::-webkit-scrollbar {
   width: 7px;
   height: 7px;
@@ -24,9 +61,9 @@ body {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(101, 56, 233, 0.22);
+  background: rgba(13, 148, 136, 0.24);
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(101, 56, 233, 0.4);
+  background: rgba(13, 148, 136, 0.45);
 }

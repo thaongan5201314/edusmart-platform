@@ -4,6 +4,7 @@ import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, CheckCircle2, ClipboardCheck, Clock, Trophy } from 'lucide-react';
 import { useEdu } from '@/lib/store';
+import { StaggerSection } from '@/components/common/MotionPrimitives';
 
 export default function QuizzesPage() {
   const { subjects, quizzes, attempts, profile } = useEdu();
@@ -20,14 +21,14 @@ export default function QuizzesPage() {
   }, [visibleQuizzes, selectedSubjectId]);
 
   return (
-    <div className="space-y-6">
+    <StaggerSection className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-extrabold text-[#1a0b51] flex items-center gap-2.5">
-            <ClipboardCheck size={24} className="text-[#6538e9]" />
+          <h1 className="text-2xl font-extrabold text-[#102A2A] flex items-center gap-2.5 tracking-[-0.02em]">
+            <ClipboardCheck size={24} className="text-[#0D9488]" />
             <span>Bài kiểm tra & Luyện đề</span>
           </h1>
-          <p className="text-sm text-[#5c5787] mt-1">
+          <p className="text-sm text-[#4B6565] mt-1">
             Chọn đề theo môn học, làm bài có đồng hồ đếm ngược và xem giải thích chi tiết từng câu.
           </p>
         </div>
@@ -35,7 +36,7 @@ export default function QuizzesPage() {
         {(profile.role === 'teacher' || profile.role === 'admin') && (
           <Link
             href="/teacher/quizzes"
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#6538e9] hover:bg-[#5329d1] text-white text-xs font-bold shadow-sm"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-bold shadow-xs transition-colors"
           >
             <span>+ Tạo / Sửa Đề kiểm tra</span>
           </Link>
@@ -43,14 +44,14 @@ export default function QuizzesPage() {
       </div>
 
       {/* Bộ lọc theo môn */}
-      <div className="flex flex-wrap gap-2 bg-white border border-[#e5e8fb] rounded-2xl p-4">
+      <div className="flex flex-wrap gap-2 bg-white border border-[#D8E7E4] rounded-2xl p-4">
         <button
           type="button"
           onClick={() => setSelectedSubjectId('all')}
           className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
             selectedSubjectId === 'all'
-              ? 'bg-[#6538e9] text-white'
-              : 'bg-[#f4f6ff] text-[#4b467a] hover:bg-[#ebefff]'
+              ? 'bg-[#0D9488] text-white'
+              : 'bg-[#EDF5F3] text-[#284747] hover:bg-[#DFF0ED]'
           }`}
         >
           Tất cả môn học ({visibleQuizzes.length})
@@ -62,8 +63,8 @@ export default function QuizzesPage() {
             onClick={() => setSelectedSubjectId(s.id)}
             className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
               selectedSubjectId === s.id
-                ? 'bg-[#6538e9] text-white'
-                : 'bg-[#f4f6ff] text-[#4b467a] hover:bg-[#ebefff]'
+                ? 'bg-[#0D9488] text-white'
+                : 'bg-[#EDF5F3] text-[#284747] hover:bg-[#DFF0ED]'
             }`}
           >
             {s.title}
@@ -72,7 +73,7 @@ export default function QuizzesPage() {
       </div>
 
       {filteredQuizzes.length === 0 ? (
-        <div className="rounded-2xl bg-white border border-[#e5e8fb] p-8 text-center text-sm text-[#6e6a99]">
+        <div className="rounded-2xl bg-white border border-[#D8E7E4] p-8 text-center text-sm text-[#4B6565]">
           Chưa có đề kiểm tra nào cho môn học này.
         </div>
       ) : (
@@ -88,30 +89,31 @@ export default function QuizzesPage() {
             return (
               <div
                 key={quiz.id}
-                className="rounded-2xl bg-white border border-[#e5e8fb] p-5 shadow-xs flex flex-col justify-between gap-4"
+                data-stagger
+                className="rounded-2xl bg-white border border-[#D8E7E4] p-5 flex flex-col justify-between gap-4"
               >
                 <div className="space-y-2">
                   <div className="flex items-center justify-between gap-2">
                     <span
                       className="px-2.5 py-1 rounded-lg text-[11px] font-extrabold text-white"
-                      style={{ backgroundColor: subj?.color ?? '#6538e9' }}
+                      style={{ backgroundColor: subj?.color ?? '#0D9488' }}
                     >
                       {subj?.title ?? 'Môn học'}
                     </span>
                     {bestScore !== null && (
-                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold">
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FEF3C7] text-[#B45309] text-xs font-bold tabular-nums">
                         <Trophy size={13} /> Cao nhất: {bestScore}/100
                       </span>
                     )}
                   </div>
-                  <h2 className="text-lg font-extrabold text-[#1a0b51]">{quiz.title}</h2>
-                  <p className="text-xs text-[#5c5787]">{quiz.description}</p>
+                  <h2 className="text-lg font-extrabold text-[#102A2A]">{quiz.title}</h2>
+                  <p className="text-xs text-[#4B6565]">{quiz.description}</p>
                 </div>
 
-                <div className="pt-3 border-t border-[#f0f2ff] flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex items-center gap-3 text-xs font-semibold text-[#6e6a99]">
+                <div className="pt-3 border-t border-[#EDF5F3] flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center gap-3 text-xs font-semibold text-[#4B6565] tabular-nums">
                     <span className="inline-flex items-center gap-1">
-                      <CheckCircle2 size={14} className="text-[#6538e9]" />
+                      <CheckCircle2 size={14} className="text-[#0D9488]" />
                       {quiz.questions.length} câu
                     </span>
                     <span className="inline-flex items-center gap-1">
@@ -122,7 +124,7 @@ export default function QuizzesPage() {
 
                   <Link
                     href={`/quizzes/${quiz.id}`}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#6538e9] hover:bg-[#5329d1] text-white text-xs font-extrabold transition-colors"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-extrabold transition-colors"
                   >
                     <span>{bestScore !== null ? 'Làm lại đề' : 'Bắt đầu làm bài'}</span>
                     <ArrowRight size={14} />
@@ -133,6 +135,6 @@ export default function QuizzesPage() {
           })}
         </div>
       )}
-    </div>
+    </StaggerSection>
   );
 }

@@ -49,7 +49,7 @@ function AiTutorInner() {
     {
       id: 'welcome',
       sender: 'bot',
-      text: 'Chào bạn! Mình là **EduBot**. Hãy chọn môn học và bài giảng ở thanh trên rồi đặt câu hỏi — mình sẽ giải thích từng bước giúp bạn hiểu sâu hơn!',
+      text: 'Chào bạn! Mình là **VinaBot**. Hãy chọn môn học và bài giảng ở thanh trên rồi đặt câu hỏi — mình sẽ giải thích từng bước giúp bạn hiểu sâu hơn!',
       timestamp: new Date().toISOString(),
     },
   ]);
@@ -112,27 +112,27 @@ function AiTutorInner() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-extrabold text-[#1a0b51] flex items-center gap-2.5">
-            <Bot size={24} className="text-[#6538e9]" />
-            <span>Trợ lý Học tập AI (EduBot)</span>
+          <h1 className="text-2xl font-extrabold text-[#102A2A] flex items-center gap-2.5 tracking-[-0.02em]">
+            <Bot size={24} className="text-[#0D9488]" />
+            <span>Trợ lý Học tập VinaBot</span>
           </h1>
-          <p className="text-sm text-[#5c5787] mt-1">
+          <p className="text-sm text-[#4B6565] mt-1">
             Hỏi đáp theo đúng ngữ cảnh môn học và bài giảng (hỗ trợ Gemini Free Tier + chế độ dự phòng nội bộ).
           </p>
         </div>
       </div>
 
       {/* Bộ chọn ngữ cảnh môn & bài */}
-      <div className="rounded-2xl bg-white border border-[#e5e8fb] p-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div className="rounded-2xl bg-white border border-[#D8E7E4] p-4 grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
-          <label className="block text-xs font-bold text-[#6e6a99] mb-1.5">Môn học ngữ cảnh</label>
+          <label className="block text-xs font-bold text-[#4B6565] mb-1.5">Môn học ngữ cảnh</label>
           <select
             value={subjectId}
             onChange={(e) => {
               setSubjectId(e.target.value);
               setLessonId('');
             }}
-            className="w-full h-10 px-3 rounded-xl border border-[#dce1fb] bg-[#f8f9ff] text-sm font-semibold text-[#1a0b51] focus:outline-none focus:border-[#6538e9]"
+            className="w-full h-10 px-3 rounded-xl border border-[#D8E7E4] bg-[#F6FAF9] text-sm font-semibold text-[#102A2A] focus:outline-none focus:border-[#0D9488]"
           >
             {subjects.map((s) => (
               <option key={s.id} value={s.id}>
@@ -143,11 +143,11 @@ function AiTutorInner() {
         </div>
 
         <div>
-          <label className="block text-xs font-bold text-[#6e6a99] mb-1.5">Bài học ngữ cảnh</label>
+          <label className="block text-xs font-bold text-[#4B6565] mb-1.5">Bài học ngữ cảnh</label>
           <select
             value={currentLesson?.id ?? ''}
             onChange={(e) => setLessonId(e.target.value)}
-            className="w-full h-10 px-3 rounded-xl border border-[#dce1fb] bg-[#f8f9ff] text-sm font-semibold text-[#1a0b51] focus:outline-none focus:border-[#6538e9]"
+            className="w-full h-10 px-3 rounded-xl border border-[#D8E7E4] bg-[#F6FAF9] text-sm font-semibold text-[#102A2A] focus:outline-none focus:border-[#0D9488]"
           >
             {subjectLessons.length === 0 ? (
               <option value="">Chưa có bài học trong môn này</option>
@@ -163,7 +163,7 @@ function AiTutorInner() {
       </div>
 
       {/* Khung chat */}
-      <div className="rounded-2xl bg-white border border-[#e5e8fb] overflow-hidden flex flex-col min-h-[460px] max-h-[640px]">
+      <div className="rounded-2xl bg-white border border-[#D8E7E4] overflow-hidden flex flex-col min-h-[460px] max-h-[640px]">
         <div className="flex-1 overflow-y-auto p-5 space-y-4">
           {messages.map((m) => (
             <div
@@ -173,16 +173,16 @@ function AiTutorInner() {
               <div
                 className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm ${
                   m.sender === 'user'
-                    ? 'bg-[#6538e9] text-white'
-                    : 'bg-[#f4f6ff] border border-[#dce1fb] text-[#211b55]'
+                    ? 'bg-[#0D9488] text-white'
+                    : 'bg-[#F6FAF9] border border-[#D8E7E4] text-[#102A2A]'
                 }`}
               >
                 {m.sender === 'bot' ? (
                   <div className="space-y-2">
-                    <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#6538e9]">
+                    <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#0F766E]">
                       <Sparkles size={12} />
                       <span>
-                        EduBot{' '}
+                        VinaBot{' '}
                         {m.mode === 'gemini'
                           ? '• Gemini AI'
                           : m.mode === 'fallback'
@@ -199,18 +199,18 @@ function AiTutorInner() {
             </div>
           ))}
           {sending && (
-            <div className="text-xs font-semibold text-[#6e6a99]">EduBot đang suy nghĩ...</div>
+            <div className="text-xs font-semibold text-[#4B6565]">VinaBot đang suy nghĩ...</div>
           )}
         </div>
 
-        <div className="border-t border-[#eef1ff] p-4 bg-[#fafbff] space-y-3">
+        <div className="border-t border-[#EDF5F3] p-4 bg-[#F6FAF9] space-y-3">
           <div className="flex flex-wrap gap-2">
             {QUICK_PROMPTS.map((qp) => (
               <button
                 key={qp}
                 type="button"
                 onClick={() => void sendQuestion(qp)}
-                className="px-3 py-1.5 rounded-full bg-white hover:bg-[#eef1ff] border border-[#dce1fb] text-xs font-semibold text-[#211b55] transition-colors cursor-pointer"
+                className="px-3 py-1.5 rounded-full bg-white hover:bg-[#E6F7F5] border border-[#D8E7E4] text-xs font-semibold text-[#102A2A] transition-colors cursor-pointer"
               >
                 {qp}
               </button>
@@ -229,12 +229,12 @@ function AiTutorInner() {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Nhập câu hỏi về bài học..."
-              className="flex-1 h-11 px-4 rounded-xl border border-[#dce1fb] bg-white text-sm text-[#211b55] focus:outline-none focus:border-[#6538e9]"
+              className="flex-1 h-11 px-4 rounded-xl border border-[#D8E7E4] bg-white text-sm text-[#102A2A] focus:outline-none focus:border-[#0D9488]"
             />
             <button
               type="submit"
               disabled={sending || !input.trim()}
-              className="px-5 h-11 rounded-xl bg-[#6538e9] hover:bg-[#5329d1] disabled:opacity-50 text-white text-sm font-bold inline-flex items-center gap-2 cursor-pointer"
+              className="px-5 h-11 rounded-xl bg-[#0D9488] hover:bg-[#0F766E] disabled:opacity-50 text-white text-sm font-bold inline-flex items-center gap-2 cursor-pointer transition-colors"
             >
               <Send size={15} />
               <span>Gửi</span>
@@ -250,8 +250,8 @@ export default function AiTutorPage() {
   return (
     <Suspense
       fallback={
-        <div className="rounded-2xl bg-white border border-[#e5e8fb] p-8 text-sm text-[#6e6a99]">
-          Đang tải Trợ lý AI...
+        <div className="rounded-2xl bg-white border border-[#D8E7E4] p-8 text-sm text-[#4B6565]">
+          Đang tải Trợ lý VinaBot...
         </div>
       }
     >

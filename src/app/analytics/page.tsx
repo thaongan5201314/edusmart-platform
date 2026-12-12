@@ -12,6 +12,7 @@ import {
 } from 'recharts';
 import { Award, BarChart3, CheckCircle2, Clock, Target } from 'lucide-react';
 import { useEdu } from '@/lib/store';
+import { AnimatedNumber, StaggerSection } from '@/components/common/MotionPrimitives';
 
 export default function AnalyticsPage() {
   const { subjects, lessons, progressMap, attempts, badges } = useEdu();
@@ -46,84 +47,88 @@ export default function AnalyticsPage() {
   }, [attempts, lessons, progressMap, subjects]);
 
   return (
-    <div className="space-y-6">
+    <StaggerSection className="space-y-6">
       <div>
-        <h1 className="text-2xl font-extrabold text-[#1a0b51] flex items-center gap-2.5">
-          <BarChart3 size={24} className="text-[#6538e9]" />
+        <h1 className="text-2xl font-extrabold text-[#102A2A] flex items-center gap-2.5 tracking-[-0.02em]">
+          <BarChart3 size={24} className="text-[#0D9488]" />
           <span>Thống kê Tiến độ & Kết quả</span>
         </h1>
-        <p className="text-sm text-[#5c5787] mt-1">
+        <p className="text-sm text-[#4B6565] mt-1">
           Theo dõi điểm trung bình theo từng môn học, lịch sử làm đề và huy hiệu đạt được.
         </p>
       </div>
 
       {/* KPI */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="rounded-2xl bg-white border border-[#e5e8fb] p-5">
-          <div className="text-xs font-bold text-[#6e6a99] flex items-center gap-1.5">
-            <CheckCircle2 size={15} className="text-emerald-600" />
+        <div data-stagger className="rounded-2xl bg-white border border-[#D8E7E4] p-5">
+          <div className="text-xs font-bold text-[#4B6565] flex items-center gap-1.5">
+            <CheckCircle2 size={15} className="text-[#0D9488]" />
             <span>Bài học đã hoàn thành</span>
           </div>
-          <div className="text-2xl font-extrabold text-[#1a0b51] mt-2">
-            {completedLessons} / {lessons.length}
+          <div className="text-2xl font-extrabold text-[#102A2A] mt-2 tabular-nums">
+            <AnimatedNumber value={completedLessons} /> / {lessons.length}
           </div>
         </div>
 
-        <div className="rounded-2xl bg-white border border-[#e5e8fb] p-5">
-          <div className="text-xs font-bold text-[#6e6a99] flex items-center gap-1.5">
-            <Target size={15} className="text-[#6538e9]" />
+        <div data-stagger className="rounded-2xl bg-white border border-[#D8E7E4] p-5">
+          <div className="text-xs font-bold text-[#4B6565] flex items-center gap-1.5">
+            <Target size={15} className="text-[#0D9488]" />
             <span>Điểm trung bình</span>
           </div>
-          <div className="text-2xl font-extrabold text-[#1a0b51] mt-2">{avgScore} / 100</div>
+          <div className="text-2xl font-extrabold text-[#102A2A] mt-2">
+            <AnimatedNumber value={avgScore} suffix=" / 100" />
+          </div>
         </div>
 
-        <div className="rounded-2xl bg-white border border-[#e5e8fb] p-5">
-          <div className="text-xs font-bold text-[#6e6a99] flex items-center gap-1.5">
-            <Clock size={15} className="text-sky-600" />
+        <div data-stagger className="rounded-2xl bg-white border border-[#D8E7E4] p-5">
+          <div className="text-xs font-bold text-[#4B6565] flex items-center gap-1.5">
+            <Clock size={15} className="text-[#0F766E]" />
             <span>Tổng lượt nộp bài</span>
           </div>
-          <div className="text-2xl font-extrabold text-[#1a0b51] mt-2">{attempts.length}</div>
+          <div className="text-2xl font-extrabold text-[#102A2A] mt-2">
+            <AnimatedNumber value={attempts.length} />
+          </div>
         </div>
 
-        <div className="rounded-2xl bg-white border border-[#e5e8fb] p-5">
-          <div className="text-xs font-bold text-[#6e6a99] flex items-center gap-1.5">
-            <Award size={15} className="text-amber-500" />
+        <div data-stagger className="rounded-2xl bg-white border border-[#D8E7E4] p-5">
+          <div className="text-xs font-bold text-[#4B6565] flex items-center gap-1.5">
+            <Award size={15} className="text-[#D97706]" />
             <span>Huy hiệu đạt được</span>
           </div>
-          <div className="text-2xl font-extrabold text-[#1a0b51] mt-2">
-            {badges.filter((b) => b.unlocked).length} / {badges.length}
+          <div className="text-2xl font-extrabold text-[#102A2A] mt-2 tabular-nums">
+            <AnimatedNumber value={badges.filter((b) => b.unlocked).length} /> / {badges.length}
           </div>
         </div>
       </div>
 
       {/* Biểu đồ Recharts */}
-      <div className="rounded-2xl bg-white border border-[#e5e8fb] p-5 space-y-4">
-        <h2 className="text-base font-extrabold text-[#1a0b51]">
+      <div data-stagger className="rounded-2xl bg-white border border-[#D8E7E4] p-5 space-y-4">
+        <h2 className="text-base font-extrabold text-[#102A2A]">
           Điểm trung bình & Tiến độ học theo môn (%)
         </h2>
         <div className="w-full h-[290px]">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={subjectChartData} margin={{ top: 10, right: 16, left: -12, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#eef1ff" />
-              <XAxis dataKey="name" tick={{ fontSize: 12, fill: '#4b467a' }} />
-              <YAxis domain={[0, 100]} tick={{ fontSize: 12, fill: '#4b467a' }} />
+              <CartesianGrid strokeDasharray="3 3" stroke="#E4EFED" />
+              <XAxis dataKey="name" tick={{ fontSize: 12, fill: '#4B6565' }} />
+              <YAxis domain={[0, 100]} tick={{ fontSize: 12, fill: '#4B6565' }} />
               <Tooltip />
-              <Bar dataKey="diemTB" name="Điểm TB" fill="#6538e9" radius={[8, 8, 0, 0]} />
-              <Bar dataKey="tiendo" name="Tiến độ bài học (%)" fill="#1db97b" radius={[8, 8, 0, 0]} />
+              <Bar dataKey="diemTB" name="Điểm TB" fill="#0D9488" radius={[8, 8, 0, 0]} />
+              <Bar dataKey="tiendo" name="Tiến độ bài học (%)" fill="#D97706" radius={[8, 8, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>
       </div>
 
       {/* Bảng lịch sử làm bài */}
-      <div className="rounded-2xl bg-white border border-[#e5e8fb] overflow-hidden">
-        <div className="p-5 border-b border-[#eef1ff]">
-          <h2 className="text-base font-extrabold text-[#1a0b51]">Lịch sử làm bài kiểm tra</h2>
+      <div data-stagger className="rounded-2xl bg-white border border-[#D8E7E4] overflow-hidden">
+        <div className="p-5 border-b border-[#EDF5F3]">
+          <h2 className="text-base font-extrabold text-[#102A2A]">Lịch sử làm bài kiểm tra</h2>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-sm">
             <thead>
-              <tr className="bg-[#f8f9ff] text-xs font-bold text-[#6e6a99] border-b border-[#eef1ff]">
+              <tr className="bg-[#F6FAF9] text-xs font-bold text-[#4B6565] border-b border-[#EDF5F3]">
                 <th className="py-3 px-4">Môn học</th>
                 <th className="py-3 px-4">Đề kiểm tra</th>
                 <th className="py-3 px-4">Học sinh</th>
@@ -131,24 +136,24 @@ export default function AnalyticsPage() {
                 <th className="py-3 px-4">Điểm</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#eef1ff]">
+            <tbody className="divide-y divide-[#EDF5F3]">
               {attempts.map((a) => (
-                <tr key={a.id} className="hover:bg-[#fafbff]">
-                  <td className="py-3 px-4 font-bold text-[#6538e9]">{a.subjectTitle}</td>
-                  <td className="py-3 px-4 font-semibold text-[#1a0b51]">{a.quizTitle}</td>
-                  <td className="py-3 px-4 text-[#5c5787]">
+                <tr key={a.id} className="hover:bg-[#F6FAF9]">
+                  <td className="py-3 px-4 font-bold text-[#0F766E]">{a.subjectTitle}</td>
+                  <td className="py-3 px-4 font-semibold text-[#102A2A]">{a.quizTitle}</td>
+                  <td className="py-3 px-4 text-[#4B6565]">
                     {a.studentName} ({a.className})
                   </td>
-                  <td className="py-3 px-4">
+                  <td className="py-3 px-4 tabular-nums">
                     {a.correctCount}/{a.totalQuestions}
                   </td>
                   <td className="py-3 px-4">
                     <span
-                      className={`px-2.5 py-1 rounded-full text-xs font-extrabold ${
+                      className={`px-2.5 py-1 rounded-full text-xs font-extrabold tabular-nums ${
                         a.score >= 80
-                          ? 'bg-emerald-50 text-emerald-700'
+                          ? 'bg-[#E6F7F5] text-[#0F766E]'
                           : a.score >= 60
-                          ? 'bg-amber-50 text-amber-700'
+                          ? 'bg-[#FEF3C7] text-[#B45309]'
                           : 'bg-rose-50 text-rose-700'
                       }`}
                     >
@@ -161,6 +166,6 @@ export default function AnalyticsPage() {
           </table>
         </div>
       </div>
-    </div>
+    </StaggerSection>
   );
 }

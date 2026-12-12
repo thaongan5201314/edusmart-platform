@@ -6,21 +6,21 @@ export function MarkdownContent({ content }: { content: string }) {
   const lines = content.split('\n');
 
   return (
-    <div className="space-y-2.5 text-[15px] leading-relaxed text-[#2d2761]">
+    <div className="space-y-2.5 text-[15px] leading-relaxed text-[#1E3B3B] max-w-[72ch]">
       {lines.map((rawLine, index) => {
         const line = rawLine.trim();
         if (!line) return <div key={index} className="h-1" />;
 
         if (line.startsWith('## ')) {
           return (
-            <h2 key={index} className="text-lg font-extrabold text-[#1a0b51] pt-2">
+            <h2 key={index} className="text-lg font-extrabold text-[#102A2A] pt-2">
               {line.slice(3)}
             </h2>
           );
         }
         if (line.startsWith('### ')) {
           return (
-            <h3 key={index} className="text-base font-bold text-[#2c137d] pt-1">
+            <h3 key={index} className="text-base font-bold text-[#0F766E] pt-1">
               {line.slice(4)}
             </h3>
           );
@@ -28,7 +28,7 @@ export function MarkdownContent({ content }: { content: string }) {
         if (line.startsWith('- ') || line.startsWith('* ')) {
           return (
             <div key={index} className="flex items-start gap-2.5 pl-1">
-              <span className="mt-2 w-1.5 h-1.5 rounded-full bg-[#6538e9] shrink-0" />
+              <span className="mt-2 w-1.5 h-1.5 rounded-full bg-[#0D9488] shrink-0" />
               <span>{renderInlineBold(line.slice(2))}</span>
             </div>
           );
@@ -38,7 +38,7 @@ export function MarkdownContent({ content }: { content: string }) {
           if (match) {
             return (
               <div key={index} className="flex items-start gap-2.5 pl-1">
-                <span className="font-bold text-[#6538e9] shrink-0">{match[1]}</span>
+                <span className="font-bold text-[#0D9488] shrink-0 tabular-nums">{match[1]}</span>
                 <span>{renderInlineBold(match[2])}</span>
               </div>
             );
@@ -55,7 +55,7 @@ function renderInlineBold(text: string): React.ReactNode {
   return parts.map((part, i) => {
     if (part.startsWith('**') && part.endsWith('**')) {
       return (
-        <strong key={i} className="font-bold text-[#1a0b51]">
+        <strong key={i} className="font-bold text-[#102A2A]">
           {part.slice(2, -2)}
         </strong>
       );
