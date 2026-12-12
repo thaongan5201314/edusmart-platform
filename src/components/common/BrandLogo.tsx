@@ -22,7 +22,7 @@ export function BrandLogo({ variant = 'light', compact = false }: BrandLogoProps
         '.km-spark',
         { scale: 1, rotation: 0 },
         {
-          scale: 1.22,
+          scale: 1.24,
           rotation: 45,
           transformOrigin: 'center center',
           duration: 0.25,
@@ -48,23 +48,21 @@ export function BrandLogo({ variant = 'light', compact = false }: BrandLogoProps
       className="inline-flex items-center gap-2.5 select-none"
     >
       <div
-        className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border ${
-          isDark
-            ? 'bg-[#262321] border-[#3B3633]'
-            : 'bg-[#1C1917] border-[#2E2A27]'
+        className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
+          isDark ? 'bg-[#223844]' : 'bg-[#2B788B]'
         }`}
       >
         <svg width="24" height="24" viewBox="0 0 40 40" fill="none" aria-hidden="true">
           <path
             d="M11.5 9.5H23.5L29.5 15.5V30.5L20 25.2L10.5 30.5V10.5C10.5 9.95 10.95 9.5 11.5 9.5Z"
-            stroke="#FAF8F5"
+            stroke="#FFFFFF"
             strokeWidth="2.4"
             strokeLinejoin="round"
           />
           <path
             className="km-fold"
             d="M23.5 9.5V15.5H29.5"
-            stroke="#FB923C"
+            stroke="#C3DCE3"
             strokeWidth="2.4"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -72,7 +70,7 @@ export function BrandLogo({ variant = 'light', compact = false }: BrandLogoProps
           <path
             className="km-spark"
             d="M20 14.5L22.6 17.6L20 20.7L17.4 17.6L20 14.5Z"
-            fill="#EA580C"
+            fill="#C44D34"
           />
         </svg>
       </div>
@@ -80,15 +78,15 @@ export function BrandLogo({ variant = 'light', compact = false }: BrandLogoProps
       {!compact && (
         <div className="leading-tight text-left">
           <div
-            className={`text-[17px] font-extrabold tracking-[-0.02em] ${
-              isDark ? 'text-white' : 'text-[#1C1917]'
+            className={`text-[18px] font-extrabold tracking-[-0.03em] ${
+              isDark ? 'text-white' : 'text-[#111827]'
             }`}
           >
-            Khai<span className={isDark ? 'text-[#FB923C]' : 'text-[#C2410C]'}>Minh</span>
+            Khai<span className={isDark ? 'text-[#C3DCE3]' : 'text-[#2B788B]'}>Minh</span>
           </div>
           <div
             className={`text-[10.5px] font-medium ${
-              isDark ? 'text-[#A8A29E]' : 'text-[#57534E]'
+              isDark ? 'text-[#9FB8C3]' : 'text-[#58656E]'
             }`}
           >
             Học tập & Kiểm tra

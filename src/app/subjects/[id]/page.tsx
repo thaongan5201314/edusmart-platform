@@ -20,7 +20,7 @@ const STAGE_META: { key: LessonStage; title: string; badgeClass: string }[] = [
   {
     key: 'before',
     title: 'Chặng 1 — Học trước ở nhà',
-    badgeClass: 'bg-[#FFF1EB] text-[#9A3412] border-[#FBD5C3]',
+    badgeClass: 'bg-[#EEF6F8] text-[#205E6E] border-[#C3DCE3]',
   },
   {
     key: 'class',
@@ -64,9 +64,9 @@ export default function SubjectDetailPage() {
 
   if (!subject) {
     return (
-      <div className="rounded-2xl bg-white border border-[#E7E2D8] p-8 text-center space-y-3">
-        <p className="text-base font-bold text-[#1C1917]">Không tìm thấy môn học này.</p>
-        <Link href="/subjects" className="text-sm font-bold text-[#C2410C] hover:underline">
+      <div className="card-soft p-8 text-center space-y-3">
+        <p className="text-base font-bold text-[#111827]">Không tìm thấy môn học này.</p>
+        <Link href="/subjects" className="text-sm font-bold text-[#2B788B] hover:underline">
           ← Quay lại danh sách môn học
         </Link>
       </div>
@@ -77,7 +77,7 @@ export default function SubjectDetailPage() {
     <StaggerSection className="space-y-6">
       <Link
         href="/subjects"
-        className="inline-flex items-center gap-1.5 text-xs font-bold text-[#C2410C] hover:underline"
+        className="inline-flex items-center gap-1.5 text-xs font-bold text-[#2B788B] hover:underline"
       >
         <ArrowLeft size={14} />
         <span>Quay lại Danh mục Môn học</span>
@@ -85,32 +85,32 @@ export default function SubjectDetailPage() {
 
       <div
         data-stagger
-        className="rounded-2xl text-white p-6 sm:p-8 bg-[#1C1917] border border-[#332E2B]"
+        className="card-soft p-6 sm:p-8"
       >
         <div className="flex flex-wrap items-center gap-2 mb-3">
           <span
-            className="px-2.5 py-1 rounded-lg text-xs font-extrabold text-white"
+            className="px-3 py-1 rounded-full text-xs font-extrabold text-white"
             style={{ backgroundColor: subject.color }}
           >
             {subject.code || 'MÔN HỌC'}
           </span>
-          <span className="px-2.5 py-1 rounded-lg bg-[#292524] border border-[#3B3633] text-xs font-semibold text-[#D6D1C7]">
+          <span className="px-3 py-1 rounded-full bg-[#C3DCE3] text-xs font-bold text-[#1D5666]">
             {subject.grade}
           </span>
         </div>
-        <h1 className="text-2xl sm:text-3xl font-extrabold tracking-[-0.02em]">{subject.title}</h1>
-        <p className="text-sm text-[#E7E2D8] mt-2 max-w-2xl">{subject.description}</p>
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-[#111827] tracking-[-0.02em]">{subject.title}</h1>
+        <p className="text-sm text-[#58656E] mt-2 max-w-2xl">{subject.description}</p>
       </div>
 
       {/* Bài học theo chặng */}
       <div className="space-y-5">
-        <h2 className="text-lg font-extrabold text-[#1C1917] flex items-center gap-2">
-          <BookOpen size={20} className="text-[#C2410C]" />
+        <h2 className="text-lg font-extrabold text-[#111827] flex items-center gap-2">
+          <BookOpen size={20} className="text-[#2B788B]" />
           <span>Lộ trình bài giảng ({subjectLessons.length} bài)</span>
         </h2>
 
         {subjectLessons.length === 0 ? (
-          <div className="rounded-2xl bg-white border border-[#E7E2D8] p-6 text-sm text-[#57534E]">
+          <div className="card-soft p-6 text-sm text-[#58656E]">
             Môn học này chưa có bài giảng nào.
           </div>
         ) : (
@@ -134,33 +134,33 @@ export default function SubjectDetailPage() {
                           key={lesson.id}
                           href={`/lessons/${lesson.id}`}
                           data-stagger
-                          className="rounded-2xl bg-white border border-[#E7E2D8] hover:border-[#C2410C]/60 p-5 hover:shadow-[0_8px_22px_rgba(28,25,23,0.06)] transition-[border-color,box-shadow] flex items-start justify-between gap-4"
+                          className="card-soft hover:border-[#2B788B]/60 p-5 hover:shadow-[0_8px_22px_rgba(28,25,23,0.06)] transition-[border-color,box-shadow] flex items-start justify-between gap-4"
                         >
                           <div className="space-y-1.5">
-                            <div className="flex items-center gap-2 text-xs text-[#57534E]">
+                            <div className="flex items-center gap-2 text-xs text-[#58656E]">
                               <Clock size={13} />
                               <span>{lesson.duration}</span>
                               {lesson.videoUrl && (
-                                <span className="inline-flex items-center gap-1 text-[#C2410C] font-semibold">
+                                <span className="inline-flex items-center gap-1 text-[#2B788B] font-semibold">
                                   <PlayCircle size={13} /> Video
                                 </span>
                               )}
                             </div>
-                            <h3 className="text-base font-extrabold text-[#1C1917]">
+                            <h3 className="text-base font-extrabold text-[#111827]">
                               {lesson.title}
                             </h3>
-                            <p className="text-xs text-[#57534E] line-clamp-2">
+                            <p className="text-xs text-[#58656E] line-clamp-2">
                               {lesson.description}
                             </p>
                           </div>
 
                           <div className="shrink-0 flex flex-col items-end gap-2">
                             {done ? (
-                              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FFF1EB] text-[#9A3412] text-[11px] font-bold">
+                              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#EEF6F8] text-[#205E6E] text-[11px] font-bold">
                                 <CheckCircle2 size={13} /> Đã xong
                               </span>
                             ) : (
-                              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#F3EFE8] text-[#C2410C] text-[11px] font-bold">
+                              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#EEF4F6] text-[#2B788B] text-[11px] font-bold">
                                 Học ngay <ArrowRight size={12} />
                               </span>
                             )}
@@ -178,13 +178,13 @@ export default function SubjectDetailPage() {
 
       {/* Đề kiểm tra của môn */}
       <div className="space-y-4">
-        <h2 className="text-lg font-extrabold text-[#1C1917] flex items-center gap-2">
-          <ClipboardCheck size={20} className="text-[#D97706]" />
+        <h2 className="text-lg font-extrabold text-[#111827] flex items-center gap-2">
+          <ClipboardCheck size={20} className="text-[#639B6D]" />
           <span>Bài kiểm tra của môn ({subjectQuizzes.length} đề)</span>
         </h2>
 
         {subjectQuizzes.length === 0 ? (
-          <div className="rounded-2xl bg-white border border-[#E7E2D8] p-6 text-sm text-[#57534E]">
+          <div className="card-soft p-6 text-sm text-[#58656E]">
             Chưa có bài kiểm tra cho môn học này.
           </div>
         ) : (
@@ -193,18 +193,18 @@ export default function SubjectDetailPage() {
               <div
                 key={quiz.id}
                 data-stagger
-                className="rounded-2xl bg-white border border-[#E7E2D8] p-5 flex items-center justify-between gap-4"
+                className="card-soft p-5 flex items-center justify-between gap-4"
               >
                 <div>
-                  <h3 className="text-base font-extrabold text-[#1C1917]">{quiz.title}</h3>
-                  <p className="text-xs text-[#57534E] mt-1">{quiz.description}</p>
-                  <div className="text-xs font-semibold text-[#57534E] mt-2 tabular-nums">
+                  <h3 className="text-base font-extrabold text-[#111827]">{quiz.title}</h3>
+                  <p className="text-xs text-[#58656E] mt-1">{quiz.description}</p>
+                  <div className="text-xs font-semibold text-[#58656E] mt-2 tabular-nums">
                     {quiz.questions.length} câu hỏi • {quiz.timeLimitMinutes} phút • Đạt ≥ {quiz.passScore}%
                   </div>
                 </div>
                 <Link
                   href={`/quizzes/${quiz.id}`}
-                  className="shrink-0 px-4 py-2.5 rounded-xl bg-[#C2410C] hover:bg-[#9A3412] text-white text-xs font-bold transition-colors"
+                  className="shrink-0 px-4 py-2.5 rounded-xl bg-[#2B788B] hover:bg-[#205E6E] text-white text-xs font-bold transition-colors"
                 >
                   Làm bài
                 </Link>

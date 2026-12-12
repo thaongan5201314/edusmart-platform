@@ -40,7 +40,7 @@ export function GoogleAuthButton({
       type="button"
       disabled={loading}
       onClick={() => void handleGoogleSignIn()}
-      className="w-full h-11 rounded-xl bg-white hover:bg-[#F3EFE8] border border-[#E7E2D8] text-[#1C1917] text-sm font-bold inline-flex items-center justify-center gap-2.5 shadow-xs transition-colors disabled:opacity-60 cursor-pointer"
+      className="w-full h-11 rounded-full bg-white hover:bg-[#F6F5F4] border border-[#E6E8EA] text-[#111827] text-sm font-bold inline-flex items-center justify-center gap-2.5 shadow-xs transition-colors disabled:opacity-60 cursor-pointer"
     >
       <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
         <path

@@ -42,28 +42,28 @@ export function Header({ onOpenMobileMenu }: HeaderProps) {
   };
 
   return (
-    <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-[#E7E2D8] px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+    <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-[#E6E8EA] px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
       <div className="flex items-center gap-3 flex-1 min-w-0">
         <button
           type="button"
           onClick={onOpenMobileMenu}
           aria-label="Mở menu"
-          className="lg:hidden p-2 rounded-xl border border-[#E7E2D8] text-[#1C1917] hover:bg-[#F3EFE8] cursor-pointer"
+          className="lg:hidden p-2 rounded-full border border-[#E6E8EA] text-[#111827] hover:bg-[#F6F5F4] cursor-pointer"
         >
           <Menu size={20} />
         </button>
 
         <form onSubmit={handleSearchSubmit} className="relative flex-1 max-w-md hidden sm:block">
           <Search
-            size={17}
-            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#57534E]"
+            size={16}
+            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#58656E]"
           />
           <input
             type="search"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Tìm môn học, bài giảng hoặc đề kiểm tra..."
-            className="w-full h-10 pl-10 pr-4 rounded-xl bg-[#F3EFE8] border border-[#E7E2D8] text-sm text-[#1C1917] placeholder:text-[#78716C] focus:outline-none focus:border-[#C2410C] focus:bg-white transition-colors"
+            className="w-full h-10 pl-10 pr-4 rounded-full bg-[#F6F5F4] border border-transparent text-sm text-[#111827] placeholder:text-[#7A868E] focus:outline-none focus:border-[#2B788B] focus:bg-white transition-colors"
           />
         </form>
       </div>
@@ -73,16 +73,16 @@ export function Header({ onOpenMobileMenu }: HeaderProps) {
           <>
             <span
               title="Chế độ Demo lưu trên trình duyệt (localStorage)"
-              className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border bg-[#FEF3C7] text-[#B45309] border-[#FDE68A]"
+              className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-[#F2D4DC] text-[#8E435A]"
             >
-              <Database size={14} />
+              <Database size={13} />
               <span>Demo Mode</span>
             </span>
             <select
               aria-label="Chuyển vai trò Demo"
               value={profile.role}
               onChange={(e) => handleSelectRole(e.target.value as UserRole)}
-              className="h-8 px-2.5 rounded-xl bg-[#F3EFE8] hover:bg-[#EAE3D7] border border-[#E7E2D8] text-xs font-bold text-[#1C1917] cursor-pointer focus:outline-none focus:border-[#C2410C]"
+              className="h-8 px-3 rounded-full bg-[#EEF4F6] hover:bg-[#C3DCE3]/50 text-xs font-bold text-[#1D5666] cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#2B788B]"
             >
               <option value="student">Demo: Học sinh</option>
               <option value="teacher">Demo: Giáo viên</option>
@@ -91,14 +91,14 @@ export function Header({ onOpenMobileMenu }: HeaderProps) {
           </>
         )}
 
-        <div className="hidden sm:flex items-center gap-2.5 pl-2.5 border-l border-[#E7E2D8]">
-          <div className="w-9 h-9 rounded-full bg-[#C2410C] text-white flex items-center justify-center text-sm font-bold shadow-xs">
+        <div className="hidden sm:flex items-center gap-2.5 pl-2.5 border-l border-[#E6E8EA]">
+          <div className="w-9 h-9 rounded-full bg-[#C3DCE3] text-[#1D5666] flex items-center justify-center text-sm font-extrabold">
             {profile.fullName.charAt(0).toUpperCase()}
           </div>
           <div className="leading-tight">
-            <div className="text-xs font-bold text-[#1C1917]">{profile.fullName}</div>
-            <div className="text-[11px] text-[#57534E] flex items-center gap-1">
-              <UserCheck size={11} className="text-[#C2410C]" />
+            <div className="text-xs font-bold text-[#111827]">{profile.fullName}</div>
+            <div className="text-[11px] text-[#58656E] flex items-center gap-1">
+              <UserCheck size={11} className="text-[#2B788B]" />
               <span>Quản trị viên</span>
             </div>
           </div>
@@ -108,17 +108,17 @@ export function Header({ onOpenMobileMenu }: HeaderProps) {
           <button
             type="button"
             onClick={() => void signOut()}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F2D4DC] hover:bg-[#eabec9] text-[#8E435A] text-xs font-bold transition-colors cursor-pointer"
           >
-            <LogOut size={14} />
+            <LogOut size={13} />
             <span className="hidden sm:inline">Đăng xuất</span>
           </button>
         ) : (
           <Link
             href="/login"
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#C2410C] hover:bg-[#9A3412] text-white text-xs font-bold transition-colors shadow-xs"
+            className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#2B788B] hover:bg-[#205E6E] text-white text-xs font-bold transition-colors"
           >
-            <LogIn size={14} />
+            <LogIn size={13} />
             <span>Đăng nhập</span>
           </Link>
         )}

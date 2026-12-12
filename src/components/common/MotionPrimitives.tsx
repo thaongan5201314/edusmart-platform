@@ -45,7 +45,7 @@ export function StaggerSection({
 export function AnimatedProgressBar({
   percent,
   color = 'var(--brand-primary)',
-  trackClassName = 'bg-[#EFEAE1]',
+  trackClassName = 'bg-[#E9EFF1]',
   heightClassName = 'h-2',
 }: {
   percent: number;
@@ -131,5 +131,81 @@ export function AnimatedNumber({
       {display}
       {suffix}
     </span>
+  );
+}
+
+export function AnimatedDonutScore({
+  score,
+  passed,
+  size = 136,
+}: {
+  score: number;
+  passed: boolean;
+  size?: number;
+}) {
+  const circleRef = useRef<SVGCircleElement>(null);
+  const clamped = Math.max(0, Math.min(100, score));
+  const strokeWidth = 12;
+  const radius = (size - strokeWidth) / 2;
+  const circumference = 2 * Math.PI * radius;
+  const targetOffset = circumference * (1 - clamped / 100);
+
+  useGSAP(
+    () => {
+      if (!circleRef.current) return;
+      const mm = gsap.matchMedia();
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        gsap.fromTo(
+          circleRef.current,
+          { strokeDashoffset: circumference },
+          {
+            strokeDashoffset: targetOffset,
+            duration: 0.85,
+            ease: 'power2.out',
+          }
+        );
+      });
+      mm.add('(prefers-reduced-motion: reduce)', () => {
+        gsap.set(circleRef.current, { strokeDashoffset: targetOffset });
+      });
+    },
+    { dependencies: [clamped, circumference, targetOffset] }
+  );
+
+  return (
+    <div
+      className="relative inline-flex items-center justify-center shrink-0"
+      style={{ width: size, height: size }}
+    >
+      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="-rotate-90">
+        <circle
+          cx={size / 2}
+          cy={size / 2}
+          r={radius}
+          fill="none"
+          stroke="#E9EFF1"
+          strokeWidth={strokeWidth}
+        />
+        <circle
+          ref={circleRef}
+          cx={size / 2}
+          cy={size / 2}
+          r={radius}
+          fill="none"
+          stroke={passed ? '#2B788B' : '#C44D34'}
+          strokeWidth={strokeWidth}
+          strokeLinecap="round"
+          strokeDasharray={circumference}
+          strokeDashoffset={targetOffset}
+        />
+      </svg>
+      <div className="absolute inset-0 flex flex-col items-center justify-center">
+        <AnimatedNumber
+          value={clamped}
+          className="text-3xl font-extrabold text-[#111827] leading-none"
+        />
+        <span className="text-[11px] font-bold text-[#58656E] mt-1">/ 100 điểm</span>
+      </div>
+    </div>
   );
 }

@@ -91,7 +91,7 @@ export const SEED_SUBJECTS: Subject[] = [
     grade: 'Khối 8',
     description:
       'Sắp xếp, lọc dữ liệu bảng tính, trực quan hóa biểu đồ và thực hành an toàn thông tin số.',
-    color: '#C2410C',
+    color: '#2B788B',
     teacherId: 'demo-teacher-1',
     isPublished: true,
     createdAt: '2026-09-01T08:00:00.000Z',
@@ -103,7 +103,7 @@ export const SEED_SUBJECTS: Subject[] = [
     grade: 'Liên môn',
     description:
       'Hiểu đúng bản chất Trí tuệ nhân tạo, kỹ năng đặt câu hỏi (prompt) và đạo đức sử dụng AI trong học tập.',
-    color: '#15803D',
+    color: '#639B6D',
     teacherId: 'demo-teacher-1',
     isPublished: true,
     createdAt: '2026-09-02T08:00:00.000Z',
@@ -115,7 +115,7 @@ export const SEED_SUBJECTS: Subject[] = [
     grade: 'Khối 8',
     description:
       'Hằng đẳng thức đáng nhớ, phân thức đại số, hàm số bậc nhất và định lý Thalès trong hình học.',
-    color: '#1D4ED8',
+    color: '#49BBBD',
     teacherId: 'demo-teacher-2',
     isPublished: true,
     createdAt: '2026-09-03T08:00:00.000Z',
@@ -127,7 +127,7 @@ export const SEED_SUBJECTS: Subject[] = [
     grade: 'Khối 8',
     description:
       'Ngữ pháp trọng tâm, từ vựng học thuật theo chủ điểm và kỹ năng đọc hiểu – viết câu chuẩn xác.',
-    color: '#D97706',
+    color: '#C44D34',
     teacherId: 'demo-teacher-1',
     isPublished: true,
     createdAt: '2026-09-04T08:00:00.000Z',

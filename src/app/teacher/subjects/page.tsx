@@ -6,7 +6,7 @@ import { BookOpen, Edit3, Eye, Layers, Plus, Trash2 } from 'lucide-react';
 import { useEdu } from '@/lib/store';
 import type { Lesson, LessonStage, Subject } from '@/types/edu';
 
-const COLOR_PRESETS = ['#C2410C', '#15803D', '#2563EB', '#D97706', '#E11D48', '#0891B2'];
+const COLOR_PRESETS = ['#2B788B', '#639B6D', '#2563EB', '#639B6D', '#E11D48', '#0891B2'];
 
 export default function TeacherSubjectsPage() {
   const {
@@ -32,7 +32,7 @@ export default function TeacherSubjectsPage() {
   const [subjCode, setSubjCode] = useState('');
   const [subjGrade, setSubjGrade] = useState('Khối 8');
   const [subjDesc, setSubjDesc] = useState('');
-  const [subjColor, setSubjColor] = useState('#C2410C');
+  const [subjColor, setSubjColor] = useState('#2B788B');
   const [subjPublished, setSubjPublished] = useState(true);
 
   // Form Bài học
@@ -64,7 +64,7 @@ export default function TeacherSubjectsPage() {
     setSubjCode('');
     setSubjGrade('Khối 8');
     setSubjDesc('');
-    setSubjColor('#C2410C');
+    setSubjColor('#2B788B');
     setSubjPublished(true);
   };
 
@@ -164,17 +164,17 @@ export default function TeacherSubjectsPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold text-[#1C1917] flex items-center gap-2.5 tracking-[-0.02em]">
-            <Layers size={24} className="text-[#C2410C]" />
+          <h1 className="text-2xl font-extrabold text-[#111827] flex items-center gap-2.5 tracking-[-0.02em]">
+            <Layers size={24} className="text-[#2B788B]" />
             <span>Quản lý Môn học & Bài giảng</span>
           </h1>
-          <p className="text-sm text-[#57534E] mt-1">
+          <p className="text-sm text-[#58656E] mt-1">
             Tạo mới hoặc chỉnh sửa môn học bất kỳ, sau đó thêm bài giảng theo từng chặng học tập.
           </p>
         </div>
         <Link
           href="/teacher"
-          className="px-4 py-2 rounded-xl bg-white border border-[#E7E2D8] text-xs font-bold text-[#1C1917] hover:bg-[#F3EFE8] transition-colors"
+          className="px-4 py-2 rounded-xl bg-white border border-[#E6E8EA] text-xs font-bold text-[#111827] hover:bg-[#EEF4F6] transition-colors"
         >
           ← Về Tổng quan GV
         </Link>
@@ -185,17 +185,17 @@ export default function TeacherSubjectsPage() {
         <section className="xl:col-span-5 space-y-5">
           <form
             onSubmit={(e) => void handleSaveSubject(e)}
-            className="rounded-2xl bg-white border border-[#E7E2D8] p-5 space-y-3.5"
+            className="card-soft p-5 space-y-3.5"
           >
             <div className="flex items-center justify-between">
-              <h2 className="text-base font-extrabold text-[#1C1917]">
+              <h2 className="text-base font-extrabold text-[#111827]">
                 {editingSubjectId ? 'Chỉnh sửa Môn học' : 'Tạo Môn học mới'}
               </h2>
               {editingSubjectId && (
                 <button
                   type="button"
                   onClick={resetSubjectForm}
-                  className="text-xs font-bold text-[#57534E] hover:text-[#1C1917] cursor-pointer"
+                  className="text-xs font-bold text-[#58656E] hover:text-[#111827] cursor-pointer"
                 >
                   Hủy sửa
                 </button>
@@ -204,38 +204,38 @@ export default function TeacherSubjectsPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-bold text-[#57534E] mb-1">Tên môn học *</label>
+                <label className="block text-xs font-bold text-[#58656E] mb-1">Tên môn học *</label>
                 <input
                   required
                   value={subjTitle}
                   onChange={(e) => setSubjTitle(e.target.value)}
                   placeholder="VD: Vật lý 8"
-                  className="w-full h-10 px-3 rounded-xl border border-[#E7E2D8] bg-[#FAF8F5] text-sm text-[#1C1917] focus:outline-none focus:border-[#C2410C]"
+                  className="w-full h-10 px-3 rounded-xl border border-[#E6E8EA] bg-[#F6F5F4] text-sm text-[#111827] focus:outline-none focus:border-[#2B788B]"
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold text-[#57534E] mb-1">Mã môn</label>
+                <label className="block text-xs font-bold text-[#58656E] mb-1">Mã môn</label>
                 <input
                   value={subjCode}
                   onChange={(e) => setSubjCode(e.target.value)}
                   placeholder="VD: LY8"
-                  className="w-full h-10 px-3 rounded-xl border border-[#E7E2D8] bg-[#FAF8F5] text-sm text-[#1C1917] focus:outline-none focus:border-[#C2410C]"
+                  className="w-full h-10 px-3 rounded-xl border border-[#E6E8EA] bg-[#F6F5F4] text-sm text-[#111827] focus:outline-none focus:border-[#2B788B]"
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-bold text-[#57534E] mb-1">Khối / Cấp độ</label>
+                <label className="block text-xs font-bold text-[#58656E] mb-1">Khối / Cấp độ</label>
                 <input
                   value={subjGrade}
                   onChange={(e) => setSubjGrade(e.target.value)}
                   placeholder="VD: Khối 8"
-                  className="w-full h-10 px-3 rounded-xl border border-[#E7E2D8] bg-[#FAF8F5] text-sm text-[#1C1917] focus:outline-none focus:border-[#C2410C]"
+                  className="w-full h-10 px-3 rounded-xl border border-[#E6E8EA] bg-[#F6F5F4] text-sm text-[#111827] focus:outline-none focus:border-[#2B788B]"
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold text-[#57534E] mb-1">Màu thẻ môn</label>
+                <label className="block text-xs font-bold text-[#58656E] mb-1">Màu thẻ môn</label>
                 <div className="flex items-center gap-2 h-10">
                   {COLOR_PRESETS.map((c) => (
                     <button
@@ -243,7 +243,7 @@ export default function TeacherSubjectsPage() {
                       type="button"
                       onClick={() => setSubjColor(c)}
                       className={`w-6 h-6 rounded-full cursor-pointer border-2 ${
-                        subjColor === c ? 'border-[#1C1917] scale-110' : 'border-transparent'
+                        subjColor === c ? 'border-[#111827] scale-110' : 'border-transparent'
                       }`}
                       style={{ backgroundColor: c }}
                     />
@@ -253,17 +253,17 @@ export default function TeacherSubjectsPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-[#57534E] mb-1">Mô tả ngắn</label>
+              <label className="block text-xs font-bold text-[#58656E] mb-1">Mô tả ngắn</label>
               <textarea
                 rows={2}
                 value={subjDesc}
                 onChange={(e) => setSubjDesc(e.target.value)}
                 placeholder="Mục tiêu và nội dung chính của môn học..."
-                className="w-full p-3 rounded-xl border border-[#E7E2D8] bg-[#FAF8F5] text-sm text-[#1C1917] focus:outline-none focus:border-[#C2410C]"
+                className="w-full p-3 rounded-xl border border-[#E6E8EA] bg-[#F6F5F4] text-sm text-[#111827] focus:outline-none focus:border-[#2B788B]"
               />
             </div>
 
-            <label className="inline-flex items-center gap-2 text-xs font-semibold text-[#1C1917] cursor-pointer">
+            <label className="inline-flex items-center gap-2 text-xs font-semibold text-[#111827] cursor-pointer">
               <input
                 type="checkbox"
                 checked={subjPublished}
@@ -274,7 +274,7 @@ export default function TeacherSubjectsPage() {
 
             <button
               type="submit"
-              className="w-full h-10 rounded-xl bg-[#C2410C] hover:bg-[#9A3412] text-white text-xs font-extrabold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+              className="w-full h-10 rounded-xl bg-[#2B788B] hover:bg-[#205E6E] text-white text-xs font-extrabold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
             >
               <Plus size={15} />
               <span>{editingSubjectId ? 'Lưu cập nhật môn học' : 'Thêm môn học'}</span>
@@ -282,8 +282,8 @@ export default function TeacherSubjectsPage() {
           </form>
 
           {/* Danh sách môn hiện có */}
-          <div className="rounded-2xl bg-white border border-[#E7E2D8] p-4 space-y-2.5">
-            <h3 className="text-sm font-extrabold text-[#1C1917] px-1">
+          <div className="card-soft p-4 space-y-2.5">
+            <h3 className="text-sm font-extrabold text-[#111827] px-1">
               Danh sách Môn học ({subjects.length})
             </h3>
             {subjects.map((s) => {
@@ -295,8 +295,8 @@ export default function TeacherSubjectsPage() {
                   onClick={() => setSelectedSubjectId(s.id)}
                   className={`p-3.5 rounded-xl border transition-colors cursor-pointer flex items-center justify-between gap-3 ${
                     isSelected
-                      ? 'bg-[#FFF1EB] border-[#C2410C]'
-                      : 'bg-white border-[#F3EFE8] hover:border-[#D6D1C7]'
+                      ? 'bg-[#EEF6F8] border-[#2B788B]'
+                      : 'bg-white border-[#F1F2F3] hover:border-[#C3DCE3]'
                   }`}
                 >
                   <div className="min-w-0">
@@ -305,12 +305,12 @@ export default function TeacherSubjectsPage() {
                         className="w-2.5 h-2.5 rounded-full shrink-0"
                         style={{ backgroundColor: s.color }}
                       />
-                      <span className="text-sm font-extrabold text-[#1C1917] truncate">
+                      <span className="text-sm font-extrabold text-[#111827] truncate">
                         {s.title}
                       </span>
-                      <span className="text-[11px] text-[#57534E] tabular-nums">({count} bài)</span>
+                      <span className="text-[11px] text-[#58656E] tabular-nums">({count} bài)</span>
                     </div>
-                    <div className="text-[11px] text-[#57534E] mt-0.5">{s.grade}</div>
+                    <div className="text-[11px] text-[#58656E] mt-0.5">{s.grade}</div>
                   </div>
                   <div className="flex items-center gap-1.5 shrink-0">
                     {canManageSubject(s) ? (
@@ -321,7 +321,7 @@ export default function TeacherSubjectsPage() {
                             e.stopPropagation();
                             startEditSubject(s);
                           }}
-                          className="p-1.5 rounded-lg hover:bg-white text-[#C2410C] cursor-pointer"
+                          className="p-1.5 rounded-lg hover:bg-white text-[#2B788B] cursor-pointer"
                           title="Sửa môn học"
                         >
                           <Edit3 size={14} />
@@ -356,21 +356,21 @@ export default function TeacherSubjectsPage() {
             <>
               <form
                 onSubmit={(e) => void handleSaveLesson(e)}
-                className="rounded-2xl bg-white border border-[#E7E2D8] p-5 space-y-3.5"
+                className="card-soft p-5 space-y-3.5"
               >
                 <div className="flex items-center justify-between">
-                  <h2 className="text-base font-extrabold text-[#1C1917] flex items-center gap-2">
-                    <BookOpen size={18} className="text-[#C2410C]" />
+                  <h2 className="text-base font-extrabold text-[#111827] flex items-center gap-2">
+                    <BookOpen size={18} className="text-[#2B788B]" />
                     <span>
                       {editingLessonId ? 'Sửa bài giảng' : 'Thêm bài giảng vào'}:{' '}
-                      <span className="text-[#C2410C]">{activeSubject.title}</span>
+                      <span className="text-[#2B788B]">{activeSubject.title}</span>
                     </span>
                   </h2>
                   {editingLessonId && (
                     <button
                       type="button"
                       onClick={resetLessonForm}
-                      className="text-xs font-bold text-[#57534E] hover:text-[#1C1917] cursor-pointer"
+                      className="text-xs font-bold text-[#58656E] hover:text-[#111827] cursor-pointer"
                     >
                       Hủy sửa
                     </button>
@@ -379,7 +379,7 @@ export default function TeacherSubjectsPage() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div className="sm:col-span-2">
-                    <label className="block text-xs font-bold text-[#57534E] mb-1">
+                    <label className="block text-xs font-bold text-[#58656E] mb-1">
                       Tiêu đề bài giảng *
                     </label>
                     <input
@@ -387,15 +387,15 @@ export default function TeacherSubjectsPage() {
                       value={lessonTitle}
                       onChange={(e) => setLessonTitle(e.target.value)}
                       placeholder="VD: Bài 1: Chuyển động cơ học"
-                      className="w-full h-10 px-3 rounded-xl border border-[#E7E2D8] bg-[#FAF8F5] text-sm text-[#1C1917] focus:outline-none focus:border-[#C2410C]"
+                      className="w-full h-10 px-3 rounded-xl border border-[#E6E8EA] bg-[#F6F5F4] text-sm text-[#111827] focus:outline-none focus:border-[#2B788B]"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-[#57534E] mb-1">Chặng học</label>
+                    <label className="block text-xs font-bold text-[#58656E] mb-1">Chặng học</label>
                     <select
                       value={lessonStage}
                       onChange={(e) => setLessonStage(e.target.value as LessonStage)}
-                      className="w-full h-10 px-3 rounded-xl border border-[#E7E2D8] bg-[#FAF8F5] text-sm text-[#1C1917] focus:outline-none focus:border-[#C2410C]"
+                      className="w-full h-10 px-3 rounded-xl border border-[#E6E8EA] bg-[#F6F5F4] text-sm text-[#111827] focus:outline-none focus:border-[#2B788B]"
                     >
                       <option value="before">Học trước ở nhà</option>
                       <option value="class">Thực hành trên lớp</option>
@@ -406,50 +406,50 @@ export default function TeacherSubjectsPage() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div className="sm:col-span-2">
-                    <label className="block text-xs font-bold text-[#57534E] mb-1">
+                    <label className="block text-xs font-bold text-[#58656E] mb-1">
                       Link Video (YouTube / Google Drive - tùy chọn)
                     </label>
                     <input
                       value={lessonVideo}
                       onChange={(e) => setLessonVideo(e.target.value)}
                       placeholder="https://www.youtube.com/watch?v=..."
-                      className="w-full h-10 px-3 rounded-xl border border-[#E7E2D8] bg-[#FAF8F5] text-sm text-[#1C1917] focus:outline-none focus:border-[#C2410C]"
+                      className="w-full h-10 px-3 rounded-xl border border-[#E6E8EA] bg-[#F6F5F4] text-sm text-[#111827] focus:outline-none focus:border-[#2B788B]"
                     />
                   </div>
                   <div className="grid grid-cols-2 gap-2">
                     <div>
-                      <label className="block text-xs font-bold text-[#57534E] mb-1">Thời lượng</label>
+                      <label className="block text-xs font-bold text-[#58656E] mb-1">Thời lượng</label>
                       <input
                         value={lessonDuration}
                         onChange={(e) => setLessonDuration(e.target.value)}
-                        className="w-full h-10 px-2.5 rounded-xl border border-[#E7E2D8] bg-[#FAF8F5] text-sm text-[#1C1917] focus:outline-none focus:border-[#C2410C]"
+                        className="w-full h-10 px-2.5 rounded-xl border border-[#E6E8EA] bg-[#F6F5F4] text-sm text-[#111827] focus:outline-none focus:border-[#2B788B]"
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-bold text-[#57534E] mb-1">Thứ tự</label>
+                      <label className="block text-xs font-bold text-[#58656E] mb-1">Thứ tự</label>
                       <input
                         type="number"
                         min={1}
                         value={lessonOrder}
                         onChange={(e) => setLessonOrder(Number(e.target.value))}
-                        className="w-full h-10 px-2.5 rounded-xl border border-[#E7E2D8] bg-[#FAF8F5] text-sm text-[#1C1917] focus:outline-none focus:border-[#C2410C]"
+                        className="w-full h-10 px-2.5 rounded-xl border border-[#E6E8EA] bg-[#F6F5F4] text-sm text-[#111827] focus:outline-none focus:border-[#2B788B]"
                       />
                     </div>
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-[#57534E] mb-1">Mô tả ngắn</label>
+                  <label className="block text-xs font-bold text-[#58656E] mb-1">Mô tả ngắn</label>
                   <input
                     value={lessonDesc}
                     onChange={(e) => setLessonDesc(e.target.value)}
                     placeholder="Tóm tắt mục tiêu bài học..."
-                    className="w-full h-10 px-3 rounded-xl border border-[#E7E2D8] bg-[#FAF8F5] text-sm text-[#1C1917] focus:outline-none focus:border-[#C2410C]"
+                    className="w-full h-10 px-3 rounded-xl border border-[#E6E8EA] bg-[#F6F5F4] text-sm text-[#111827] focus:outline-none focus:border-[#2B788B]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-[#57534E] mb-1">
+                  <label className="block text-xs font-bold text-[#58656E] mb-1">
                     Nội dung chi tiết (hỗ trợ Markdown: ## Tiêu đề, - Gạch đầu dòng, **in đậm**)
                   </label>
                   <textarea
@@ -457,12 +457,12 @@ export default function TeacherSubjectsPage() {
                     value={lessonContent}
                     onChange={(e) => setLessonContent(e.target.value)}
                     placeholder="## Kiến thức trọng tâm&#10;- Ý 1...&#10;- Ý 2..."
-                    className="w-full p-3 rounded-xl border border-[#E7E2D8] bg-[#FAF8F5] text-sm text-[#1C1917] focus:outline-none focus:border-[#C2410C]"
+                    className="w-full p-3 rounded-xl border border-[#E6E8EA] bg-[#F6F5F4] text-sm text-[#111827] focus:outline-none focus:border-[#2B788B]"
                   />
                 </div>
 
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <label className="inline-flex items-center gap-2 text-xs font-semibold text-[#1C1917] cursor-pointer">
+                  <label className="inline-flex items-center gap-2 text-xs font-semibold text-[#111827] cursor-pointer">
                     <input
                       type="checkbox"
                       checked={lessonPublished}
@@ -473,7 +473,7 @@ export default function TeacherSubjectsPage() {
 
                   <button
                     type="submit"
-                    className="px-5 h-10 rounded-xl bg-[#C2410C] hover:bg-[#9A3412] text-white text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                    className="px-5 h-10 rounded-xl bg-[#2B788B] hover:bg-[#205E6E] text-white text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
                   >
                     <Plus size={15} />
                     <span>{editingLessonId ? 'Cập nhật bài giảng' : 'Thêm bài giảng'}</span>
@@ -481,14 +481,14 @@ export default function TeacherSubjectsPage() {
                 </div>
               </form>
 
-              <div className="rounded-2xl bg-white border border-[#E7E2D8] p-5 space-y-3">
-                <h3 className="text-sm font-extrabold text-[#1C1917]">
+              <div className="card-soft p-5 space-y-3">
+                <h3 className="text-sm font-extrabold text-[#111827]">
                   Bài giảng trong {activeSubject.title} ({subjectLessons.length})
                 </h3>
                 {subjectLessons.length === 0 ? (
-                  <p className="text-xs text-[#57534E]">Chưa có bài giảng nào trong môn này.</p>
+                  <p className="text-xs text-[#58656E]">Chưa có bài giảng nào trong môn này.</p>
                 ) : (
-                  <div className="divide-y divide-[#F3EFE8]">
+                  <div className="divide-y divide-[#F1F2F3]">
                     {subjectLessons.map((l) => (
                       <div
                         key={l.id}
@@ -496,12 +496,12 @@ export default function TeacherSubjectsPage() {
                       >
                         <div className="min-w-0">
                           <div className="flex items-center gap-2">
-                            <span className="text-xs font-bold text-[#C2410C] tabular-nums">#{l.orderIndex}</span>
-                            <span className="text-sm font-bold text-[#1C1917] truncate">
+                            <span className="text-xs font-bold text-[#2B788B] tabular-nums">#{l.orderIndex}</span>
+                            <span className="text-sm font-bold text-[#111827] truncate">
                               {l.title}
                             </span>
                           </div>
-                          <div className="text-xs text-[#57534E] mt-0.5">
+                          <div className="text-xs text-[#58656E] mt-0.5">
                             {l.stage === 'before'
                               ? 'Học trước'
                               : l.stage === 'class'
@@ -514,7 +514,7 @@ export default function TeacherSubjectsPage() {
                         <div className="flex items-center gap-1.5 shrink-0">
                           <Link
                             href={`/lessons/${l.id}`}
-                            className="p-2 rounded-lg hover:bg-[#F3EFE8] text-[#1C1917]"
+                            className="p-2 rounded-lg hover:bg-[#EEF4F6] text-[#111827]"
                             title="Xem bài học"
                           >
                             <Eye size={15} />
@@ -522,7 +522,7 @@ export default function TeacherSubjectsPage() {
                           <button
                             type="button"
                             onClick={() => startEditLesson(l)}
-                            className="p-2 rounded-lg hover:bg-[#FFF1EB] text-[#C2410C] cursor-pointer"
+                            className="p-2 rounded-lg hover:bg-[#EEF6F8] text-[#2B788B] cursor-pointer"
                             title="Sửa bài học"
                           >
                             <Edit3 size={15} />
@@ -543,7 +543,7 @@ export default function TeacherSubjectsPage() {
               </div>
             </>
           ) : (
-            <div className="rounded-2xl bg-white border border-[#E7E2D8] p-8 text-sm text-[#57534E]">
+            <div className="card-soft p-8 text-sm text-[#58656E]">
               Hãy tạo một môn học ở cột bên trái để bắt đầu thêm bài giảng.
             </div>
           )}

@@ -72,7 +72,7 @@ export function Sidebar({ isOpenMobile, onCloseMobile }: SidebarProps) {
       )}
 
       <aside
-        className={`fixed lg:sticky top-0 left-0 z-50 h-dvh w-[236px] shrink-0 flex flex-col text-white border-r border-[#2E2A27] overflow-y-auto bg-[#181615] transition-transform duration-300 ${
+        className={`fixed lg:sticky top-0 left-0 z-50 h-dvh w-[236px] shrink-0 flex flex-col text-white border-r border-[#243B46] overflow-y-auto bg-[#182A33] transition-transform duration-300 ${
           isOpenMobile ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
         }`}
       >
@@ -80,7 +80,7 @@ export function Sidebar({ isOpenMobile, onCloseMobile }: SidebarProps) {
           type="button"
           onClick={onCloseMobile}
           aria-label="Đóng thanh điều hướng"
-          className="lg:hidden absolute right-3 top-3 text-[#D6D1C7] hover:text-white cursor-pointer"
+          className="lg:hidden absolute right-3 top-3 text-[#B6CAD3] hover:text-white cursor-pointer"
         >
           <X size={20} />
         </button>
@@ -88,12 +88,12 @@ export function Sidebar({ isOpenMobile, onCloseMobile }: SidebarProps) {
         <Link
           href="/admin"
           onClick={onCloseMobile}
-          className="pt-6 pb-5 px-4 border-b border-[#2A2724] flex items-center"
+          className="pt-6 pb-5 px-4 border-b border-[#243B46] flex items-center"
         >
           <BrandLogo variant="dark" />
         </Link>
 
-        <div className="px-4 pt-4 pb-1 text-[10.5px] font-bold text-[#A8A29E]">
+        <div className="px-4 pt-4 pb-1 text-[10.5px] font-bold text-[#8FAAB6]">
           Bảng điều khiển Admin
         </div>
 
@@ -108,8 +108,8 @@ export function Sidebar({ isOpenMobile, onCloseMobile }: SidebarProps) {
                 onClick={onCloseMobile}
                 className={`relative w-full min-h-[42px] flex items-center gap-3 rounded-xl px-3.5 text-[13.5px] transition-colors duration-200 ${
                   active
-                    ? 'bg-[#C2410C] text-white font-bold shadow-[0_6px_16px_rgba(194,65,12,0.28)]'
-                    : 'text-[#D6D1C7] hover:text-white hover:bg-[#262321] font-semibold'
+                    ? 'bg-[#2B788B] text-white font-bold shadow-[0_6px_16px_rgba(43,120,139,0.28)]'
+                    : 'text-[#C6D7DF] hover:text-white hover:bg-[#223844] font-semibold'
                 }`}
               >
                 <Icon size={18} strokeWidth={active ? 2.4 : 2} className="shrink-0" />
@@ -122,13 +122,13 @@ export function Sidebar({ isOpenMobile, onCloseMobile }: SidebarProps) {
         <Link
           href="/ai-tutor"
           onClick={onCloseMobile}
-          className="m-3 mt-auto rounded-2xl p-4 bg-[#262321] hover:bg-[#312D2A] border border-[#3B3633] transition-colors group"
+          className="m-3 mt-auto rounded-2xl p-4 bg-[#223844] hover:bg-[#2B4654] border border-[#2F4B59] transition-colors group"
         >
-          <div className="flex items-center gap-2 text-[#FB923C] text-xs font-bold mb-1.5">
+          <div className="flex items-center gap-2 text-[#C3DCE3] text-xs font-bold mb-1.5">
             <Sparkles size={14} />
             <span>KhaiMinh AI</span>
           </div>
-          <p className="text-[13px] font-medium text-[#EAE6DF] leading-snug">
+          <p className="text-[13px] font-medium text-[#E5EFF3] leading-snug">
             Kiểm tra phản hồi gia sư AI theo từng môn học
           </p>
         </Link>

@@ -22,10 +22,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   if (profile.isActive === false) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#FAF8F5] p-6">
-        <div className="max-w-md rounded-2xl bg-white border border-rose-200 p-8 text-center space-y-3 shadow-sm">
+      <div className="min-h-screen flex items-center justify-center bg-[#F6F5F4] p-6">
+        <div className="card-soft max-w-md p-8 text-center space-y-3">
           <h1 className="text-xl font-extrabold text-rose-700">Tài khoản đang bị tạm khóa</h1>
-          <p className="text-sm text-[#57534E]">
+          <p className="text-sm text-[#58656E]">
             Tài khoản của bạn hiện đã bị Quản trị viên tạm khóa. Vui lòng liên hệ nhà trường hoặc quản trị viên hệ thống để được hỗ trợ.
           </p>
         </div>
@@ -39,17 +39,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   const bannerColors =
     activeAnnouncement?.level === 'warning'
-      ? 'bg-amber-50 border-amber-200 text-amber-900'
+      ? 'bg-[#F2D4DC]/70 text-[#6F2D42]'
       : activeAnnouncement?.level === 'success'
-      ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
-      : 'bg-[#FFF1EB] border-[#FBD5C3] text-[#7C2D12]';
+      ? 'bg-[#EBF5ED] text-[#285932]'
+      : 'bg-[#EEF6F8] text-[#1D5666]';
 
   const announcementBanner = activeAnnouncement ? (
     <div
-      className={`rounded-2xl border px-4 py-3 flex items-start justify-between gap-3 ${bannerColors}`}
+      className={`rounded-2xl px-4 py-3 flex items-start justify-between gap-3 ${bannerColors}`}
     >
       <div className="flex items-start gap-2.5 text-xs sm:text-sm">
-        <Megaphone size={17} className="shrink-0 mt-0.5 text-[#C2410C]" />
+        <Megaphone size={17} className="shrink-0 mt-0.5 text-[#2B788B]" />
         <div>
           <span className="font-extrabold mr-1.5">{activeAnnouncement.title}:</span>
           <span>{activeAnnouncement.message}</span>
@@ -59,7 +59,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         type="button"
         aria-label="Đóng thông báo"
         onClick={() => setDismissedIds((prev) => [...prev, activeAnnouncement.id])}
-        className="p-1 rounded-lg hover:bg-black/5 shrink-0 cursor-pointer"
+        className="p-1 rounded-full hover:bg-black/5 shrink-0 cursor-pointer"
       >
         <X size={15} />
       </button>
@@ -69,7 +69,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   // Admin: giữ thanh bar bên trái
   if (profile.role === 'admin') {
     return (
-      <div className="flex min-h-screen bg-[#FAF8F5] text-[#1C1917]">
+      <div className="flex min-h-screen bg-[#F6F5F4] text-[#111827]">
         <Sidebar isOpenMobile={mobileOpen} onCloseMobile={() => setMobileOpen(false)} />
         <div className="flex-1 min-w-0 flex flex-col">
           <Header onOpenMobileMenu={() => setMobileOpen(true)} />
@@ -82,11 +82,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     );
   }
 
-  // Học sinh & Giáo viên: Thanh điều hướng ngang trên cùng (không dùng sidebar trái)
+  // Học sinh & Giáo viên: Thanh điều hướng ngang trên cùng
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF8F5] text-[#1C1917]">
+    <div className="min-h-screen flex flex-col bg-[#F6F5F4] text-[#111827]">
       <TopNavHeader />
-      <main className="flex-1 w-full max-w-[1280px] mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+      <main className="flex-1 w-full max-w-[1200px] mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
         {announcementBanner}
         {children}
       </main>
@@ -94,9 +94,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {!pathname.startsWith('/ai-tutor') && (
         <Link
           href="/ai-tutor"
-          className="fixed bottom-5 right-5 z-30 inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#1C1917] hover:bg-[#292524] text-white text-xs font-bold shadow-[0_10px_24px_rgba(28,25,23,0.22)] transition-transform hover:-translate-y-0.5"
+          className="fixed bottom-5 right-5 z-30 inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#2B788B] hover:bg-[#205E6E] text-white text-xs font-bold shadow-[0_10px_24px_rgba(43,120,139,0.28)] transition-transform hover:-translate-y-0.5"
         >
-          <Bot size={16} className="text-[#FB923C]" />
+          <Bot size={16} />
           <span>Hỏi KhaiMinh AI</span>
         </Link>
       )}
