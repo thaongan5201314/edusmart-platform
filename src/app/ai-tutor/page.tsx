@@ -4,6 +4,7 @@ import React, { Suspense, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { Bot, Send, Sparkles } from 'lucide-react';
 import { useEdu } from '@/lib/store';
+import { canStudentAccessSubject } from '@/lib/gradeUtils';
 import { MarkdownContent } from '@/components/common/MarkdownContent';
 import type { ChatMessage } from '@/types/edu';
 
@@ -15,9 +16,19 @@ const QUICK_PROMPTS = [
 
 function AiTutorInner() {
   const searchParams = useSearchParams();
-  const { subjects, lessons } = useEdu();
+  const { subjects, lessons, profile, studentGrade } = useEdu();
 
-  const initialSubjectId = searchParams.get('subjectId') ?? subjects[0]?.id ?? '';
+  const visibleSubjects = useMemo(
+    () =>
+      subjects.filter(
+        (s) =>
+          (profile.role === 'teacher' || profile.role === 'admin' || s.isPublished) &&
+          canStudentAccessSubject(profile.role, studentGrade, s.grade)
+      ),
+    [subjects, profile.role, studentGrade]
+  );
+
+  const initialSubjectId = searchParams.get('subjectId') ?? visibleSubjects[0]?.id ?? '';
   const initialLessonId = searchParams.get('lessonId') ?? '';
 
   const [subjectId, setSubjectId] = useState(initialSubjectId);
@@ -26,15 +37,20 @@ function AiTutorInner() {
   const [sending, setSending] = useState(false);
 
   const subjectLessons = useMemo(
-    () => lessons.filter((l) => l.subjectId === subjectId),
-    [lessons, subjectId]
+    () =>
+      lessons.filter(
+        (l) =>
+          l.subjectId === subjectId &&
+          (profile.role === 'teacher' || profile.role === 'admin' || l.isPublished)
+      ),
+    [lessons, subjectId, profile.role]
   );
 
   useEffect(() => {
-    if (!subjectId && subjects[0]?.id) {
-      setSubjectId(subjects[0].id);
+    if ((!subjectId || !visibleSubjects.some((s) => s.id === subjectId)) && visibleSubjects[0]?.id) {
+      setSubjectId(visibleSubjects[0].id);
     }
-  }, [subjectId, subjects]);
+  }, [subjectId, visibleSubjects]);
 
   useEffect(() => {
     if (lessonId && !subjectLessons.some((l) => l.id === lessonId)) {
@@ -42,8 +58,8 @@ function AiTutorInner() {
     }
   }, [lessonId, subjectLessons]);
 
-  const currentSubject = subjects.find((s) => s.id === subjectId);
-  const currentLesson = lessons.find((l) => l.id === lessonId) ?? subjectLessons[0];
+  const currentSubject = visibleSubjects.find((s) => s.id === subjectId);
+  const currentLesson = subjectLessons.find((l) => l.id === lessonId) ?? subjectLessons[0];
 
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
@@ -134,7 +150,7 @@ function AiTutorInner() {
             }}
             className="w-full h-10 px-3 rounded-xl border border-[#E6E8EA] bg-[#F6F5F4] text-sm font-semibold text-[#111827] focus:outline-none focus:border-[#2B788B]"
           >
-            {subjects.map((s) => (
+            {visibleSubjects.map((s) => (
               <option key={s.id} value={s.id}>
                 {s.title} ({s.grade})
               </option>

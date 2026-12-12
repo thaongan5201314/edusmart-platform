@@ -4,6 +4,7 @@ import React, { useMemo } from 'react';
 import dynamic from 'next/dynamic';
 import { Award, BarChart3, CheckCircle2, Clock, Target } from 'lucide-react';
 import { useEdu } from '@/lib/store';
+import { canStudentAccessSubject } from '@/lib/gradeUtils';
 import { AnimatedNumber, StaggerSection } from '@/components/common/MotionPrimitives';
 
 const SubjectAnalyticsChart = dynamic(
@@ -15,26 +16,66 @@ const SubjectAnalyticsChart = dynamic(
 );
 
 export default function AnalyticsPage() {
-  const { subjects, lessons, progressMap, attempts, badges } = useEdu();
+  const { subjects, lessons, progressMap, attempts, badges, profile, studentGrade } = useEdu();
+
+  const visibleSubjects = useMemo(
+    () =>
+      subjects.filter(
+        (s) =>
+          (profile.role === 'teacher' || profile.role === 'admin' || s.isPublished) &&
+          canStudentAccessSubject(profile.role, studentGrade, s.grade)
+      ),
+    [subjects, profile.role, studentGrade]
+  );
+
+  const allowedSubjectIds = useMemo(
+    () => new Set(visibleSubjects.map((s) => s.id)),
+    [visibleSubjects]
+  );
+
+  const visibleLessons = useMemo(
+    () =>
+      lessons.filter(
+        (l) =>
+          (profile.role === 'teacher' || profile.role === 'admin' || l.isPublished) &&
+          allowedSubjectIds.has(l.subjectId)
+      ),
+    [lessons, profile.role, allowedSubjectIds]
+  );
+
+  const allowedLessonIds = useMemo(
+    () => new Set(visibleLessons.map((l) => l.id)),
+    [visibleLessons]
+  );
+
+  const visibleAttempts = useMemo(
+    () =>
+      profile.role === 'student'
+        ? attempts.filter((a) => allowedSubjectIds.has(a.subjectId))
+        : attempts,
+    [attempts, profile.role, allowedSubjectIds]
+  );
 
   const completedLessons = useMemo(
-    () => Object.values(progressMap).filter((p) => p.completed).length,
-    [progressMap]
+    () =>
+      Object.values(progressMap).filter((p) => p.completed && allowedLessonIds.has(p.lessonId))
+        .length,
+    [progressMap, allowedLessonIds]
   );
 
   const avgScore = useMemo(() => {
-    if (attempts.length === 0) return 0;
-    return Math.round(attempts.reduce((s, a) => s + a.score, 0) / attempts.length);
-  }, [attempts]);
+    if (visibleAttempts.length === 0) return 0;
+    return Math.round(visibleAttempts.reduce((s, a) => s + a.score, 0) / visibleAttempts.length);
+  }, [visibleAttempts]);
 
   const subjectChartData = useMemo(() => {
-    return subjects.map((subj) => {
-      const subjAttempts = attempts.filter((a) => a.subjectId === subj.id);
+    return visibleSubjects.map((subj) => {
+      const subjAttempts = visibleAttempts.filter((a) => a.subjectId === subj.id);
       const avg =
         subjAttempts.length > 0
           ? Math.round(subjAttempts.reduce((s, a) => s + a.score, 0) / subjAttempts.length)
           : 0;
-      const subjLessons = lessons.filter((l) => l.subjectId === subj.id);
+      const subjLessons = visibleLessons.filter((l) => l.subjectId === subj.id);
       const done = subjLessons.filter((l) => progressMap[l.id]?.completed).length;
       const progressPct = subjLessons.length > 0 ? Math.round((done / subjLessons.length) * 100) : 0;
 
@@ -44,7 +85,7 @@ export default function AnalyticsPage() {
         tiendo: progressPct,
       };
     });
-  }, [attempts, lessons, progressMap, subjects]);
+  }, [visibleAttempts, visibleLessons, progressMap, visibleSubjects]);
 
   return (
     <StaggerSection className="space-y-6">
@@ -66,7 +107,7 @@ export default function AnalyticsPage() {
             <span>Bài học đã hoàn thành</span>
           </div>
           <div className="text-2xl font-extrabold text-[#111827] mt-2 tabular-nums">
-            <AnimatedNumber value={completedLessons} /> / {lessons.length}
+            <AnimatedNumber value={completedLessons} /> / {visibleLessons.length}
           </div>
         </div>
 
@@ -86,7 +127,7 @@ export default function AnalyticsPage() {
             <span>Tổng lượt nộp bài</span>
           </div>
           <div className="text-2xl font-extrabold text-[#111827] mt-2">
-            <AnimatedNumber value={attempts.length} />
+            <AnimatedNumber value={visibleAttempts.length} />
           </div>
         </div>
 
@@ -126,7 +167,7 @@ export default function AnalyticsPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-[#F1F2F3]">
-              {attempts.map((a) => (
+              {visibleAttempts.map((a) => (
                 <tr key={a.id} className="hover:bg-[#F6F5F4]">
                   <td className="py-3 px-4 font-bold text-[#205E6E]">{a.subjectTitle}</td>
                   <td className="py-3 px-4 font-semibold text-[#111827]">{a.quizTitle}</td>
