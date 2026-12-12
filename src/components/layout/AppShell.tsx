@@ -7,6 +7,7 @@ import { Bot, Megaphone, X } from 'lucide-react';
 import { Sidebar } from './Sidebar';
 import { Header } from './Header';
 import { TopNavHeader } from './TopNavHeader';
+import { NavigationProgress } from './NavigationProgress';
 import { useEdu } from '@/lib/store';
 
 export function AppShell({ children }: { children: React.ReactNode }) {
@@ -17,7 +18,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   const isAuthRoute = pathname === '/login' || pathname === '/register';
   if (isAuthRoute) {
-    return <>{children}</>;
+    return (
+      <>
+        <NavigationProgress />
+        {children}
+      </>
+    );
   }
 
   if (profile.isActive === false) {
@@ -70,6 +76,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   if (profile.role === 'admin') {
     return (
       <div className="flex min-h-screen bg-[#F6F5F4] text-[#111827]">
+        <NavigationProgress />
         <Sidebar isOpenMobile={mobileOpen} onCloseMobile={() => setMobileOpen(false)} />
         <div className="flex-1 min-w-0 flex flex-col">
           <Header onOpenMobileMenu={() => setMobileOpen(true)} />
@@ -85,6 +92,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   // Học sinh & Giáo viên: Thanh điều hướng ngang trên cùng
   return (
     <div className="min-h-screen flex flex-col bg-[#F6F5F4] text-[#111827]">
+      <NavigationProgress />
       <TopNavHeader />
       <main className="flex-1 w-full max-w-[1200px] mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
         {announcementBanner}

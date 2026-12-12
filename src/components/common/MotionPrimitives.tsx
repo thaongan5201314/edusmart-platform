@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useRef, useState } from 'react';
+import React, { useRef } from 'react';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 
@@ -13,33 +13,7 @@ export function StaggerSection({
   children: React.ReactNode;
   className?: string;
 }) {
-  const containerRef = useRef<HTMLDivElement>(null);
-
-  useGSAP(
-    () => {
-      const targets = containerRef.current?.querySelectorAll('[data-stagger]');
-      if (!targets || targets.length === 0) return;
-
-      const mm = gsap.matchMedia();
-      mm.add('(prefers-reduced-motion: no-preference)', () => {
-        gsap.from(targets, {
-          y: 10,
-          autoAlpha: 0,
-          duration: 0.35,
-          stagger: 0.045,
-          ease: 'power2.out',
-          clearProps: 'transform,visibility,opacity',
-        });
-      });
-    },
-    { scope: containerRef }
-  );
-
-  return (
-    <div ref={containerRef} className={className}>
-      {children}
-    </div>
-  );
+  return <div className={className}>{children}</div>;
 }
 
 export function AnimatedProgressBar({
@@ -66,7 +40,7 @@ export function AnimatedProgressBar({
           { scaleX: 0 },
           {
             scaleX: clamped / 100,
-            duration: 0.65,
+            duration: 0.35,
             ease: 'power2.out',
             transformOrigin: 'left center',
           }
@@ -102,33 +76,35 @@ export function AnimatedNumber({
   suffix?: string;
   className?: string;
 }) {
-  const [display, setDisplay] = useState(value);
+  const spanRef = useRef<HTMLSpanElement>(null);
   const counterRef = useRef({ val: 0 });
 
   useGSAP(
     () => {
+      if (!spanRef.current) return;
+      const el = spanRef.current;
       const mm = gsap.matchMedia();
       mm.add('(prefers-reduced-motion: no-preference)', () => {
         counterRef.current.val = 0;
         gsap.to(counterRef.current, {
           val: value,
-          duration: 0.65,
+          duration: 0.35,
           ease: 'power2.out',
           onUpdate: () => {
-            setDisplay(Math.round(counterRef.current.val));
+            el.textContent = `${Math.round(counterRef.current.val)}${suffix}`;
           },
         });
       });
       mm.add('(prefers-reduced-motion: reduce)', () => {
-        setDisplay(value);
+        el.textContent = `${value}${suffix}`;
       });
     },
-    { dependencies: [value] }
+    { dependencies: [value, suffix] }
   );
 
   return (
-    <span className={`tabular-nums ${className}`}>
-      {display}
+    <span ref={spanRef} className={`tabular-nums ${className}`}>
+      {value}
       {suffix}
     </span>
   );

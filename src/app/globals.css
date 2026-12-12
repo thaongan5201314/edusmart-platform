@@ -75,3 +75,12 @@ body {
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(43, 120, 139, 0.45);
 }
+
+@keyframes navSlide {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(350%);
+  }
+}

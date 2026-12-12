@@ -1,18 +1,18 @@
 'use client';
 
 import React, { useMemo } from 'react';
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'recharts';
+import dynamic from 'next/dynamic';
 import { Award, BarChart3, CheckCircle2, Clock, Target } from 'lucide-react';
 import { useEdu } from '@/lib/store';
 import { AnimatedNumber, StaggerSection } from '@/components/common/MotionPrimitives';
+
+const SubjectAnalyticsChart = dynamic(
+  () => import('@/components/analytics/SubjectAnalyticsChart'),
+  {
+    ssr: false,
+    loading: () => <div className="w-full h-[290px] rounded-2xl bg-[#F6F5F4] animate-pulse" />,
+  }
+);
 
 export default function AnalyticsPage() {
   const { subjects, lessons, progressMap, attempts, badges } = useEdu();
@@ -106,18 +106,7 @@ export default function AnalyticsPage() {
         <h2 className="text-base font-extrabold text-[#111827]">
           Điểm trung bình & Tiến độ học theo môn (%)
         </h2>
-        <div className="w-full h-[290px]">
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={subjectChartData} margin={{ top: 10, right: 16, left: -12, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#E7E2D8" />
-              <XAxis dataKey="name" tick={{ fontSize: 12, fill: '#58656E' }} />
-              <YAxis domain={[0, 100]} tick={{ fontSize: 12, fill: '#58656E' }} />
-              <Tooltip />
-              <Bar dataKey="diemTB" name="Điểm TB" fill="#2B788B" radius={[8, 8, 0, 0]} />
-              <Bar dataKey="tiendo" name="Tiến độ bài học (%)" fill="#639B6D" radius={[8, 8, 0, 0]} />
-            </BarChart>
-          </ResponsiveContainer>
-        </div>
+        <SubjectAnalyticsChart data={subjectChartData} />
       </div>
 
       {/* Bảng lịch sử làm bài */}
