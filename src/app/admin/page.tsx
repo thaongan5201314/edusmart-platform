@@ -18,6 +18,7 @@ import {
   ShieldCheck,
   Trash2,
   Unlock,
+  UserPlus,
   Users,
 } from 'lucide-react';
 import { useEdu } from '@/lib/store';
@@ -39,6 +40,7 @@ export default function AdminPortalPage() {
     announcements,
     updateUserRole,
     toggleUserActive,
+    adminCreateUser,
     createClass,
     assignClassTeacher,
     toggleClassActive,
@@ -64,6 +66,21 @@ export default function AdminPortalPage() {
   const [classTeacherId, setClassTeacherId] = useState('');
   const [classSubmitting, setClassSubmitting] = useState(false);
   const [copiedClassId, setCopiedClassId] = useState('');
+
+  const [newFullName, setNewFullName] = useState('');
+  const [newEmail, setNewEmail] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [newRole, setNewRole] = useState<'student' | 'teacher'>('student');
+  const [newClassName, setNewClassName] = useState('');
+  const [creatingUser, setCreatingUser] = useState(false);
+  const [issuedCreds, setIssuedCreds] = useState<{
+    fullName: string;
+    email: string;
+    password: string;
+    role: 'student' | 'teacher';
+    className: string;
+  } | null>(null);
+  const [copiedCreds, setCopiedCreds] = useState(false);
 
   const [annTitle, setAnnTitle] = useState('');
   const [annMessage, setAnnMessage] = useState('');
@@ -164,6 +181,64 @@ export default function AdminPortalPage() {
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Không thể tạo thông báo.');
     }
+  };
+
+  const generateTempPassword = () => {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
+    let pw = '';
+    for (let i = 0; i < 8; i++) {
+      pw += chars[Math.floor(Math.random() * chars.length)];
+    }
+    setNewPassword(pw);
+  };
+
+  const handleAdminCreateUser = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorMsg('');
+    setIssuedCreds(null);
+
+    if (newRole === 'student' && !newClassName) {
+      setErrorMsg('Vui lòng chọn lớp học cho học sinh.');
+      return;
+    }
+
+    setCreatingUser(true);
+    try {
+      const created = await adminCreateUser({
+        fullName: newFullName,
+        email: newEmail,
+        password: newPassword,
+        role: newRole,
+        className: newClassName,
+      });
+      setIssuedCreds({
+        fullName: created.fullName,
+        email: created.email,
+        password: newPassword,
+        role: newRole,
+        className: created.className,
+      });
+      setNewFullName('');
+      setNewEmail('');
+      setNewPassword('');
+      showSuccess(`Đã cấp tài khoản cho ${created.fullName} (${created.email}).`);
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Không thể cấp tài khoản mới.');
+    } finally {
+      setCreatingUser(false);
+    }
+  };
+
+  const handleCopyCreds = () => {
+    if (!issuedCreds) return;
+    const text = `Tài khoản Learnix (${issuedCreds.fullName}):\n- Email: ${issuedCreds.email}\n- Mật khẩu tạm: ${issuedCreds.password}${
+      issuedCreds.role === 'student' ? `\n- Lớp: ${issuedCreds.className}` : '\n- Vai trò: Giáo viên'
+    }`;
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(text).catch(() => {});
+    }
+    setCopiedCreds(true);
+    setTimeout(() => setCopiedCreds(false), 1800);
   };
 
   const handleClassNameInput = (val: string) => {
@@ -378,7 +453,146 @@ export default function AdminPortalPage() {
 
       {/* TAB 2: TÀI KHOẢN & PHÂN QUYỀN */}
       {activeTab === 'users' && (
-        <div className="card-soft overflow-hidden">
+        <div className="space-y-6">
+          <div className="card-soft p-5 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="text-base font-extrabold text-[#111827] flex items-center gap-2">
+                  <UserPlus size={18} className="text-[#2B788B]" />
+                  <span>Cấp tài khoản mới (Email + Mật khẩu)</span>
+                </h2>
+                <p className="text-xs text-[#58656E] mt-0.5">
+                  Tạo sẵn tài khoản cho học sinh hoặc giáo viên (kích hoạt ngay, không cần xác nhận email) và xếp sẵn vào lớp.
+                </p>
+              </div>
+            </div>
+
+            <form
+              onSubmit={(e) => void handleAdminCreateUser(e)}
+              className="grid grid-cols-1 sm:grid-cols-12 gap-3"
+            >
+              <div className="sm:col-span-3">
+                <label className="block text-xs font-bold text-[#58656E] mb-1">Họ và tên *</label>
+                <input
+                  required
+                  value={newFullName}
+                  onChange={(e) => setNewFullName(e.target.value)}
+                  placeholder="Nguyễn Văn An"
+                  className="w-full h-10 px-3 rounded-xl border border-[#E6E8EA] bg-[#F6F5F4] text-sm text-[#111827] focus:outline-none focus:border-[#2B788B]"
+                />
+              </div>
+
+              <div className="sm:col-span-3">
+                <label className="block text-xs font-bold text-[#58656E] mb-1">Email đăng nhập *</label>
+                <input
+                  type="email"
+                  required
+                  value={newEmail}
+                  onChange={(e) => setNewEmail(e.target.value)}
+                  placeholder="hs.an6a@truong.edu.vn"
+                  className="w-full h-10 px-3 rounded-xl border border-[#E6E8EA] bg-[#F6F5F4] text-sm text-[#111827] focus:outline-none focus:border-[#2B788B]"
+                />
+              </div>
+
+              <div className="sm:col-span-3">
+                <div className="flex items-center justify-between mb-1">
+                  <label className="block text-xs font-bold text-[#58656E]">Mật khẩu tạm *</label>
+                  <button
+                    type="button"
+                    onClick={generateTempPassword}
+                    className="text-[11px] font-bold text-[#2B788B] hover:underline cursor-pointer"
+                  >
+                    Tạo ngẫu nhiên
+                  </button>
+                </div>
+                <input
+                  type="text"
+                  required
+                  minLength={6}
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  placeholder="Tối thiểu 6 ký tự"
+                  className="w-full h-10 px-3 rounded-xl border border-[#E6E8EA] bg-[#F6F5F4] text-sm font-mono text-[#111827] focus:outline-none focus:border-[#2B788B]"
+                />
+              </div>
+
+              <div className="sm:col-span-1">
+                <label className="block text-xs font-bold text-[#58656E] mb-1">Vai trò</label>
+                <select
+                  value={newRole}
+                  onChange={(e) => setNewRole(e.target.value as 'student' | 'teacher')}
+                  className="w-full h-10 px-2 rounded-xl border border-[#E6E8EA] bg-[#F6F5F4] text-xs font-bold text-[#111827] focus:outline-none focus:border-[#2B788B]"
+                >
+                  <option value="student">Học sinh</option>
+                  <option value="teacher">Giáo viên</option>
+                </select>
+              </div>
+
+              <div className="sm:col-span-2">
+                <label className="block text-xs font-bold text-[#58656E] mb-1">
+                  {newRole === 'student' ? 'Xếp lớp *' : 'Đơn vị'}
+                </label>
+                {newRole === 'student' ? (
+                  <select
+                    required
+                    value={newClassName}
+                    onChange={(e) => setNewClassName(e.target.value)}
+                    className="w-full h-10 px-3 rounded-xl border border-[#E6E8EA] bg-[#F6F5F4] text-sm text-[#111827] focus:outline-none focus:border-[#2B788B]"
+                  >
+                    <option value="">-- Chọn lớp --</option>
+                    {classes.map((c) => (
+                      <option key={c.id} value={c.name}>
+                        Lớp {c.name} ({c.grade})
+                      </option>
+                    ))}
+                  </select>
+                ) : (
+                  <input
+                    value={newClassName}
+                    onChange={(e) => setNewClassName(e.target.value)}
+                    placeholder="Tổ Tin học THCS"
+                    className="w-full h-10 px-3 rounded-xl border border-[#E6E8EA] bg-[#F6F5F4] text-sm text-[#111827] focus:outline-none focus:border-[#2B788B]"
+                  />
+                )}
+              </div>
+
+              <div className="sm:col-span-12 flex justify-end">
+                <button
+                  type="submit"
+                  disabled={creatingUser}
+                  className="h-10 px-5 rounded-xl bg-[#2B788B] hover:bg-[#205E6E] disabled:opacity-60 text-white text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                >
+                  <UserPlus size={15} />
+                  <span>{creatingUser ? 'Đang tạo tài khoản...' : 'Tạo & Cấp tài khoản'}</span>
+                </button>
+              </div>
+            </form>
+
+            {issuedCreds && (
+              <div className="rounded-2xl bg-[#EBF5ED] border border-[#C6E6CC] p-4 flex flex-wrap items-center justify-between gap-3">
+                <div className="text-xs text-[#285932] space-y-1">
+                  <div className="font-extrabold">
+                    Đã tạo tài khoản thành công cho {issuedCreds.fullName}:
+                  </div>
+                  <div className="font-mono">
+                    Email: <strong>{issuedCreds.email}</strong> • Mật khẩu tạm:{' '}
+                    <strong>{issuedCreds.password}</strong>
+                    {issuedCreds.role === 'student' ? ` • Lớp: ${issuedCreds.className}` : ''}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleCopyCreds}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-[#C6E6CC] text-xs font-bold text-[#285932] hover:bg-[#F6FBF7] cursor-pointer"
+                >
+                  {copiedCreds ? <Check size={14} /> : <Copy size={14} />}
+                  <span>{copiedCreds ? 'Đã sao chép' : 'Sao chép thông tin gửi HS'}</span>
+                </button>
+              </div>
+            )}
+          </div>
+
+          <div className="card-soft overflow-hidden">
           <div className="p-4 border-b border-[#F1F2F3] flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap gap-2">
               {(['all', 'student', 'teacher', 'admin'] as const).map((r) => (
@@ -473,6 +687,7 @@ export default function AdminPortalPage() {
                 })}
               </tbody>
             </table>
+          </div>
           </div>
         </div>
       )}

@@ -111,6 +111,14 @@ export interface CreateClassInput {
   teacherId?: string | null;
 }
 
+export interface AdminCreateUserInput {
+  fullName: string;
+  email: string;
+  password: string;
+  role: 'student' | 'teacher';
+  className: string;
+}
+
 function normalizeClassCode(raw: string): string {
   return raw.trim().replace(/\s+/g, '').toUpperCase();
 }
@@ -155,6 +163,7 @@ interface EduContextValue {
   updateProfile: (patch: Partial<Pick<UserProfile, 'fullName' | 'className' | 'school'>>) => Promise<void>;
   updateUserRole: (userId: string, role: UserRole) => Promise<void>;
   toggleUserActive: (userId: string, isActive: boolean) => Promise<void>;
+  adminCreateUser: (input: AdminCreateUserInput) => Promise<UserProfile>;
   createClass: (input: CreateClassInput) => Promise<Classroom>;
   assignClassTeacher: (id: string, teacherId: string | null) => Promise<void>;
   toggleClassActive: (id: string, isActive: boolean) => Promise<void>;
@@ -545,6 +554,50 @@ export function EduProvider({ children }: { children: React.ReactNode }) {
       });
     },
     [backendMode, profile.id]
+  );
+
+  const adminCreateUser = useCallback(
+    async (input: AdminCreateUserInput): Promise<UserProfile> => {
+      if (profile.role !== 'admin') {
+        throw new Error('Chỉ Quản trị viên mới có quyền cấp tài khoản.');
+      }
+
+      if (backendMode === 'supabase') {
+        const res = await fetch('/api/admin/users', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            ...input,
+            school: profile.school,
+          }),
+        });
+        const data = (await res.json()) as { user?: UserProfile; error?: string };
+        if (!res.ok || !data.user) {
+          throw new Error(data.error || 'Không thể tạo tài khoản mới.');
+        }
+        const created = data.user;
+        setAllUsers((prev) => [created, ...prev]);
+        return created;
+      }
+
+      const created: UserProfile = {
+        id: `user-${Date.now()}`,
+        email: input.email.trim().toLowerCase(),
+        fullName: input.fullName.trim(),
+        role: input.role,
+        className: input.role === 'teacher' ? (input.className || 'Tổ Tin học THCS') : input.className,
+        school: profile.school,
+        isActive: true,
+        createdAt: new Date().toISOString(),
+      };
+      setAllUsers((prev) => {
+        const next = [created, ...prev];
+        writeStorage(STORAGE_KEYS.USERS, next);
+        return next;
+      });
+      return created;
+    },
+    [backendMode, profile.role, profile.school]
   );
 
   const createClass = useCallback(
@@ -1415,6 +1468,7 @@ export function EduProvider({ children }: { children: React.ReactNode }) {
     updateProfile,
     updateUserRole,
     toggleUserActive,
+    adminCreateUser,
     createClass,
     assignClassTeacher,
     toggleClassActive,
